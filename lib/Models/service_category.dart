@@ -1,0 +1,31 @@
+import 'package:lsc/Models/service_category_files.dart';
+
+class ServiceCategory {
+  final String name;
+  final String catName;
+  final String? notes;
+  final List<ServiceCategoryFiles> fileNames;
+
+  ServiceCategory({
+    required this.name,
+    required this.catName,
+    this.notes,
+    required this.fileNames,
+  });
+
+  factory ServiceCategory.fromJson(Map<String, dynamic> json) {
+    List<ServiceCategoryFiles> localItems = [];
+    if (json["file_names"] != null) {
+      for (var itemJson in json["file_names"]) {
+        final item = ServiceCategoryFiles.fromJson(itemJson);
+        localItems.add(item);
+      }
+    }
+    return ServiceCategory(
+      name: json['name'],
+      catName: json['cat_name'],
+      notes: json['notes'],
+      fileNames: localItems,
+    );
+  }
+}

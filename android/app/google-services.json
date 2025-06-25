@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "616905889028",
+    "project_id": "lsc-musanadah",
+    "storage_bucket": "lsc-musanadah.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:616905889028:android:51389f72290ff2635b6c51",
+        "android_client_info": {
+          "package_name": "com.saleh.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyADRUIQ0K1-6Q0CxnaNPVD84VvCv9jV_dQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

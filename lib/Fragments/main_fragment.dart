@@ -1,0 +1,342 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
+import 'package:lsc/Constants/colors_schema.dart';
+import 'package:lsc/Pages/AvailablePackages/available_packages.dart';
+import 'package:lsc/Pages/Dashboard/dashboard.dart';
+import 'package:lsc/Pages/Documents/documents.dart';
+import 'package:lsc/Pages/Notifications/notification_center.dart';
+import 'package:lsc/Pages/PowerOfAttorney/power_of_attorney.dart';
+import 'package:lsc/Pages/PreviousInvoices/previous_invoices.dart';
+import 'package:lsc/Pages/Profile/profile.dart';
+import 'package:lsc/Pages/Reports/reports.dart';
+import 'package:lsc/Pages/SearchServices/search_services.dart';
+import 'package:lsc/Providers/notification_service.dart';
+import 'package:lsc/Widgets/ui_setting_changer.dart';
+import 'package:provider/provider.dart';
+import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
+
+import '../Models/app_colors.dart';
+import '../Providers/app_localizations.dart';
+import '../Providers/noti_provider.dart';
+import '../Providers/ui_provider.dart';
+import '../Providers/user_provider.dart';
+
+class MainFragment extends StatefulWidget {
+  final int indexToStart;
+  const MainFragment({super.key,this.indexToStart = 0});
+
+  @override
+  State<MainFragment> createState() => _MainFragmentState();
+}
+
+class _MainFragmentState extends State<MainFragment> {
+  final _advancedDrawerController = AdvancedDrawerController();
+  int selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    setState(() {
+      selectedIndex = widget.indexToStart;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    List<Widget> contents = [
+      Dashboard(
+        controller: _advancedDrawerController,
+      ),
+      PreviousInvoices(
+        controller: _advancedDrawerController,
+      ),
+      Documents(
+        controller: _advancedDrawerController,
+      ),
+      SearchServices(
+        controller: _advancedDrawerController,
+      ),
+      PowerOfAttorney(
+        controller: _advancedDrawerController,
+      ),
+      AvailablePackages(
+        controller: _advancedDrawerController,),
+      Reports(
+        controller: _advancedDrawerController,
+      ),
+      Profile(
+        controller: _advancedDrawerController,
+      ),
+    ];
+    final uiProvider = Provider.of<UiProvider>(context);
+    final notificationService =
+        Provider.of<NotificationProvider>(context, listen: false)
+            .notificationService;
+    final localizations = AppLocalizations.of(context)!;
+    final customColors = Theme.of(context).extension<AppColors>()!;
+    final userProvider =
+        Provider.of<PermissionsProvider>(context, listen: false);
+
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor:
+            uiProvider.isDarkMode ? customColors.primaryH : LogosColor,
+        statusBarIconBrightness: Brightness.light,
+      ),
+    );
+
+    bool isAR = uiProvider.isAr;
+    return AdvancedDrawer(
+      backdrop: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: uiProvider.isDarkMode
+                ? [
+                    customColors.secondary.withOpacity(.9),
+                    customColors.secondaryBG.withOpacity(.7),
+                  ]
+                : [
+                    customColors.secondary.withOpacity(0.9),
+                    Colors.white.withOpacity(0.8),
+                  ],
+            stops: uiProvider.isDarkMode ? [0.1, 0.7] : [0.1, 0.7],
+          ),
+        ),
+      ),
+      controller: _advancedDrawerController,
+      animationCurve: Curves.easeInOut,
+      animationDuration: const Duration(milliseconds: 300),
+      animateChildDecoration: true,
+      rtlOpening: isAR,
+      disabledGestures: false,
+      childDecoration: BoxDecoration(
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: customColors.primarySh,
+            blurRadius: 0.0,
+          ),
+        ],
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+      ),
+      drawer: SafeArea(
+        child: ListTileTheme(
+          textColor: customColors.primaryText,
+          iconColor: customColors.primaryText,
+          child: Column(
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              GestureDetector(
+                onTap: () {
+                  uiProvider.setThemeMode(
+                      uiProvider.isDarkMode ? ThemeMode.light : ThemeMode.dark);
+                },
+                child: Container(
+                  width: 135,
+                  height: 135,
+                  margin: const EdgeInsets.only(
+                    top: 24.0,
+                    bottom: 30.0,
+                  ),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: uiProvider.isDarkMode
+                        ? Colors.white.withOpacity(.8)
+                        : Colors.white.withOpacity(0.4),
+                    shape: BoxShape.circle,
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 10,
+                      )
+                    ],
+                  ),
+                  child: isAR
+                      ? Image.asset(
+                          'assets/Images/logo_ar.png',
+                        )
+                      : Image.asset(
+                          'assets/Images/logo_eng.png',
+                        ),
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 0;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.gauge_fill),
+                        title: Text(localizations.translate('dashboard')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 1;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(
+                            PhosphorIcons.currency_circle_dollar_fill),
+                        title:
+                            Text(localizations.translate('previous-invoices')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 2;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.files_fill),
+                        title: Text(localizations.translate('documents')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 3;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.headset_fill),
+                        title: Text(localizations.translate('services')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 4;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.handshake),
+                        title:
+                            Text(localizations.translate('power-of-attorney')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 5;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.package),
+                        title:
+                        Text(localizations.translate('available-packages')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 6;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.chart_pie_slice_fill),
+                        title: Text(localizations.translate('report')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 7;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.user_circle_fill),
+                        title: Text(localizations.translate('profile')),
+                      ),
+                      const SizedBox(
+                        height: 15,
+                      ),
+                      SizedBox(
+                        child: ListTile(
+                          onTap: () {
+                            userProvider.logout();
+                          },
+                          leading: const Icon(PhosphorIcons.sign_out_fill),
+                          title: Text(localizations.translate('sign-out')),
+                        ),
+                      ),
+                      SizedBox(
+                        child: ListTile(
+                          onTap: () async {
+                            var a = await showModalBottomSheet(
+                              context: context,
+                              backgroundColor: customColors.secondaryBG,
+                              elevation: 2,
+                              isScrollControlled: true,
+                              shape: const RoundedRectangleBorder(
+                                side: BorderSide(
+                                  width: 0.50,
+                                  color: Color(0x14344054),
+                                ),
+                                borderRadius: BorderRadius.only(
+                                  topRight: Radius.circular(21),
+                                  topLeft: Radius.circular(21),
+                                ),
+                              ),
+                              builder: (BuildContext context) {
+                                return Container(
+                                  color: Colors.transparent,
+                                  height:
+                                      MediaQuery.of(context).size.height * .8,
+                                  width: MediaQuery.of(context).size.width,
+                                  child: NotificationCenter(),
+                                );
+                              },
+                            );
+                          },
+                          leading: Stack(children: [
+                            Icon(
+                              PhosphorIcons.bell_fill,
+                              color: customColors.warning,
+                            ),
+                            Positioned(
+                              top: -5,
+                              right: 0,
+                              child: Container(
+                                padding: const EdgeInsets.all(3),
+                                decoration: BoxDecoration(
+                                  color: customColors.danger,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: FutureBuilder<int>(
+                                  future: notificationService.getUnreadCount(),
+                                  builder: (context, snapshot) {
+                                    if (snapshot.connectionState ==
+                                        ConnectionState.waiting) {
+                                      return const Text('...');
+                                    } else if (snapshot.hasError) {
+                                      return const Text('0');
+                                    } else {
+                                      return Text(snapshot.data.toString());
+                                    }
+                                  },
+                                ),
+                              ),
+                            ),
+                          ]),
+                          title: Text(
+                            localizations.translate('notifications'),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      child: contents[selectedIndex],
+    );
+  }
+}

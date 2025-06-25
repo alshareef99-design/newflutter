@@ -1,0 +1,70 @@
+name: lsc
+description: "LSC Mobile App"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.2.5 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_advanced_drawer: ^1.5.0
+  flutter_phosphor_icons: ^0.0.1+6
+  flutter_launcher_icons: ^0.13.1
+  shared_preferences: ^2.2.0
+  dropdown_button2: ^2.3.9
+  flutterfire_cli: ^1.0.0
+  cupertino_icons: ^1.0.8
+  google_nav_bar: ^5.0.6
+  country_icons: ^3.0.0
+  path_provider: ^2.0.15
+  dotted_border: ^2.0.0+3
+  firebase_core: ^3.13.0
+  fluttertoast: ^8.2.2
+  flutter_html: ^3.0.0-beta.2
+  url_launcher: ^6.1.12
+  file_picker: ^4.6.1
+  http_parser: ^4.0.2
+  graphic: ^2.5.1
+  signature: ^5.5.0
+  provider: ^6.0.5
+  sqflite: ^2.3.0
+  path: ^1.8.3
+  intl: ^0.19.0
+
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/Images/logo_mini.png"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^4.0.0
+
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/Languages/
+    - assets/Images/
+  fonts:
+   - family: Almarai
+     fonts:
+       - asset: assets/Fonts/Almarai/Almarai-Bold.ttf
+       - asset: assets/Fonts/Almarai/Almarai-ExtraBold.ttf
+       - asset: assets/Fonts/Almarai/Almarai-Light.ttf
+       - asset: assets/Fonts/Almarai/Almarai-Regular.ttf
+   - family: Rubik
+     fonts:
+       - asset: assets/Fonts/Rubik/Rubik-Black.ttf
+       - asset: assets/Fonts/Rubik/Rubik-Bold.ttf
+       - asset: assets/Fonts/Rubik/Rubik-ExtraBold.ttf
+       - asset: assets/Fonts/Rubik/Rubik-Light.ttf
+       - asset: assets/Fonts/Rubik/Rubik-Medium.ttf
+       - asset: assets/Fonts/Rubik/Rubik-Regular.ttf
+       - asset: assets/Fonts/Rubik/Rubik-SemiBold.ttf
