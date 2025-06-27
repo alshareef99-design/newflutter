@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:lsc/Models/service_category.dart';
 import 'package:lsc/Models/service_category_files.dart';
+import 'package:lsc/Models/subsription.dart';
 import 'package:lsc/Pages/Services/category_item.dart';
 import 'package:lsc/Pages/Services/service_form.dart';
 import 'package:lsc/Tunnels/services_apis.dart';
@@ -34,41 +35,109 @@ class _InsertNewServiceState extends State<InsertNewService> {
   List<ServiceCategoryFiles> files = [];
 
   List<ServiceCategory> category = [];
-  bool isLoading = false;
+  bool isLoading = true;
+  String _error = "";
+  SubscriptionPlan? _subscriptionPlan;
+
   bool isSubmitting = false;
   bool isForm = false;
   ServiceCategory? targetForm;
 
-  getCats() async {
-    setState(() {
-      isLoading = true;
-      selectedIndex = -1;
-    });
-    try {
-      if (previousCategory.isEmpty) {
-        List<ServiceCategory> _category = await ServicesApis.getCategories();
-        setState(() {
-          category = _category;
-        });
-      } else {
-        List<ServiceCategory> _category = await ServicesApis.getCategories(
-            parent: previousCategory.last.name);
-        setState(() {
-          category = _category;
-        });
-      }
-    } catch (ex) {
-      throw ex;
-    }
-    setState(() {
-      isLoading = false;
-    });
-  }
-
   @override
   void initState() {
     super.initState();
-    getCats();
+    _initializeServiceRequest();
+  }
+
+  Future<void> _initializeServiceRequest() async {
+    setState(() {
+      isLoading = true;
+      _error = "";
+    });
+    try {
+      final userProvider =
+          Provider.of<PermissionsProvider>(context, listen: false);
+      _subscriptionPlan = userProvider.currentUserPlan;
+      await _fetchCategories();
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+      });
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _fetchCategories({String? parent}) async {
+    setState(() {
+      isLoading = true;
+      _error = "";
+      if (parent == null) {
+        selectedIndex = -1;
+      }
+    });
+    try {
+      final newCategories = await ServicesApis.getCategories(parent: parent);
+      setState(() {
+        category = newCategories;
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+      });
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  bool _hasBalanceForCategory(ServiceCategory cat) {
+    if (_subscriptionPlan == null) {
+      return false;
+    }
+    if (cat.catNameAr.contains("الاستشارات")) {
+      return _subscriptionPlan!.remainingConsultationHrs > 0;
+    }
+    if (cat.catNameAr.contains("التقاضي")) {
+      return _subscriptionPlan!.remainingCasesHrs > 0;
+    }
+    return true;
+  }
+
+  void _onCategorySelected(ServiceCategory selectedCat, BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    final customColors = Theme.of(context).extension<AppColors>()!;
+
+    if (!_hasBalanceForCategory(selectedCat)) {
+      showDialog(
+        context: context,
+        builder: (context) => CustomAlertDialog(
+          title: localizations.translate("insufficient_balance"),
+          description: localizations.translate("insufficient_balance_desc"),
+          backColor: customColors.secondaryBG,
+          height: 180,
+          confirmText: localizations.translate("browse_packages"),
+          submitColor: customColors.primary,
+          textColor: customColors.primaryText,
+          pop: true,
+          onConfirm: () {},
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      previousCategory.add(selectedCat);
+      if (selectedCat.hasChildren == 1) {
+        _fetchCategories(parent: selectedCat.name);
+      } else {
+        isForm = true;
+        targetForm = selectedCat;
+      }
+    });
   }
 
   int selectedIndex = -1;
@@ -173,13 +242,12 @@ class _InsertNewServiceState extends State<InsertNewService> {
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: GestureDetector(
-                onTap: () async {
+                onTap: () {
                   setState(() {
                     isForm = false;
-                    isLoading = true;
                     previousCategory.clear();
                   });
-                  await getCats();
+                  _fetchCategories();
                 },
                 child: Icon(
                   PhosphorIcons.house_fill,
@@ -201,17 +269,16 @@ class _InsertNewServiceState extends State<InsertNewService> {
                   itemBuilder: (BuildContext context, int index) {
                     return Center(
                       child: GestureDetector(
-                        onTap: () async {
-                          while (previousCategory.isNotEmpty &&
-                              previousCategory.last.name !=
-                                  previousCategory[index].name) {
-                            previousCategory.removeLast();
-                          }
+                        onTap: () {
+                          final parentToFetch = (index > 0)
+                              ? previousCategory[index - 1].name
+                              : null;
                           setState(() {
+                            previousCategory.removeRange(
+                                index, previousCategory.length);
                             isForm = false;
-                            isLoading = true;
                           });
-                          await getCats();
+                          _fetchCategories(parent: parentToFetch);
                         },
                         child: Text(
                           "${previousCategory[index].name} / ",
@@ -252,41 +319,26 @@ class _InsertNewServiceState extends State<InsertNewService> {
               )
             : Expanded(
                 child: isLoading
-                    ? Center(
-                        child: CircularProgressIndicator(
-                          color: customColors.primaryText,
-                        ),
+                    ? const Center(
+                        child: CircularProgressIndicator(),
                       )
-                    : ListView.builder(
-                        scrollDirection: Axis.vertical,
+                    : GridView.builder(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          childAspectRatio: 1.1,
+                        ),
+                        padding: const EdgeInsets.only(
+                            left: 15, right: 15, top: 0, bottom: 20),
                         itemCount: category.length,
-                        cacheExtent: 9999,
-                        padding: const EdgeInsets.all(0),
                         itemBuilder: (BuildContext context, int index) {
-                          return GestureDetector(
-                            onTap: () async {
-                              setState(() {
-                                selectedIndex = index;
-                              });
-                            },
-                            child: Container(
-                              margin: const EdgeInsets.all(5),
-                              decoration: ShapeDecoration(
-                                shape: RoundedRectangleBorder(
-                                  side: BorderSide(
-                                      width: 0.50,
-                                      color: !uiProvider.isDarkMode
-                                          ? customColors.secondary
-                                          : customColors.primaryText),
-                                  borderRadius: const BorderRadius.all(
-                                      Radius.circular(15)),
-                                ),
-                              ),
-                              child: CategoryItem(
-                                isSelected: selectedIndex == index,
-                                item: category[index],
-                              ),
-                            ),
+                          final cat = category[index];
+                          final isDisabled = !_hasBalanceForCategory(cat);
+                          return CategoryItem(
+                            title: cat.name,
+                            isSelected: index == selectedIndex,
+                            disabled: isDisabled,
+                            onTap: () => _onCategorySelected(cat, context),
                           );
                         },
                       ),
@@ -295,123 +347,122 @@ class _InsertNewServiceState extends State<InsertNewService> {
             ? const SizedBox()
             : isForm
                 ? isAllValid()
-                    ? isSubmitting?CircularProgressIndicator(color: customColors.secondary,): DefaultButton(
-                        text: localizations.translate("addRequest"),
-                        btnColor: customColors.secondary,
-                        btnSHColor: customColors.secondarySh,
-                        onTap: () async {
-                          setState(() {
-                            isSubmitting=true;
-                          });
-                          if (previousCategory.first.name == "الاستشارات") {
-                            List<ServiceCategory> toSubmit = previousCategory;
-                            toSubmit.add(targetForm!);
-                            var a = {
-                              "title": requestNameTextController.text,
-                              "description": requestDetailsController.text,
-                              "date": consultingDateController.text,
-                              "consultation_type":
-                                  consultingTypeController.text,
-                              "start_time": consultingTimeController.text,
-                              "main_category_id": "الاستشارات",
-                              "category_id": targetForm!.name.toString(),
-                              "breadcrumb":
-                                  toSubmit.map((e) => e.name).join("/"),
-                            };
+                    ? isSubmitting
+                        ? CircularProgressIndicator(
+                            color: customColors.secondary,
+                          )
+                        : DefaultButton(
+                            text: localizations.translate("submit"),
+                            onTap: () async {
+                              if (isAllValid()) {
+                                setState(() => isSubmitting = true);
+                                try {
+                                  // 1. Construct the breadcrumb string
+                                  final breadcrumb = previousCategory
+                                      .map((cat) => cat.catName)
+                                      .join('/');
 
-                            try {
-                              var res = await ServicesApis.createTransaction(
-                                  a, files);
+                                  // 2. Assemble the form fields
+                                  final fields = {
+                                    'main_category_id':
+                                        previousCategory.first.catName,
+                                    'category_id':
+                                        previousCategory.last.catName,
+                                    'breadcrumb': breadcrumb,
+                                    'title': requestNameTextController.text,
+                                    'description':
+                                        requestDetailsController.text,
+                                  };
 
-                              setState(() {
-                                isSubmitting=false;
-                              });
-                              Navigator.of(context).pop(true);
-                            } catch (ex) {
+                                  // Add consultation-specific fields if applicable
+                                  if (previousCategory.first.name ==
+                                      "الاستشارات") {
+                                    fields['date'] =
+                                        consultingDateController.text;
+                                    fields['start_time'] =
+                                        consultingTimeController.text;
+                                    // You might need more fields like 'consulting_type' depending on API
+                                  }
 
-                              setState(() {
-                                isSubmitting=false;
-                              });
-                              Navigator.of(context).pop(ex.toString());
-                            }
-                          } else {
-                            List<ServiceCategory> toSubmit = previousCategory;
-                            toSubmit.add(targetForm!);
-                            var a = {
-                              "title": requestNameTextController.text,
-                              "description": requestDetailsController.text,
-                              "main_category_id": "التقاضي",
-                              "category_id": targetForm!.name.toString(),
-                              "breadcrumb":
-                                  toSubmit.map((e) => e.name).join("/"),
-                            };
-                            try {
-                              var res = await ServicesApis.createTransaction(
-                                  a, files);
-                              Navigator.of(context).pop(true);
-                            } catch (ex) {
-                              Navigator.of(context).pop(ex);
-                            }
-                          }
-                        },
-                      )
+                                  // 3. Call the API
+                                  await ServicesApis.createTransaction(
+                                      fields, files);
+
+                                  // 4. Handle success
+                                  if (!mounted) return;
+                                  await showDialog(
+                                    context: context,
+                                    builder: (ctx) => CustomAlertDialog(
+                                      title: localizations.translate("success"),
+                                      description: localizations.translate(
+                                          "request_submitted_successfully"),
+                                      backColor: customColors.secondaryBG,
+                                      height: 180,
+                                      confirmText:
+                                          localizations.translate("itsOk"),
+                                      submitColor: customColors.primary,
+                                      textColor: customColors.primaryText,
+                                      pop: true,
+                                      onConfirm: () {},
+                                    ),
+                                  );
+                                  Navigator.of(context)
+                                      .pop(); // Close the new service screen
+                                } catch (e) {
+                                  // 5. Handle error
+                                  if (!mounted) return;
+                                  await showDialog(
+                                    context: context,
+                                    builder: (ctx) => CustomAlertDialog(
+                                      title: localizations
+                                          .translate("globalError"),
+                                      description: e.toString(),
+                                      backColor: customColors.secondaryBG,
+                                      height: 180,
+                                      confirmText:
+                                          localizations.translate("itsOk"),
+                                      submitColor: customColors.primary,
+                                      textColor: customColors.primaryText,
+                                      pop: true,
+                                      onConfirm: () {},
+                                    ),
+                                  );
+                                } finally {
+                                  setState(() => isSubmitting = false);
+                                }
+                              } else {
+                                // Handle form validation failure
+                                await showDialog(
+                                  context: context,
+                                  builder: (ctx) => CustomAlertDialog(
+                                    title: localizations
+                                        .translate("validation_error"),
+                                    description: localizations
+                                        .translate("please_fill_all_fields"),
+                                    backColor: customColors.secondaryBG,
+                                    height: 180,
+                                    confirmText:
+                                        localizations.translate("itsOk"),
+                                    submitColor: customColors.primary,
+                                    textColor: customColors.primaryText,
+                                    pop: true,
+                                    onConfirm: () {},
+                                  ),
+                                );
+                              }
+                            },
+                            btnColor: customColors.success,
+                            btnSHColor: customColors.successSh,
+                          )
                     : const SizedBox()
                 : DefaultButton(
-                    text: localizations.translate("next"),
-                    btnColor: customColors.secondary,
-                    btnSHColor: customColors.secondaryH,
-                    onTap: () async {
-                      if (selectedIndex != -1) {
-                        if (category[selectedIndex].fileNames.isNotEmpty) {
-                          setState(() {
-                            isForm = true;
-                            targetForm = category[selectedIndex];
-                            requestNameTextController = TextEditingController();
-                            requestDetailsController = TextEditingController();
-                            files = [];
-                          });
-                        } else {
-                          if (!previousCategory
-                              .contains(category[selectedIndex])) {
-                            previousCategory.add(category[selectedIndex]);
-                          }
-                          try {
-                            await getCats();
-                          } catch (ex) {
-                            setState(() {
-                              isForm = false;
-                              isLoading = false;
-                            });
-                            showDialog(
-                              barrierColor: Colors.black26,
-                              context: context,
-                              builder: (cont) {
-                                return CustomAlertDialog(
-                                  title: localizations.translate("globalError"),
-                                  description: "",
-                                  backColor: customColors.secondaryBG,
-                                  height: 180,
-                                  confirmText: localizations.translate("itsOk"),
-                                  submitColor: customColors.primary,
-                                  textColor: customColors.primaryText,
-                                  pop: true,
-                                  onConfirm: () {},
-                                );
-                              },
-                            );
-                          }
-                        }
-                      }
+                    text: localizations.translate("cancel"),
+                    onTap: () {
+                      Navigator.of(context).pop(false);
                     },
+                    btnColor: customColors.primary,
+                    btnSHColor: customColors.primarySh,
                   ),
-        DefaultButton(
-          text: localizations.translate("cancel"),
-          onTap: () {
-            Navigator.of(context).pop(false);
-          },
-          btnColor: customColors.primary,
-          btnSHColor: customColors.primarySh,
-        )
       ],
     );
   }

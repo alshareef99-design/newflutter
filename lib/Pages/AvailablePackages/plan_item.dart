@@ -13,6 +13,7 @@ import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Providers/user_provider.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 class PlanItem extends StatefulWidget {
   final Plans plan;
@@ -25,9 +26,9 @@ class PlanItem extends StatefulWidget {
 }
 
 class _PlanItemState extends State<PlanItem> {
-  Color gold = Color(0xFFFFD700);
-  Color darkSilver = Color(0xFFA6A6A6);
-  Color bronzeColor = Color(0xFFCD7F32);
+  Color gold = const Color(0xFFFFD700);
+  Color darkSilver = const Color(0xFFA6A6A6);
+  Color bronzeColor = const Color(0xFFCD7F32);
 
   Color getColor(name) {
     switch (name) {
@@ -71,243 +72,269 @@ class _PlanItemState extends State<PlanItem> {
       return normalizePlan(plan1) == normalizePlan(plan2);
     }
 
+    Color baseColor = getColor(widget.plan.planName);
+    Color textColor =
+        baseColor.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+
     return Directionality(
       textDirection: uiProvider.isAr ? TextDirection.rtl : TextDirection.ltr,
-      child: Card(
-        elevation: 2,
-        color: getColor(widget.plan.planName),
-        child: Container(
-          padding: const EdgeInsets.all(15),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    widget.plan.planName,
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontFamily: uiProvider.fontFamily,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  )
-                ],
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.plan.cost.toInt().toString(),
-                    style: TextStyle(
-                      color: Colors.black.withOpacity(.9),
-                      fontFamily: uiProvider.fontFamily,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 22,
-                    ),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              baseColor.withOpacity(0.95),
+              baseColor.withOpacity(0.8),
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(
+            color: Colors.white.withOpacity(0.25),
+            width: 1.2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(.1),
+              blurRadius: 16,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: [
+            // subtle diagonal highlight
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 80,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.white.withOpacity(.15),
+                      Colors.transparent,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
-                  const SizedBox(
-                    width: 8,
-                  ),
-                  Text(
-                    widget.plan.currency,
-                    style: TextStyle(
-                      color: Colors.black.withOpacity(.9),
-                      fontFamily: uiProvider.fontFamily,
-                      fontWeight: FontWeight.w400,
-                      fontSize: 18,
-                    ),
-                  ),
-                  Text(
-                    "/ Year",
-                    style: TextStyle(
-                      color: Colors.black.withOpacity(.9),
-                      fontFamily: uiProvider.fontFamily,
-                      fontWeight: FontWeight.w400,
-                      fontSize: 18,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              Row(
-                children: [
-                  Text(
-                    "${localizations.translate("dashHours")} : ",
-                    style: TextStyle(
-                      color: Colors.black.withOpacity(.9),
-                      fontFamily: uiProvider.fontFamily,
-                      fontWeight: FontWeight.w400,
-                      fontSize: 18,
-                    ),
-                  ),
-                  Text(
-                    widget.plan.customTotalHrs.toString(),
-                    style: TextStyle(
-                      color: Colors.black.withOpacity(.9),
-                      fontFamily: uiProvider.fontFamily,
-                      fontWeight: FontWeight.w400,
-                      fontSize: 18,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              DefaultButton(
-                text: localizations.translate("availService"),
-                onTap: () async {
-                  var a = await showModalBottomSheet(
-                    context: context,
-                    backgroundColor: customColors.primaryText,
-                    elevation: 2,
-                    isScrollControlled: true,
-                    shape: const RoundedRectangleBorder(
-                      side: BorderSide(
-                        width: 0.50,
-                        color: Color(0x14344054),
-                      ),
-                      borderRadius: BorderRadius.only(
-                        topRight: Radius.circular(21),
-                        topLeft: Radius.circular(21),
-                      ),
-                    ),
-                    builder: (BuildContext context) {
-                      return Container(
-                        color: Colors.transparent,
-                        height: MediaQuery.of(context).size.height * .8,
-                        width: MediaQuery.of(context).size.width,
-                        child: Directionality(
-                          textDirection: TextDirection.rtl,
-                          child: SingleChildScrollView(
-                            child: Html(
-                              data: widget.plan.planRequiries ??
-                                  widget.plan.customPlanRequiries ??
-                                  "",
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-                btnColor: const Color(0xFF607D8B),
-                btnSHColor: Colors.transparent,
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              ...widget.plan.allowed_services.map(
-                (ele) => Row(
-                  children: [
-                    Icon(
-                      PhosphorIcons.check,
-                      color: customColors.success,
-                    ),
-                    const SizedBox(
-                      width: 5,
-                    ),
-                    Text(
-                      ele,
-                      style: const TextStyle(fontSize: 16),
-                    )
-                  ],
+                  borderRadius: BorderRadius.circular(28),
                 ),
               ),
-              const SizedBox(
-                height: 20,
-              ),
-              widget.currentPlan != null &&
-                      isSamePlane(widget.currentPlan!.subscriptionPlan,
-                          widget.plan.planName)
-                  ? DefaultButton(
-                      text:
-                          "${localizations.translate("innerEndDate")} : ${formats.DateFormat(
-                        'dd-MMM-yyyy',
-                        uiProvider.isAr ? 'ar' : 'en',
-                      ).format(
-                        DateTime.parse(
-                          widget.currentPlan!.invoiceEndDate.toString(),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        widget.plan.planName,
+                        style: TextStyle(
+                          color: textColor,
+                          fontFamily: uiProvider.fontFamily,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
                         ),
-                      )}",
-                      onTap: () {},
-                      btnColor: customColors.secondary,
-                      btnSHColor: Colors.transparent,
-                    )
-                  : DefaultButton(
-                      text: localizations.translate("subscribe"),
-                      onTap: () async {
-                        var a = await showModalBottomSheet(
+                      )
+                    ],
+                  ),
+                  const SizedBox(
+                    height: 18,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        widget.plan.cost.toInt().toString(),
+                        style: TextStyle(
+                          color: textColor,
+                          fontFamily: uiProvider.fontFamily,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 30,
+                        ),
+                      ),
+                      const SizedBox(
+                        width: 6,
+                      ),
+                      Text(
+                        widget.plan.currency,
+                        style: TextStyle(
+                          color: textColor.withOpacity(.9),
+                          fontFamily: uiProvider.fontFamily,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 18,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        "/ Year",
+                        style: TextStyle(
+                          color: textColor.withOpacity(.85),
+                          fontFamily: uiProvider.fontFamily,
+                          fontWeight: FontWeight.w400,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(
+                    height: 14,
+                  ),
+                  Row(
+                    children: [
+                      Text(
+                        "${localizations.translate("dashHours")} : ",
+                        style: TextStyle(
+                          color: textColor.withOpacity(.9),
+                          fontFamily: uiProvider.fontFamily,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 18,
+                        ),
+                      ),
+                      Text(
+                        widget.plan.customTotalHrs.toString(),
+                        style: TextStyle(
+                          color: textColor.withOpacity(.9),
+                          fontFamily: uiProvider.fontFamily,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 18,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  // Available services button
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        await showModalBottomSheet(
                           context: context,
-                          backgroundColor: customColors.secondaryBG,
-                          elevation: 2,
+                          backgroundColor: customColors.primaryText,
                           isScrollControlled: true,
                           shape: const RoundedRectangleBorder(
-                            side: BorderSide(
-                              width: 0.50,
-                              color: Color(0x14344054),
-                            ),
                             borderRadius: BorderRadius.only(
-                              topRight: Radius.circular(21),
-                              topLeft: Radius.circular(21),
+                              topLeft: Radius.circular(24),
+                              topRight: Radius.circular(24),
                             ),
                           ),
-                          builder: (BuildContext context) {
-                            return Container(
-                              color: Colors.transparent,
-                              height: MediaQuery.of(context).size.height * .85,
-                              width: MediaQuery.of(context).size.width,
-                              child: SubscribeStepOne(
-                                PlanName: widget.plan.planName,
+                          builder: (_) => Container(
+                            padding: const EdgeInsets.all(24),
+                            child: SingleChildScrollView(
+                              child: Html(
+                                data: widget.plan.planRequiries ??
+                                    widget.plan.customPlanRequiries ??
+                                    "",
                               ),
-                            );
-                          },
+                            ),
+                          ),
                         );
-                        if (a != null) {
-                          if (a != false) {
-                            var stepTwo = await showModalBottomSheet(
-                              context: context,
-                              backgroundColor: customColors.secondaryBG,
-                              elevation: 2,
-                              isScrollControlled: true,
-                              shape: const RoundedRectangleBorder(
-                                side: BorderSide(
-                                  width: 0.50,
-                                  color: Color(0x14344054),
-                                ),
-                                borderRadius: BorderRadius.only(
-                                  topRight: Radius.circular(21),
-                                  topLeft: Radius.circular(21),
-                                ),
-                              ),
-                              builder: (BuildContext context) {
-                                return Container(
-                                  color: Colors.transparent,
-                                  height:
-                                      MediaQuery.of(context).size.height * .40,
-                                  width: MediaQuery.of(context).size.width,
-                                  child: SubscribeStepTwo(
-                                    otp: a,
-                                    PlanName: widget.plan.planName,
-                                  ),
-                                );
-                              },
-                            );
-                          }
-                        }
                       },
-                      btnColor: customColors.secondary,
-                      btnSHColor: Colors.transparent,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF607D8B),
+                        foregroundColor: Colors.white,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      child: Text(
+                        localizations.translate("availService"),
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
                     ),
-            ],
-          ),
+                  ),
+                  const SizedBox(height: 14),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: widget.plan.allowed_services
+                        .map(
+                          (ele) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  PhosphorIcons.check,
+                                  color: customColors.success,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    ele,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: textColor.withOpacity(.95),
+                                    ),
+                                  ),
+                                )
+                              ],
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  const SizedBox(height: 24),
+                  // Subscribe or current plan date
+                  SizedBox(
+                    width: double.infinity,
+                    child: widget.currentPlan != null &&
+                            isSamePlane(widget.currentPlan!.subscriptionPlan,
+                                widget.plan.planName)
+                        ? OutlinedButton(
+                            onPressed: () {},
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: textColor,
+                              side:
+                                  BorderSide(color: textColor.withOpacity(.8)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            child: Text(
+                              "${localizations.translate("innerEndDate")} : ${formats.DateFormat('dd-MMM-yyyy', uiProvider.isAr ? 'ar' : 'en').format(DateTime.parse(widget.currentPlan!.invoiceEndDate.toString()))}",
+                              style: const TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.w600),
+                            ),
+                          )
+                        : ElevatedButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      SubscribeStepOne(plan: widget.plan),
+                                ),
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: customColors.secondary,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            child: Text(
+                              localizations.translate("subscribe"),
+                              style: const TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -126,21 +126,25 @@ class LightMode {
   static const Color secondarySh = Color(0x1A6F8FD8);
 
   // Backgrounds (Light theme)
-  static const Color primaryBG = Color(0xFFFFFFFF);      // Pure white
-  static const Color secondaryBG = Color(0xFFF5F5F5);    // Light gray (e.g., for cards)
-  static const Color tertiaryBG = Color(0xFFE0E0E0);     // Smoky white (darker than white)
+  static const Color primaryBG = Color(0xFFFFFFFF); // Pure white
+  static const Color secondaryBG =
+      Color(0xFFF5F5F5); // Light gray (e.g., for cards)
+  static const Color tertiaryBG =
+      Color(0xFFE0E0E0); // Smoky white (darker than white)
 
   // Highlights (lighter variants)
-  static const Color primaryH = Color(0xFFFFFFFF);       // White
-  static const Color secondaryH = Color(0xFFFAFAFA);     // Slightly off-white
+  static const Color primaryH = Color(0xFFFFFFFF); // White
+  static const Color secondaryH = Color(0xFFFAFAFA); // Slightly off-white
 
   // Text (dark for light mode)
-  static const Color primaryText = Color(0xFF212121);    // Near-black
-  static const Color secondaryText = Color(0xFF757575);   // Medium gray
-  static const Color tertiaryText = Color(0xFF9E9E9E);    // Lighter gray
-  static const Color onPrimary = Color(0xFF212121);      // White (for text on primary color)
+  static const Color primaryText = Color(0xFF212121); // Near-black
+  static const Color secondaryText = Color(0xFF757575); // Medium gray
+  static const Color tertiaryText = Color(0xFF9E9E9E); // Lighter gray
+  static const Color onPrimary =
+      Color(0xFF212121); // White (for text on primary color)
 
   // Icons
-  static const Color icon = Color(0xFF424242);           // Dark gray (visible on light BG)
-  static const Color activeIcon = Color(0xFFC7282D);     // Same as primary
+  static const Color icon =
+      Color(0xFF424242); // Dark gray (visible on light BG)
+  static const Color activeIcon = Color(0xFFC7282D); // Same as primary
 }

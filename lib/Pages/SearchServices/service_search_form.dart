@@ -27,7 +27,7 @@ class _ServiceSearchFormState extends State<ServiceSearchForm> {
   @override
   void initState() {
     super.initState();
-    formSate = new Map();
+    formSate = {};
     if (widget.formSate != null) {
       formSate.addAll(widget.formSate);
       _reqIDTextController.value =
@@ -40,7 +40,7 @@ class _ServiceSearchFormState extends State<ServiceSearchForm> {
   }
 
   cancleSearch() async {
-    Navigator.pop(context,Map());
+    Navigator.pop(context, {});
   }
 
   final TextEditingController _reqIDTextController = TextEditingController();
@@ -136,7 +136,7 @@ class _ServiceSearchFormState extends State<ServiceSearchForm> {
                               .translate("Administrative services"),
                         )
                       ],
-                      initialValue: widget.formSate["types"] != null &&
+                      initialValue: widget.formSate?["types"] != null &&
                               widget.formSate["types"].length > 0
                           ? widget.formSate["types"][0] ?? ""
                           : ""),
@@ -177,7 +177,8 @@ class _ServiceSearchFormState extends State<ServiceSearchForm> {
                           name: localizations.translate("Refund"),
                         ),
                       ],
-                      initialValue: widget.formSate["statuses"] != null &&
+                      initialValue: widget.formSate != null &&
+                              widget.formSate["statuses"] != null &&
                               widget.formSate["statuses"].length > 0
                           ? widget.formSate["statuses"][0] ?? ""
                           : ""),

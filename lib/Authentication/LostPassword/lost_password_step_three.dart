@@ -126,31 +126,36 @@ class _LostPasswordStepThreeState extends State<LostPasswordStepThree> {
                   isLoading
                       ? CircularProgressIndicator(color: customColors.secondary)
                       : DefaultButton(
-                          text: localizations.translate('sign'),
+                          text: localizations.translate('resetPassword'),
                           btnColor: customColors.secondary,
                           btnSHColor: customColors.secondaryH,
                           onTap: () async {
                             if (validateForm()) {
-                              Map<String, String> signUpForm = {
-                                "username": widget.phone,
-                                "password": password.text,
-                                "otp": widget.otp,
-                              };
-                              var a =
-                                  await Authorization.resetPassword(signUpForm);
-                              print("signUpForm : }");
-                              print(a);
-                              if (a == true) {
+                              setState(() => isLoading = true);
+                              try {
+                                Map<String, dynamic> resetData = {
+                                  "phone": widget.phone, // Or username
+                                  "username": widget.phone,
+                                  "password": password.text,
+                                  "otp": widget.otp,
+                                };
+
+                                await Authorization.resetPassword(resetData);
+                                setState(() => isLoading = false);
+                                if (!mounted) return;
+
                                 await showDialog(
                                   barrierColor: Colors.black26,
                                   context: context,
                                   builder: (cont) {
                                     return CustomAlertDialog(
-                                      title: localizations.translate("PasswordSuccessfully"),
+                                      title: localizations
+                                          .translate("PasswordSuccessfully"),
                                       description: "",
                                       backColor: customColors.secondaryBG,
                                       height: 180,
-                                      confirmText: localizations.translate("itsOk"),
+                                      confirmText:
+                                          localizations.translate("itsOk"),
                                       submitColor: customColors.primary,
                                       textColor: customColors.primaryText,
                                       pop: true,
@@ -158,11 +163,17 @@ class _LostPasswordStepThreeState extends State<LostPasswordStepThree> {
                                     );
                                   },
                                 );
-                                Navigator.of(context).pushReplacement(
+                                Navigator.of(context).pushAndRemoveUntil(
                                   MaterialPageRoute(
-                                    builder: (context) => LoginForm(),
+                                    builder: (context) => const LoginForm(),
                                   ),
+                                  (Route<dynamic> route) => false,
                                 );
+                              } catch (ex) {
+                                setState(() {
+                                  error = ex.toString();
+                                  isLoading = false;
+                                });
                               }
                             }
                           },

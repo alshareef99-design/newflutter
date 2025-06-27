@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:intl/intl.dart' as formats;
 import 'package:lsc/Models/requests.dart';
-import 'package:lsc/Pages/Services/service_full_item.dart';
+import 'package:lsc/Pages/Services/service_details_page.dart';
 import 'package:lsc/Widgets/icon_label.dart';
 import 'package:lsc/Widgets/status_item.dart';
 import 'package:provider/provider.dart';
 
 import '../../Models/app_colors.dart';
 import '../../Providers/app_localizations.dart';
-import '../../Providers/noti_provider.dart';
 import '../../Providers/ui_provider.dart';
-import '../../Providers/user_provider.dart';
 
 class ServiceItem extends StatefulWidget {
   final Requests item;
@@ -31,10 +29,6 @@ class _ServiceItemState extends State<ServiceItem> {
   @override
   Widget build(BuildContext context) {
     final uiProvider = Provider.of<UiProvider>(context);
-    final userProvider =
-        Provider.of<PermissionsProvider>(context, listen: true);
-    final notiProvider =
-        Provider.of<NotificationProvider>(context, listen: false);
     final localizations = AppLocalizations.of(context)!;
     final customColors = Theme.of(context).extension<AppColors>()!;
 
@@ -49,7 +43,7 @@ class _ServiceItemState extends State<ServiceItem> {
               SizedBox(
                 width: MediaQuery.of(context).size.width * .6,
                 child: Text(
-                  widget.item.customCategoryPath!,
+                  widget.item.title ?? '',
                   style: TextStyle(
                     color: customColors.primaryText,
                     fontSize: 18,
@@ -81,7 +75,7 @@ class _ServiceItemState extends State<ServiceItem> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconLabel(
-                text: widget.item.name,
+                text: widget.item.name ?? '',
                 icon: PhosphorIcons.user_circle_fill,
                 onTap: () {},
                 color: !uiProvider.isDarkMode
@@ -118,34 +112,15 @@ class _ServiceItemState extends State<ServiceItem> {
                     ? customColors.secondary
                     : const Color.fromRGBO(205, 230, 244, 1),
                 onTap: () async {
-                  var a = await showModalBottomSheet(
-                    context: context,
-                    backgroundColor: customColors.secondaryBG,
-                    elevation: 2,
-                    isScrollControlled: true,
-                    shape: const RoundedRectangleBorder(
-                      side: BorderSide(
-                        width: 0.50,
-                        color: Color(0x14344054),
-                      ),
-                      borderRadius: BorderRadius.only(
-                        topRight: Radius.circular(21),
-                        topLeft: Radius.circular(21),
-                      ),
+                  final result = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          ServiceDetailsPage(request: widget.item),
                     ),
-                    builder: (BuildContext context) {
-                      return Container(
-                        color: Colors.transparent,
-                        height: MediaQuery.of(context).size.height * .95,
-                        width: MediaQuery.of(context).size.width,
-                        child: ServiceFullItem(item: widget.item),
-                      );
-                    },
                   );
-                  if (a != null && a != false) {
+                  if (result == true) {
                     widget.onSuccess();
-                  } else {
-                    print("no need to reload");
                   }
                 },
               ),

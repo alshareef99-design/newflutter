@@ -42,16 +42,27 @@ class _StaticsContainerState extends State<StaticsContainer> {
     return Directionality(
       textDirection: uiProvider.isAr ? TextDirection.ltr : TextDirection.rtl,
       child: Container(
-          decoration: ShapeDecoration(
-            color: !uiProvider.isDarkMode
-                ? customColors.tertiaryBG
-                : customColors.secondaryBG,
-            shape: RoundedRectangleBorder(
-              side: const BorderSide(width: 0.50, color: Color(0x14344054)),
-              borderRadius: BorderRadius.circular(21),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: !uiProvider.isDarkMode
+                  ? [customColors.secondaryBG, customColors.tertiaryBG]
+                  : [
+                      customColors.secondaryBG.withOpacity(.25),
+                      customColors.secondaryBG.withOpacity(.15)
+                    ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: customColors.tertiaryText.withOpacity(.25),
+                blurRadius: 12,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -59,7 +70,7 @@ class _StaticsContainerState extends State<StaticsContainer> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    '(${totalHours})',
+                    '($totalHours)',
                     textAlign: TextAlign.right,
                     style: TextStyle(
                       color: customColors.primaryText,
@@ -93,13 +104,11 @@ class _StaticsContainerState extends State<StaticsContainer> {
                     flex: totalHours != 0
                         ? (consultationHrs / totalHours * 100).toInt()
                         : 1,
-                    child: Container(
-                      height: 8,
-                      decoration: ShapeDecoration(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(40),
+                      child: Container(
+                        height: 8,
                         color: const Color(0xFF16CF85),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(40),
-                        ),
                       ),
                     ),
                   ),
@@ -110,13 +119,11 @@ class _StaticsContainerState extends State<StaticsContainer> {
                     flex: totalHours != 0
                         ? (casesHrs / totalHours * 100).toInt()
                         : 1,
-                    child: Container(
-                      height: 8,
-                      decoration: ShapeDecoration(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(40),
+                      child: Container(
+                        height: 8,
                         color: const Color(0xFFE02F46),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(40),
-                        ),
                       ),
                     ),
                   ),
@@ -127,13 +134,11 @@ class _StaticsContainerState extends State<StaticsContainer> {
                     flex: totalHours != 0
                         ? (legalServicesHrs / totalHours * 100).toInt()
                         : 1,
-                    child: Container(
-                      height: 8,
-                      decoration: ShapeDecoration(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(40),
+                      child: Container(
+                        height: 8,
                         color: const Color(0xFF2F68EE),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(40),
-                        ),
                       ),
                     ),
                   )
@@ -207,7 +212,7 @@ class _StaticsContainerState extends State<StaticsContainer> {
                             width: 12,
                             height: 12,
                             decoration: ShapeDecoration(
-                              color: Color(0xFFE02F46),
+                              color: const Color(0xFFE02F46),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(100),
                               ),
@@ -248,7 +253,7 @@ class _StaticsContainerState extends State<StaticsContainer> {
                             width: 12,
                             height: 12,
                             decoration: ShapeDecoration(
-                              color: Color(0xFF2F68EE),
+                              color: const Color(0xFF2F68EE),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(100),
                               ),

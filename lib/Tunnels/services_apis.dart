@@ -1,10 +1,11 @@
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:lsc/Helper/api_helper.dart';
 import 'package:lsc/Models/available_slots.dart';
 import 'package:lsc/Models/service_category.dart';
 import 'package:lsc/Models/requests.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lsc/Models/request_comment.dart';
 import 'package:http_parser/http_parser.dart';
 
 import 'package:http/http.dart' as http;
@@ -12,220 +13,212 @@ import '../Helper/utilities.dart';
 import '../Models/service_category_files.dart';
 
 class ServicesApis {
-  static getTransactions({Map<dynamic, dynamic>? searchKeys}) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = await prefs.getString("token")!;
-    String lang = await prefs.getString("language") ?? "en";
-    var url =
-        urlHttpProvider("/lsc_api.lsc_api.get_transactions.get_transactions");
-    var request = await http.post(
-      url,
-      headers: {
-        "Content-Type": "application/json",
-        "accept-language": lang,
-        "authorization": "Bearer $token"
-      },
-      body: jsonEncode(searchKeys ?? {}),
+  static Future<List<Requests>> getTransactions(
+      {Map<String, dynamic>? searchKeys}) async {
+    final responseMessage = await ApiHelper.post(
+      "/lsc_api.lsc_api.get_transactions.get_transactions",
+      body: searchKeys ?? {},
     );
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    Map<dynamic, dynamic> responseMessage = response["message"];
-    if (responseMessage["status"] == "success") {
-      try {
-        List<Requests> returnedItems = [];
-        List<dynamic> items = responseMessage["requests"];
-        print(items);
-        items.forEach((ele) {
-          returnedItems.add(Requests.fromJson(ele));
-        });
-        return returnedItems;
-      } catch (ex) {
-        throw ex;
-      }
+    if (responseMessage["success"] == true) {
+      return (responseMessage["requests"] as List)
+          .map((item) => Requests.fromJson(item))
+          .toList();
     } else {
-      throw responseMessage["message"];
+      throw ApiException(
+          responseMessage["message"] ?? 'Failed to get transactions');
     }
   }
 
-  static createComment(String requestId, String content,
+  static Future<dynamic> createComment(String requestId, String content,
       {PlatformFile? file}) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = await prefs.getString("token")!;
-    String lang = await prefs.getString("language") ?? "en";
-
-    var url = urlHttpProvider("/lsc_api.lsc_api.comment_with_file.create_attached_comment");
-
-    var request = http.MultipartRequest('POST', url)
-      ..headers.addAll({
-        "Content-Type": "multipart/form-data",
-        "accept-language": lang,
-        "authorization": "Bearer $token",
-      });
-
-    request.fields["client_transaction"] = requestId;
-    request.fields["comment_content"] = content;
+    var files = <http.MultipartFile>[];
     if (file != null) {
-      print(file);
-      print(file.name);
-      print(file.path);
-      print(file.extension);
-      request.files.add(
+      files.add(
         await http.MultipartFile.fromPath(
-          file.name,
+          'files', // Assuming the API expects the file under the key 'files'
           file.path!,
           filename: file.name,
           contentType: getContentType(file.extension!),
         ),
       );
     }
-    print("request.files.length");
-    print(request.files.length);
-    var response = await request.send();
-    var responseBody = await response.stream.bytesToString();
-    print(responseBody);
-    Map<dynamic, dynamic> decodedResponse = jsonDecode(responseBody);
-    Map<dynamic, dynamic> responseMessage = decodedResponse["message"];
+
+    final responseMessage = await ApiHelper.multipart(
+      "/lsc_api.lsc_api.comment_with_file.create_attached_comment",
+      fields: {
+        "client_transaction": requestId,
+        "comment_content": content,
+      },
+      files: files,
+    );
 
     if (responseMessage["status"] == "success") {
       return responseMessage["message"];
     } else {
-      throw responseMessage["message"];
-    }
-
-  }
-
-  static getCategories({String? parent}) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = await prefs.getString("token")!;
-    String lang = await prefs.getString("language") ?? "en";
-    Uri url;
-    if (parent != null) {
-      url = urlHttpProviderQuery(
-          "/lsc_api.lsc_api.get_service_cats.get_categories",
-          queryParams: {'parent': parent});
-    } else {
-      url = urlHttpProvider("/lsc_api.lsc_api.get_service_cats.get_categories");
-    }
-    var request = await http.get(
-      url,
-      headers: {
-        "Content-Type": "application/json",
-        "accept-language": lang,
-        "authorization": "Bearer $token"
-      },
-    );
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    if (response["message"] != null) {
-      try {
-        List<ServiceCategory> returnedItems = [];
-        List<dynamic> items = response["message"];
-        items.forEach((ele) {
-          returnedItems.add(ServiceCategory.fromJson(ele));
-        });
-        return returnedItems;
-      } catch (ex) {
-        throw ex;
-      }
-    } else {
-      throw "Something Went Wrong";
+      throw ApiException(
+          responseMessage["message"] ?? 'Failed to create comment');
     }
   }
 
-  static getAvailableDates(String date, String item) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = await prefs.getString("token")!;
-    String lang = await prefs.getString("language") ?? "en";
-    var url = urlHttpProvider(
-        "/lsc_api.lsc_api.doctype.employee_appointment.employee_appointment.get_availability_data");
-    var request = await http.post(
-      url,
-      headers: {
-        "Content-Type": "application/json",
-        "accept-language": lang,
-        "authorization": "Bearer $token"
-      },
-      body: jsonEncode(
-        {
-          "date": date,
-          "item": "Remote consultation",
-        },
-      ),
+  static Future<List<ServiceCategory>> getCategories({String? parent}) async {
+    final items = await ApiHelper.get(
+      "/lsc_api.lsc_api.get_service_cats.get_categories",
+      queryParams: parent != null ? {'parent': parent} : null,
     );
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    if (response["exc_type"] != null) {
-      throw "No Available Times";
-    }
-    Map<dynamic, dynamic> responseMessage = response["message"];
+    return (items as List)
+        .map((item) => ServiceCategory.fromJson(item))
+        .toList();
+  }
+
+  static Future<List<AvailableSlots>> getAvailableDates(
+      String date, String item) async {
+    final responseMessage = await ApiHelper.post(
+      "/lsc_api.lsc_api.doctype.employee_appointment.employee_appointment.get_availability_data",
+      body: {
+        "date": date,
+        "item": "Remote consultation", // Consider making this dynamic if needed
+      },
+    );
+
+    // This endpoint has unique success/error structure
     List<dynamic> responseDetails = responseMessage["slot_details"];
-    List<dynamic> responseAvail_slot = responseDetails.first["avail_slot"];
-    List<AvailableSlots> dat = [];
-    responseAvail_slot.forEach((ele) {
-      dat.add(AvailableSlots.fromJson(ele));
-    });
-    return dat;
+    List<dynamic> responseavailSlot = responseDetails.first["avail_slot"];
+    return responseavailSlot
+        .map((ele) => AvailableSlots.fromJson(ele))
+        .toList();
   }
 
   static Future<String> createTransaction(
     Map<String, String> fields,
-    List<ServiceCategoryFiles> files,
+    List<ServiceCategoryFiles> filesData,
   ) async {
-    print(files);
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = await prefs.getString("token")!;
-    String lang = await prefs.getString("language") ?? "en";
-
-    var url = urlHttpProvider(
-        "/lsc_api.lsc_api.upsert_transaction.create_transaction");
-
-    var request = http.MultipartRequest('POST', url)
-      ..headers.addAll({
-        "Content-Type": "multipart/form-data",
-        "accept-language": lang,
-        "authorization": "Bearer $token",
-      });
-
-    fields.forEach((key, value) {
-      request.fields[key] = value;
-    });
-    for (var fileData in files) {
-      print(fileData.file);
-      final platformFile = fileData.file;
-      print(platformFile);
-
-      request.files.add(
-        await http.MultipartFile.fromPath(
-          fileData.fileName,
-          platformFile!.path!,
-          filename: platformFile.name,
-          contentType: getContentType(platformFile.extension!),
-        ),
-      );
+    List<http.MultipartFile> files = [];
+    for (var fileData in filesData) {
+      if (fileData.file != null) {
+        files.add(
+          await http.MultipartFile.fromPath(
+            fileData.fileName,
+            fileData.file!.path!,
+            filename: fileData.file!.name,
+            contentType: getContentType(fileData.file!.extension!),
+          ),
+        );
+      }
     }
 
-    var response = await request.send();
-    var responseBody = await response.stream.bytesToString();
-    print(responseBody);
-    Map<dynamic, dynamic> decodedResponse = jsonDecode(responseBody);
-    Map<dynamic, dynamic> responseMessage = decodedResponse["message"];
+    final responseMessage = await ApiHelper.multipart(
+      "/lsc_api.lsc_api.upsert_transaction.create_transaction",
+      fields: fields,
+      files: files,
+    );
 
     if (responseMessage["status"] == "success") {
       return responseMessage["message"];
     } else {
-      print(responseMessage["Error"]);
-      throw responseMessage["Error"];
+      throw ApiException(
+          responseMessage["Error"] ?? 'Failed to create transaction');
     }
   }
 
-  static MediaType?  getContentType(String extension) {
+  static MediaType? getContentType(String extension) {
     switch (extension.toLowerCase()) {
       case 'jpg':
       case 'jpeg':
         return MediaType('image', 'jpeg');
+      case 'png':
+        return MediaType('image', 'png');
       case 'pdf':
         return MediaType('application', 'pdf');
       case 'doc':
         return MediaType('application', 'msword');
+      case 'docx':
+        return MediaType('application',
+            'vnd.openxmlformats-officedocument.wordprocessingml.document');
       default:
-        return null;
+        return null; // Or a generic 'application/octet-stream'
+    }
+  }
+
+  static Future<List<RequestComment>> getTransactionComments(
+      String transactionName) async {
+    const String endpoint =
+        "/lsc_api.lsc_api.get_transactions.get_transaction_comments";
+    try {
+      final Map<String, dynamic> response = await ApiHelper.post(
+        endpoint,
+        body: {'transaction_name': transactionName},
+      );
+
+      if (response['success'] == true && response['comments'] != null) {
+        final List<dynamic> commentsJson = response['comments'];
+        return commentsJson
+            .map((json) => RequestComment.fromJson(json))
+            .toList();
+      } else {
+        throw Exception('Failed to load comments');
+      }
+    } catch (e) {
+      print("Error fetching transaction comments: $e");
+      rethrow;
+    }
+  }
+
+  static Future<RequestComment> addComment(
+      String transactionName, String content) async {
+    const String endpoint =
+        "/lsc_api.lsc_api.comment_with_file.create_attached_comment";
+    try {
+      // The API expects FormData, so we use the multipart helper.
+      final Map<String, dynamic> response = await ApiHelper.multipart(
+        endpoint,
+        fields: {
+          'client_transaction': transactionName,
+          'comment_content': content,
+        },
+        files: [], // No files for now
+      );
+
+      if (response['success'] == true && response['comment'] != null) {
+        return RequestComment.fromJson(response['comment']);
+      } else {
+        throw Exception('Failed to post comment');
+      }
+    } catch (e) {
+      print("Error posting comment: $e");
+      rethrow;
+    }
+  }
+
+  static Future<void> reopenTransaction(String transactionName) async {
+    const String endpoint =
+        "/lsc_api.lsc_api.upsert_transaction.reopen_transaction";
+    try {
+      await ApiHelper.post(
+        endpoint,
+        body: {'transaction_name': transactionName},
+      );
+    } catch (e) {
+      print("Error reopening transaction: $e");
+      rethrow;
+    }
+  }
+
+  static Future<void> rateTransaction(
+      String transactionName, int rating, String comment) async {
+    const String endpoint =
+        "/lsc_api.lsc_api.upsert_transaction.rate_transaction";
+    try {
+      await ApiHelper.post(
+        endpoint,
+        body: {
+          'transaction_name': transactionName,
+          'rating': rating.toString(),
+          'comment': comment,
+        },
+      );
+    } catch (e) {
+      print("Error rating transaction: $e");
+      rethrow;
     }
   }
 }

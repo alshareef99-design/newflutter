@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Models/requests.dart';
@@ -30,15 +31,15 @@ class _PreviousInvoicesState extends State<PreviousInvoices> {
   List<PaidInvoices> allInvoices = [];
   bool isLoading = false;
 
-  getAllPaidInvoices() async {
+  Future<void> getAllPaidInvoices() async {
     setState(() {
       isLoading = true;
     });
     try {
-      List<PaidInvoices> _invoices = await OtherApis.getPaidInvoices();
+      List<PaidInvoices> invoices = await OtherApis.getPaidInvoices();
       setState(() {
         isLoading = false;
-        allInvoices = _invoices;
+        allInvoices = invoices;
       });
     } catch (ex) {
       setState(() {
@@ -64,12 +65,12 @@ class _PreviousInvoicesState extends State<PreviousInvoices> {
     final customColors = Theme.of(context).extension<AppColors>()!;
 
     return Scaffold(
-      backgroundColor:  customColors.primaryH,
+      backgroundColor: customColors.primaryH,
       body: Container(
         decoration: BoxDecoration(
-          color:!uiProvider.isDarkMode
+          color: !uiProvider.isDarkMode
               ? customColors.secondary
-              :  customColors.primaryH,
+              : customColors.primaryH,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,7 +129,7 @@ class _PreviousInvoicesState extends State<PreviousInvoices> {
                 margin: const EdgeInsets.all(0),
                 padding: const EdgeInsets.only(bottom: 5),
                 decoration: ShapeDecoration(
-                  color:!uiProvider.isDarkMode
+                  color: !uiProvider.isDarkMode
                       ? customColors.primaryBG
                       : customColors.tertiaryBG,
                   shape: RoundedRectangleBorder(
@@ -152,16 +153,25 @@ class _PreviousInvoicesState extends State<PreviousInvoices> {
                             color: customColors.primaryText,
                           ),
                         )
-                      : ListView.builder(
-                          scrollDirection: Axis.vertical,
-                          itemCount: allInvoices.length,
-                          cacheExtent: 9999,
-                          padding: const EdgeInsets.all(0),
-                          itemBuilder: (BuildContext context, int index) {
-                            return PaidInvoiceItem(
-                              invoice: allInvoices[index],
-                            );
-                          },
+                      : RefreshIndicator(
+                          onRefresh: getAllPaidInvoices,
+                          color: customColors.secondary,
+                          child: ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            scrollDirection: Axis.vertical,
+                            itemCount: allInvoices.length,
+                            cacheExtent: 9999,
+                            padding: const EdgeInsets.only(top: 4),
+                            itemBuilder: (BuildContext context, int index) {
+                              return PaidInvoiceItem(
+                                invoice: allInvoices[index],
+                              )
+                                  .animate(
+                                      delay: Duration(milliseconds: 80 * index))
+                                  .fade(duration: 400.ms)
+                                  .slideY(begin: 0.1, curve: Curves.easeOut);
+                            },
+                          ),
                         ),
                 ),
               ),

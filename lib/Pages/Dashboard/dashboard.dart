@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Models/requests.dart';
@@ -33,9 +33,9 @@ class _DashboardState extends State<Dashboard> {
   Widget build(BuildContext context) {
     final uiProvider = Provider.of<UiProvider>(context);
     final userProvider =
-    Provider.of<PermissionsProvider>(context, listen: true);
+        Provider.of<PermissionsProvider>(context, listen: true);
     final notiProvider =
-    Provider.of<NotificationProvider>(context, listen: false);
+        Provider.of<NotificationProvider>(context, listen: false);
     final localizations = AppLocalizations.of(context)!;
     final customColors = Theme.of(context).extension<AppColors>()!;
 
@@ -52,7 +52,7 @@ class _DashboardState extends State<Dashboard> {
           children: [
             Directionality(
               textDirection:
-              uiProvider.isAr ? TextDirection.ltr : TextDirection.rtl,
+                  uiProvider.isAr ? TextDirection.ltr : TextDirection.rtl,
               child: Container(
                 padding: const EdgeInsets.only(
                     left: 15, right: 15, top: 50, bottom: 15),
@@ -120,38 +120,38 @@ class _DashboardState extends State<Dashboard> {
             Expanded(
               child: Container(
                 margin: const EdgeInsets.all(0),
-                padding: const EdgeInsets.only(bottom: 5),
-                decoration: ShapeDecoration(
-                  color: uiProvider.isDarkMode
-                      ? customColors.primaryH
-                      : customColors.primaryH,
-                  shape: const RoundedRectangleBorder(
-                    side: BorderSide(
-                        width: 0.50, color: Color.fromRGBO(52, 64, 84, 1)),
-                    borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(15),
-                        topRight: Radius.circular(15)),
+                padding: const EdgeInsets.only(bottom: 5, left: 16, right: 16),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: !uiProvider.isDarkMode
+                        ? [customColors.primaryBG, customColors.secondaryBG]
+                        : [customColors.primaryH, customColors.secondaryBG],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                   ),
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(24),
+                    topRight: Radius.circular(24),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: customColors.tertiaryText.withOpacity(.15),
+                      blurRadius: 10,
+                      offset: const Offset(0, -3),
+                    ),
+                  ],
                 ),
-                child: Container(
-                  margin: const EdgeInsets.only(
-                    top: 10,
-                  ),
-                  child: const CustomScrollView(
-                    slivers: [
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Column(
-                          children: [
-                            StaticsContainer(),
-                            ServicesTabs(
-                              withSearch: false,
-                            ),
-                          ],
-                        ),
-                      )
-                    ],
-                  ),
+                child: const Column(
+                  children: [
+                    SizedBox(height: 16),
+                    StaticsContainer(),
+                    SizedBox(height: 10),
+                    Expanded(
+                      child: ServicesTabs(
+                        withSearch: false,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             )

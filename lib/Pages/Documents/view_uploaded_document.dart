@@ -38,11 +38,27 @@ class _ViewUploadedDocumentState extends State<ViewUploadedDocument> {
       children: [
         SizedBox(
           width: MediaQuery.of(context).size.width,
-          child: Card(
-            elevation: 2,
-            color: !uiProvider.isDarkMode
-                ? customColors.tertiaryBG
-                : customColors.primaryText,
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: !uiProvider.isDarkMode
+                    ? [customColors.secondaryBG, customColors.tertiaryBG]
+                    : [
+                        customColors.primaryText.withOpacity(.9),
+                        customColors.primaryText.withOpacity(.7)
+                      ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: customColors.tertiaryText.withOpacity(.25),
+                  blurRadius: 10,
+                  offset: const Offset(0, -3),
+                ),
+              ],
+            ),
             child: Container(
               width: 260,
               padding: const EdgeInsets.all(15),
@@ -61,15 +77,19 @@ class _ViewUploadedDocumentState extends State<ViewUploadedDocument> {
                           fontWeight: FontWeight.w600,
                           fontSize: 20,
                         ),
-                      ),SizedBox(height: 15,),
+                      ),
+                      const SizedBox(
+                        height: 15,
+                      ),
                       DefaultButtonWithIcon(
                         text: localizations.translate("printInvoice"),
                         textColor: !uiProvider.isDarkMode
                             ? Colors.white
-                            :  customColors.primaryText,
+                            : customColors.primaryText,
                         onTap: () {
                           RegExp regex = RegExp(r'([^/]+\.\w+)$');
-                          Match? match = regex.firstMatch(widget.document.pathUrl);
+                          Match? match =
+                              regex.firstMatch(widget.document.pathUrl);
                           if (match != null) {
                             String fileName = match.group(0)!;
                             print(fileName);
@@ -81,11 +101,11 @@ class _ViewUploadedDocumentState extends State<ViewUploadedDocument> {
                         btnColor: !uiProvider.isDarkMode
                             ? customColors.secondary
                             : customColors.tertiaryBG.withOpacity(.8),
-                        btnSHColor:   !uiProvider.isDarkMode
+                        btnSHColor: !uiProvider.isDarkMode
                             ? customColors.secondary.withOpacity(.8)
                             : customColors.tertiaryBG.withOpacity(.8),
                         icon: PhosphorIcons.printer,
-                        margin: EdgeInsets.all(0),
+                        margin: const EdgeInsets.all(0),
                       )
                     ],
                   ),
@@ -98,9 +118,9 @@ class _ViewUploadedDocumentState extends State<ViewUploadedDocument> {
                       Text(
                         widget.document.size,
                         style: TextStyle(
-                          color:  !uiProvider.isDarkMode
+                          color: !uiProvider.isDarkMode
                               ? customColors.onPrimary.withOpacity(.6)
-                              :customColors.tertiaryBG.withOpacity(.6),
+                              : customColors.tertiaryBG.withOpacity(.6),
                           fontFamily: uiProvider.fontFamily,
                           fontWeight: FontWeight.w600,
                           fontSize: 18,
@@ -112,9 +132,9 @@ class _ViewUploadedDocumentState extends State<ViewUploadedDocument> {
                             .format(DateTime.parse(
                                 widget.document.date.toString())),
                         style: TextStyle(
-                          color:  !uiProvider.isDarkMode
+                          color: !uiProvider.isDarkMode
                               ? customColors.onPrimary.withOpacity(.6)
-                              :customColors.tertiaryBG.withOpacity(.6),
+                              : customColors.tertiaryBG.withOpacity(.6),
                           fontFamily: uiProvider.fontFamily,
                           fontWeight: FontWeight.w600,
                           fontSize: 18,

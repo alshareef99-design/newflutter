@@ -8,9 +8,17 @@ import '../../Providers/ui_provider.dart';
 
 class CategoryItem extends StatefulWidget {
   final bool isSelected;
-  final ServiceCategory item;
+  final String title;
+  final bool disabled;
+  final VoidCallback onTap;
 
-  const CategoryItem({super.key, required this.isSelected, required this.item});
+  const CategoryItem({
+    super.key,
+    required this.isSelected,
+    required this.title,
+    required this.onTap,
+    this.disabled = false,
+  });
 
   @override
   State<CategoryItem> createState() => _CategoryItemState();
@@ -23,53 +31,64 @@ class _CategoryItemState extends State<CategoryItem> {
         return Icons.record_voice_over;
       case 'التقاضي':
         return Icons.gavel;
+      // Add more cases here for other top-level categories if they have specific icons
     }
-    return Icons.menu;
+    return PhosphorIcons.file_text_fill; // A generic default icon
   }
 
   @override
   Widget build(BuildContext context) {
     final customColors = Theme.of(context).extension<AppColors>()!;
     final uiProvider = Provider.of<UiProvider>(context);
-    return Card(
-      elevation: 4,
-      color: widget.isSelected
-          ? !uiProvider.isDarkMode
-              ? customColors.secondary.withOpacity(.8)
-              : customColors.primaryText
-          : customColors.secondaryBG,
-      child: Container(
-        width: 260,
-        padding: const EdgeInsets.all(15),
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Row(
-            children: [
-              Icon(
-                getIcon(
-                  widget.item.name,
+
+    // Define colors based on state
+    final Color cardColor = widget.disabled
+        ? Colors.grey.withOpacity(0.5)
+        : widget.isSelected
+            ? customColors.secondary.withOpacity(0.8)
+            : customColors.secondaryBG;
+
+    final Color contentColor = widget.disabled
+        ? Colors.white.withOpacity(0.7)
+        : widget.isSelected
+            ? customColors.secondaryBG
+            : customColors.primaryText;
+
+    return GestureDetector(
+      onTap: widget.disabled ? null : widget.onTap,
+      child: Opacity(
+        opacity: widget.disabled ? 0.6 : 1.0,
+        child: Card(
+          elevation: widget.disabled ? 1 : 4,
+          color: cardColor,
+          child: Container(
+            width: 260,
+            padding: const EdgeInsets.all(15),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Icon(
+                  getIcon(widget.title),
+                  color: contentColor,
+                  size: 40,
                 ),
-                color: widget.isSelected
-                    ? customColors.secondaryBG
-                    : customColors.primaryText,
-              ),
-              const SizedBox(
-                width: 15,
-              ),
-              Expanded(
-                child: SizedBox(
+                const SizedBox(
+                  height: 15,
+                ),
+                Expanded(
                   child: Text(
-                    widget.item.name,
+                    widget.title,
+                    textAlign: TextAlign.center,
                     overflow: TextOverflow.fade,
                     style: TextStyle(
-                      color: widget.isSelected
-                          ? customColors.secondaryBG
-                          : customColors.primaryText,
+                      color: contentColor,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

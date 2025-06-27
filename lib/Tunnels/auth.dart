@@ -1,287 +1,169 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:lsc/Helper/api_helper.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/branches.dart';
+import 'package:lsc/Models/family_member.dart';
 import 'package:lsc/Models/subsription.dart';
 import 'package:lsc/Models/users.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 
 class Authorization {
-  static login(String username, String password) async {
+  static Future<Map<String, dynamic>> login(
+      String username, String password) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    var url = urlHttpProvider("/lsc_api.lsc_api.login.login");
-    var request = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({
+
+    final responseMessage = await ApiHelper.post(
+      "/lsc_api.lsc_api.login.login",
+      body: {
         "data": {"username": username, "password": password}
-      }),
+      },
+      withAuth: false, // Login doesn't require a token
     );
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    Map<dynamic, dynamic> responseMessage = response["message"];
+
     if (responseMessage["status"] == "success") {
-      try {
-        await prefs.setString("token", responseMessage["token"]);
-        await prefs.setString("api_secret", responseMessage["api_secret"]);
-        var token = responseMessage["token"];
-        return {
-          "user": await getLoggedUserData(token),
-          "subscription": await getLoggedUserSubscription(token),
-          "token": token,
-          "responseMessage": responseMessage
-        };
-      } catch (ex) {
-        throw ex;
-      }
+      await prefs.setString("token", responseMessage["token"]);
+      await prefs.setString("api_secret", responseMessage["api_secret"]);
+      var token = responseMessage["token"];
+
+      // We can parallelize these calls
+      final userFuture = getLoggedUserData(token);
+      final subscriptionFuture = getLoggedUserSubscription(token);
+
+      final user = await userFuture;
+      final subscription = await subscriptionFuture;
+
+      return {
+        "user": user,
+        "subscription": subscription,
+        "token": token,
+        "responseMessage": responseMessage
+      };
     } else {
-      throw responseMessage["message"];
+      throw ApiException(responseMessage["message"]);
     }
   }
 
-  static getLoggedUserData(String token) async {
-    var url = urlHttpProvider("/lsc_api.lsc_api.get_user_data.get_user_data");
-    var request = await http.get(
-      url,
-      headers: {
-        "Content-Type": "application/json",
-        "authorization": "Bearer $token"
-      },
+  static Future<Users> getLoggedUserData(String token) async {
+    // This method is now only called internally by login, with a token.
+    // For external use, we'd make a new method that gets the token itself.
+    final responseMessage = await ApiHelper.get(
+      "/lsc_api.lsc_api.get_user_data.get_user_data",
+      withAuth: true, // This now correctly uses the token via ApiHelper
     );
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    if (response["message"] != null) {
-      Map<String, dynamic> responseMessage = response["message"];
-      return Users.fromJson(responseMessage["user_data"]);
-    } else {
-      throw "Something Went Wrong";
-    }
+    return Users.fromJson(responseMessage["user_data"]);
   }
 
-  static getLoggedUserSubscription(String token) async {
-    var url = urlHttpProvider(
-        "/lsc_api.lsc_api.subscription_plan.get_subscription_status");
-    var request = await http.get(
-      url,
-      headers: {
-        "Content-Type": "application/json",
-        "authorization": "Bearer $token"
-      },
+  static Future<SubscriptionPlan?> getLoggedUserSubscription(
+      String token) async {
+    final responseMessage = await ApiHelper.get(
+      "/lsc_api.lsc_api.subscription_plan.get_subscription_status",
+      withAuth: true,
     );
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    print(response);
-    if (response["message"] != null) {
-      Map<String, dynamic> responseMessage = response["message"];
-      print(responseMessage);
-      Map<String, dynamic> responseData = responseMessage["data"];
-      if (responseData["subscription"] != null) {
-        return SubscriptionPlan.fromJson(responseData["subscription"]);
-      } else {
-        return null;
-      }
-    } else {
-      throw "Something Went Wrong";
+    if (responseMessage["data"] != null &&
+        responseMessage["data"]["subscription"] != null) {
+      return SubscriptionPlan.fromJson(responseMessage["data"]["subscription"]);
     }
+    return null;
   }
 
-  static verify(String nationalID) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    var url = urlHttpProvider(
-        "/lsc_api.lsc_api.nafath_callback.request_verification");
-    var request = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({"id": nationalID.toString()}),
+  static Future<dynamic> verify(String nationalID) async {
+    final responseMessage = await ApiHelper.post(
+      "/lsc_api.lsc_api.nafath_callback.request_verification",
+      body: {"id": nationalID},
+      withAuth: false,
     );
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    print(response);
-    Map<dynamic, dynamic> responseMessage = response["message"];
     if (responseMessage["success"]) {
       return responseMessage;
     } else {
-      throw responseMessage["status"] ?? responseMessage["error"];
+      throw ApiException(responseMessage["status"] ??
+          responseMessage["error"] ??
+          'Verification failed');
     }
   }
 
-  static getCallBack(String requestID) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    var url = urlHttpProvider("/lsc_api.lsc_api.nafath_callback.get_data");
-    var request = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({"request_id": requestID.toString()}),
+  static Future<dynamic> getCallBack(String requestID) async {
+    final responseMessage = await ApiHelper.post(
+      "/lsc_api.lsc_api.nafath_callback.get_data",
+      body: {"request_id": requestID},
+      withAuth: false,
     );
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    Map<dynamic, dynamic> responseMessage = response["message"];
     if (responseMessage["success"] == true) {
       return responseMessage["data"];
     } else {
-      throw responseMessage["error"];
+      throw ApiException(
+          responseMessage["error"] ?? 'Failed to get callback data');
     }
   }
 
-  static getBranches() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = await prefs.getString("token")!;
-    String lang = await prefs.getString("language") ?? "en";
-    var url = urlHttpProviderQuery(
-        "/lsc_api.lsc_api.get_linked_data.get_branches",
-        queryParams: {"lang": lang});
-    var request = await http.get(
-      url,
-      headers: {
-        "Content-Type": "application/json",
-        "authorization": "Bearer $token"
-      },
+  static Future<dynamic> registerUser(Map<String, dynamic> fields) async {
+    final responseMessage = await ApiHelper.post(
+      "/lsc_api.lsc_api.register.register",
+      body: {"data": fields},
+      withAuth: false,
     );
-    print("getBranches");
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    print(response);
-    Map<dynamic, dynamic> responseMessage = response["message"];
-    print(responseMessage);
-    if (responseMessage["status"] == "success") {
-      List<Branches> bran = [];
-      List<dynamic> items = responseMessage["branches"];
-      items.forEach((ele) {
-        bran.add(Branches.fromJson(ele));
-      });
-      return bran;
-    } else {
-      throw responseMessage["error"];
-    }
-  }
-
-  static registerUser(Map<dynamic, dynamic> fields) async {
-    var url = urlHttpProvider("/lsc_api.lsc_api.register.register");
-    var request = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({"data": fields}),
-    );
-    print("body");
-    print(jsonEncode({"data": fields}));
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    print("response");
-    print(response);
-    Map<dynamic, dynamic> responseMessage = response["message"];
-    print("responseMessage");
-    print(responseMessage);
     if (responseMessage["status"] != "fail") {
       return responseMessage["message"];
     } else {
-      throw responseMessage["message"];
+      throw ApiException(responseMessage["message"]);
     }
   }
 
-  static sendSms(Map<dynamic, dynamic> fields, {bool withToken = false}) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = await prefs.getString("token")!;
-    var url = urlHttpProvider("/lsc_api.lsc_api.sms_api.sms_api");
-    var request = await http.post(
-      url,
-      headers: {
-        "Content-Type": "application/json",
-        "authorization": "Bearer $token"
-      },
-      body: jsonEncode(fields),
+  static Future<dynamic> sendSms(Map<String, dynamic> fields,
+      {bool withToken = false}) async {
+    final responseMessage = await ApiHelper.post(
+      "/lsc_api.lsc_api.sms_api.sms_api",
+      body: fields,
+      withAuth: withToken,
     );
-    print("body");
-    print(request.headers.keys);
-    print(jsonEncode(fields));
-    ;
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    print("response");
-    print(response);
-    Map<dynamic, dynamic> responseMessage = response["message"];
-    print("responseMessage");
-    print(responseMessage);
     if (responseMessage["success"] == true) {
       return responseMessage["otp"];
     } else {
-      throw responseMessage["message"];
+      throw ApiException(responseMessage["message"]);
     }
   }
 
-  static validateOTP(Map<dynamic, dynamic> fields,
+  static Future<bool> validateOTP(Map<String, dynamic> fields,
       {bool withToken = false}) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = await prefs.getString("token")!;
-    var url = urlHttpProvider("/lsc_api.lsc_api.sms_api.validateOTP");
-    var request = await http.post(
-      url,
-      headers: {
-        "Content-Type": "application/json",
-        "authorization": withToken ? "Bearer $token" : ""
-      },
-      body: jsonEncode(fields),
+    final responseMessage = await ApiHelper.post(
+      "/lsc_api.lsc_api.sms_api.validateOTP",
+      body: fields,
+      withAuth: withToken,
     );
-    print("body");
-    print(jsonEncode(fields));
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    print("response");
-    print(response);
-    Map<dynamic, dynamic> responseMessage = response["message"];
-    print("responseMessage");
-    print(responseMessage);
     if (responseMessage["success"] == true) {
       return true;
     } else {
-      throw responseMessage["message"];
+      throw ApiException(responseMessage["message"]);
     }
   }
 
-  static upsertSignature(String img) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = await prefs.getString("token")!;
-    var url =
-        urlHttpProvider("/lsc_api.lsc_api.insert_signature.insert_signature");
-    var request = await http.post(
-      url,
-      headers: {
-        "Content-Type": "application/json",
-        "authorization": "Bearer $token",
-      },
-      body: jsonEncode({"signature": img}),
+  static Future<void> upsertSignature(String img) async {
+    await ApiHelper.post(
+      "/lsc_api.lsc_api.insert_signature.insert_signature",
+      body: {"signature": img},
+      withAuth: true,
     );
-    print("body");
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    print("response");
-    print(response);
-    Map<dynamic, dynamic> responseMessage = response["message"];
-    print("responseMessage");
-    print(responseMessage);
+    // No return value needed, ApiHelper throws on failure.
+  }
+
+  static Future<bool> resetPassword(Map<String, dynamic> fields) async {
+    final responseMessage = await ApiHelper.post(
+      "/lsc_api.lsc_api.forget_password.reset_password",
+      body: fields,
+      withAuth: false, // This call does not require an auth token
+    );
     if (responseMessage["success"] == true) {
       return true;
     } else {
-      throw responseMessage["message"];
+      throw ApiException(
+          responseMessage["message"] ?? 'Failed to reset password');
     }
   }
 
-  static resetPassword(Map<dynamic, dynamic> fields) async {
-    var url =
-        urlHttpProvider("/lsc_api.lsc_api.forget_password.reset_password");
-    var request = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode(fields),
-    );
-    print("body");
-    print(jsonEncode(fields));
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
-    print("response");
-    print(response);
-    Map<dynamic, dynamic> responseMessage = response["message"];
-    print("responseMessage");
-    print(responseMessage);
-    if (responseMessage["success"] == true) {
-      return true;
-    } else {
-      throw responseMessage["message"];
-    }
-  }
-
-  static upsertSubscription(Map<dynamic, dynamic> fields) async {
+  static Future<String> upsertSubscription(Map<dynamic, dynamic> fields) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = await prefs.getString("token")!;
+    String token = prefs.getString("token")!;
     var url = urlHttpProvider(
         "/lsc_api.lsc_api.subscription_plan.create_subscription");
     var request = await http.post(
@@ -292,7 +174,7 @@ class Authorization {
       },
       body: jsonEncode({"data": fields}),
     );
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
+    Map<dynamic, dynamic> response = jsonDecode(request.body);
     Map<dynamic, dynamic> responseMessage = response["message"];
     if (responseMessage["status"] == "success") {
       Map<dynamic, dynamic> responseMessageData = responseMessage["data"];
@@ -301,20 +183,24 @@ class Authorization {
       throw responseMessage["message"];
     }
   }
-  static upsertSubscriptionPayment(String salesInvoiceName) async {
+
+  static Future<String> upsertSubscriptionPayment(
+      String salesInvoiceName) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = await prefs.getString("token")!;
-    var url = urlHttpProvider(
-        "/lsc_api.lsc_api.subscription_plan.pay_subscription");
+    String token = prefs.getString("token")!;
+    var url =
+        urlHttpProvider("/lsc_api.lsc_api.subscription_plan.pay_subscription");
     var request = await http.post(
       url,
       headers: {
         "Content-Type": "application/json",
         "authorization": "Bearer $token",
       },
-      body: jsonEncode({"data": {"sales_invoice":salesInvoiceName}}),
+      body: jsonEncode({
+        "data": {"sales_invoice": salesInvoiceName}
+      }),
     );
-    Map<dynamic, dynamic> response = jsonDecode(await request.body);
+    Map<dynamic, dynamic> response = jsonDecode(request.body);
     print("response");
     print(response);
     Map<dynamic, dynamic> responseMessage = response["message"];
@@ -328,4 +214,81 @@ class Authorization {
     }
   }
 
+  static Future<void> updateUserData(Map<String, dynamic> data) async {
+    const String endpoint =
+        "/lsc_api.lsc_api.update_user_data.update_user_data";
+    try {
+      await ApiHelper.post(endpoint, body: {'data': data});
+    } catch (e) {
+      print("Error updating user data: $e");
+      rethrow;
+    }
+  }
+
+  static Future<List<FamilyMember>> getFamilyData() async {
+    const String endpoint = "/lsc_api.lsc_api.get_profile_data.get_family_data";
+    try {
+      final response = await ApiHelper.get(endpoint);
+      if (response != null &&
+          response['message']?['success'] == true &&
+          response['message']?['family_data'] != null) {
+        final List<dynamic> familyJson = response['message']['family_data'];
+        return familyJson.map((json) => FamilyMember.fromJson(json)).toList();
+      }
+      return [];
+    } catch (e) {
+      print("Error fetching family data: $e");
+      rethrow;
+    }
+  }
+
+  static Future<void> upsertFamilyData(FamilyMember member) async {
+    const String endpoint =
+        "/lsc_api.lsc_api.update_user_data.upsert_family_data";
+    try {
+      await ApiHelper.post(endpoint, body: member.toJson());
+    } catch (e) {
+      print("Error upserting family data: $e");
+      rethrow;
+    }
+  }
+
+  static Future<Map<String, dynamic>> requestNafathVerification(
+      String nationalId) async {
+    const String endpoint =
+        "/lsc_api.lsc_api.nafath_callback.request_verification";
+    try {
+      final response = await ApiHelper.post(endpoint, body: {'id': nationalId});
+      if (response['message']?['success'] == true) {
+        return response['message'];
+      }
+      throw Exception(
+          response['message']?['message'] ?? 'Failed to request verification');
+    } catch (e) {
+      print("Error requesting Nafath verification: $e");
+      rethrow;
+    }
+  }
+
+  static Future<Map<String, dynamic>> getNafathData(String requestId) async {
+    const String endpoint = "/lsc_api.lsc_api.nafath_callback.get_data";
+    try {
+      final response =
+          await ApiHelper.post(endpoint, body: {'request_id': requestId});
+      return response['message']; // This will contain success status and data
+    } catch (e) {
+      print("Error getting Nafah data: $e");
+      rethrow;
+    }
+  }
+
+  static Future<void> disableUser() async {
+    const String endpoint = "/lsc_api.lsc_api.delete_user.disable_user";
+    try {
+      await ApiHelper.post(endpoint, body: {});
+    } catch (e) {
+      print("Error disabling user: $e");
+      rethrow;
+    }
+  }
 }

@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:lsc/Models/app_colors.dart';
+import 'package:lsc/Models/plans.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/noti_provider.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Providers/user_provider.dart';
 import 'package:lsc/Tunnels/auth.dart';
+import 'package:lsc/Tunnels/other_apis.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:lsc/Widgets/text_field_without_icon.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SubscribeStepTwo extends StatefulWidget {
-  final String otp;
-  final String PlanName;
+  final Plans plan;
 
-  const SubscribeStepTwo(
-      {super.key, required this.otp, required this.PlanName});
+  const SubscribeStepTwo({super.key, required this.plan});
 
   @override
   State<SubscribeStepTwo> createState() => _SubscribeStepTwoState();
@@ -25,8 +25,7 @@ class _SubscribeStepTwoState extends State<SubscribeStepTwo> {
   final TextEditingController _otpController = TextEditingController();
   String error = "";
   bool isLoading = false;
-
-  bool resended = false;
+  bool isResending = false;
 
   @override
   void initState() {
@@ -42,91 +41,130 @@ class _SubscribeStepTwoState extends State<SubscribeStepTwo> {
     final userProvider =
         Provider.of<PermissionsProvider>(context, listen: false);
 
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(
-            height: 40,
-          ),
-          TextFieldWithoutIcon(
-            text: localizations.translate('otp'),
-            numbersOnly: true,
-            controller: _otpController,
-            onTextChange: (value) {},
-          ),
-          SizedBox(height: error != "" ? 15 : 0),
-          Text(
-            error,
-            style: TextStyle(
-              color: customColors.danger,
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(localizations.translate('verify_subscription')),
+        backgroundColor: customColors.secondary,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              localizations.translate('enter_otp_sent_to_phone'),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18, color: customColors.primaryText),
             ),
-          ),
-          SizedBox(height: error != "" ? 15 : 0),
-          isLoading
-              ? CircularProgressIndicator(
-                  color: customColors.secondary,
-                )
-              : DefaultButton(
-                  text: localizations.translate('Verify'),
-                  btnColor: customColors.secondary,
-                  btnSHColor: Colors.transparent,
-                  onTap: () async {
-                    setState(() {
-                      isLoading = true;
-                      error = "";
-                    });
-                    try {
-                      var SalesInvoice =await Authorization.upsertSubscription(
-                          {"plan_name": widget.PlanName, "promo_code": ""});
-                      var payment = await Authorization.upsertSubscriptionPayment(SalesInvoice);
-                       launchUrl(Uri.parse(payment));
-                      Navigator.of(context).pop();
-                      // userProvider.logout();
-                    } catch (ex) {
-                      print(ex);
-                      setState(
-                        () {
-                          error = ex.toString();
-                          isLoading = false;
-                        },
-                      );
-                    }
+            const SizedBox(height: 20),
+            TextFieldWithoutIcon(
+              text: localizations.translate('otp'),
+              numbersOnly: true,
+              controller: _otpController,
+              onTextChange: (value) {},
+            ),
+            if (error.isNotEmpty) ...[
+              const SizedBox(height: 15),
+              Text(
+                error,
+                style: TextStyle(color: customColors.danger),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            const SizedBox(height: 20),
+            isLoading
+                ? Center(
+                    child: CircularProgressIndicator(
+                    color: customColors.secondary,
+                  ))
+                : DefaultButton(
+                    text: localizations.translate('verify_and_pay'),
+                    btnColor: customColors.secondary,
+                    btnSHColor: Colors.transparent,
+                    onTap: () async {
+                      if (_otpController.text.isEmpty) {
+                        setState(() {
+                          error = localizations.translate('please_enter_otp');
+                        });
+                        return;
+                      }
+                      setState(() {
+                        isLoading = true;
+                        error = "";
+                      });
+                      try {
+                        // 1. Validate OTP
+                        await Authorization.validateOTP(
+                            {'otp': _otpController.text},
+                            withToken: true);
 
-                  },
-                ),
-          const SizedBox(height: 20),
-          isLoading
-              ? const SizedBox()
-              : resended
-                  ? const SizedBox()
-                  : GestureDetector(
-                      onTap: () async {
+                        // 2. Create Subscription Invoice
+                        final salesInvoice =
+                            await Authorization.upsertSubscription({
+                          "plan_name": widget.plan.name,
+                          "promo_code": "" // Future placeholder for promo codes
+                        });
+
+                        // 3. Create Payment Entry from Invoice
+                        final paymentUrl =
+                            await Authorization.upsertSubscriptionPayment(
+                                salesInvoice);
+
+                        // 4. Launch URL
+                        if (await canLaunchUrl(Uri.parse(paymentUrl))) {
+                          await launchUrl(Uri.parse(paymentUrl),
+                              mode: LaunchMode.externalApplication);
+                          // Pop back to the packages list after launching
+                          Navigator.of(context)
+                              .popUntil((route) => route.isFirst);
+                        } else {
+                          throw 'Could not launch $paymentUrl';
+                        }
+                      } catch (ex) {
+                        setState(() {
+                          error = ex.toString();
+                        });
+                      } finally {
+                        setState(() {
+                          isLoading = false;
+                        });
+                      }
+                    },
+                  ),
+            const SizedBox(height: 20),
+            if (!isLoading)
+              TextButton(
+                onPressed: isResending
+                    ? null
+                    : () async {
+                        setState(() => isResending = true);
                         try {
-                          var sm = await Authorization.sendSms(
+                          await Authorization.sendSms(
                               {"sms_type": "verify_action"},
                               withToken: true);
-                          setState(() {
-                            resended = true;
-                          });
+                          // Optional: show a snackbar confirming OTP has been resent
                         } catch (ex) {
                           setState(() {
                             error = ex.toString();
                           });
+                        } finally {
+                          // Add a small delay before the user can resend again
+                          Future.delayed(const Duration(seconds: 10),
+                              () => setState(() => isResending = false));
                         }
                       },
-                      child: Text(
-                        localizations.translate("resendOtp"),
-                        style: TextStyle(
-                          color: customColors.secondary.withOpacity(.7),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-          const SizedBox(height: 20),
-        ],
+                child: Text(
+                  isResending
+                      ? localizations.translate("sending_otp")
+                      : localizations.translate("resendOtp"),
+                  style: TextStyle(
+                    color: customColors.secondary,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

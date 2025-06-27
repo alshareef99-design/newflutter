@@ -40,14 +40,14 @@ class _DocumentsState extends State<Documents> {
       isLoading = true;
     });
     try {
-      List<UploadedDocuments> _docs = await OtherApis.getAttachments();
-      print("_docs : ${_docs.length}");
+      List<UploadedDocuments> docs = await OtherApis.getAttachments();
+      print("_docs : ${docs.length}");
       setState(() {
         isLoading = false;
-        allDocs = _docs;
+        allDocs = docs;
       });
     } catch (ex) {
-      print("ex : ${ex}");
+      print("ex : $ex");
       setState(() {
         isLoading = false;
       });
@@ -71,10 +71,11 @@ class _DocumentsState extends State<Documents> {
     final customColors = Theme.of(context).extension<AppColors>()!;
 
     return Scaffold(
-      backgroundColor: customColors.primaryH,
       body: Container(
         decoration: BoxDecoration(
-          color: customColors.primaryH,
+          color: !uiProvider.isDarkMode
+              ? customColors.secondary
+              : customColors.tertiaryBG,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -131,18 +132,19 @@ class _DocumentsState extends State<Documents> {
             Expanded(
               child: Container(
                 margin: const EdgeInsets.all(0),
-                padding: const EdgeInsets.only(bottom: 5),
+                padding: const EdgeInsets.only(
+                  bottom: 5,
+                  right: 16,
+                  left: 16,
+                ),
                 decoration: ShapeDecoration(
-                  color: customColors.tertiaryBG,
-                  shape: RoundedRectangleBorder(
+                  color: customColors.primaryH,
+                  shape: const RoundedRectangleBorder(
                     side: BorderSide(
-                      width: 0.50,
-                      color: customColors.tertiaryBG,
-                    ),
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(15),
-                      topRight: Radius.circular(15),
-                    ),
+                        width: 0.50, color: Color.fromRGBO(52, 64, 84, 1)),
+                    borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(15),
+                        topRight: Radius.circular(15)),
                   ),
                 ),
                 child: Container(

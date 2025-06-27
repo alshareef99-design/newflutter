@@ -54,63 +54,69 @@ class ServiceForm extends StatefulWidget {
 class _ServiceFormState extends State<ServiceForm> {
   List<AvailableSlots> availableSlots = [];
   AvailableSlots? selectedSlot;
+  bool _isLoadingSlots = false;
+  String _slotsError = "";
+
+  @override
+  void initState() {
+    super.initState();
+    // Add a listener to the date controller to auto-fetch slots
+    widget.consultingDate.addListener(_onDateChanged);
+  }
+
+  @override
+  void dispose() {
+    // Clean up the listener when the widget is disposed
+    widget.consultingDate.removeListener(_onDateChanged);
+    super.dispose();
+  }
+
+  void _onDateChanged() {
+    // Clear previous results and trigger the check
+    if (widget.consultingDate.text.isNotEmpty) {
+      setState(() {
+        availableSlots.clear();
+        selectedSlot = null;
+        widget.consultingTime.text = "";
+      });
+      _checkAvailableTimes();
+    }
+  }
+
+  Future<void> _checkAvailableTimes() async {
+    if (widget.consultingDate.text.isEmpty) return;
+
+    setState(() {
+      _isLoadingSlots = true;
+      _slotsError = "";
+    });
+
+    try {
+      final slots = await ServicesApis.getAvailableDates(
+          widget.consultingDate.text, widget.consultingType.text);
+      setState(() {
+        availableSlots = slots;
+        if (slots.isEmpty) {
+          _slotsError = AppLocalizations.of(context)!.translate("noSlotsAvail");
+        }
+      });
+    } catch (e) {
+      setState(() {
+        _slotsError =
+            AppLocalizations.of(context)!.translate("error_fetching_slots");
+      });
+    } finally {
+      setState(() {
+        _isLoadingSlots = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final customColors = Theme.of(context).extension<AppColors>()!;
     final uiProvider = Provider.of<UiProvider>(context);
     final localizations = AppLocalizations.of(context)!;
-
-    checkAvailableTimes() async {
-      if (widget.consultingDate.text != "") {
-        try {
-          var a = await ServicesApis.getAvailableDates(
-              widget.consultingDate.text, widget.consultingType.text);
-          setState(() {
-            availableSlots = a;
-          });
-          if (a == []) {
-            showDialog(
-              barrierColor: Colors.black26,
-              context: context,
-              builder: (cont) {
-                return CustomAlertDialog(
-                  title: localizations.translate("noSlotsAvail") +
-                      widget.consultingDate.text,
-                  description: "",
-                  backColor: customColors.secondaryBG,
-                  height: 180,
-                  confirmText: localizations.translate("itsOk"),
-                  submitColor: customColors.primary,
-                  textColor: customColors.primaryText,
-                  pop: true,
-                  onConfirm: () {},
-                );
-              },
-            );
-          }
-        } catch (ex) {
-          showDialog(
-            barrierColor: Colors.black26,
-            context: context,
-            builder: (cont) {
-              return CustomAlertDialog(
-                title: localizations.translate("noSlotsAvail") +
-                    widget.consultingDate.text,
-                description: "",
-                backColor: customColors.secondaryBG,
-                height: 180,
-                confirmText: localizations.translate("itsOk"),
-                submitColor: customColors.primary,
-                textColor: customColors.primaryText,
-                pop: true,
-                onConfirm: () {},
-              );
-            },
-          );
-        }
-      } else {}
-    }
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
@@ -176,7 +182,8 @@ class _ServiceFormState extends State<ServiceForm> {
                         items: [
                           DropDownItem(
                               id: "wrritten",
-                              name: localizations.translate("emailConsultation")),
+                              name:
+                                  localizations.translate("emailConsultation")),
                           DropDownItem(
                               id: "person",
                               name: localizations
@@ -194,49 +201,21 @@ class _ServiceFormState extends State<ServiceForm> {
                       textDirection: uiProvider.isAr
                           ? TextDirection.ltr
                           : TextDirection.rtl,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          SizedBox(
-                            width: 100,
-                            child: DefaultButton(
-                              text: localizations.translate("checkDate"),
-                              onTap: () {
-                                FocusManager.instance.primaryFocus?.unfocus();
-                                checkAvailableTimes();
-                              },
-                              btnColor: customColors.secondary,
-                              btnSHColor: Colors.transparent,
-                            ),
-                          ),
-                          const SizedBox(
-                            width: 5,
-                          ),
-                          Expanded(
-                            child: DatePicker(
-                              label:
-                                  localizations.translate("requestedDateTime"),
-                              controller: widget.consultingDate,
-                            ),
-                          ),
-                        ],
+                      child: DatePicker(
+                        label: localizations.translate("requestedDateTime"),
+                        controller: widget.consultingDate,
                       ),
                     ),
                     const SizedBox(
-                      height: 5,
+                      height: 10,
                     ),
-                    availableSlots.isNotEmpty
-                        ? Text(
-                            localizations.translate("chooseSlot"),
-                            style: TextStyle(
-                              color: customColors.primaryText,
-                            ),
-                          )
-                        : const SizedBox(),
+                    _buildSlotsFeedback(), // UI for loading/error/results
                     const SizedBox(
                       height: 5,
                     ),
                     Wrap(
+                      spacing: 8.0,
+                      runSpacing: 8.0,
                       children: [
                         ...availableSlots.map(
                           (e) => GestureDetector(
@@ -248,31 +227,26 @@ class _ServiceFormState extends State<ServiceForm> {
                               });
                             },
                             child: Container(
-                              width: MediaQuery.of(context).size.width / 3 - 20,
-                              padding: const EdgeInsets.all(5),
-                              margin: const EdgeInsets.all(5),
-                              decoration: ShapeDecoration(
-                                color: selectedSlot != null && selectedSlot == e
-                                    ? customColors.primaryText
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 8, horizontal: 12),
+                              decoration: BoxDecoration(
+                                color: selectedSlot == e
+                                    ? customColors.secondary
                                     : customColors.tertiaryBG,
-                                shape: RoundedRectangleBorder(
-                                  side: BorderSide(
-                                    width: 0.50,
-                                    color: customColors.primaryText,
-                                  ),
-                                  borderRadius: const BorderRadius.all(
-                                    Radius.circular(5),
-                                  ),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: selectedSlot == e
+                                      ? customColors.secondary
+                                      : customColors.primaryText,
+                                  width: 0.5,
                                 ),
                               ),
                               child: Text(
-                                "AT ${formatter.DateFormat("hh:mm a").format(formatter.DateFormat("HH:mm").parse(e.fromTime.toString()))}",
-                                textAlign: TextAlign.center,
+                                e.fromTime,
                                 style: TextStyle(
-                                  color:
-                                      selectedSlot != null && selectedSlot == e
-                                          ? customColors.tertiaryBG
-                                          : customColors.primaryText,
+                                  color: selectedSlot == e
+                                      ? Colors.white
+                                      : customColors.primaryText,
                                 ),
                               ),
                             ),
@@ -323,5 +297,34 @@ class _ServiceFormState extends State<ServiceForm> {
         ],
       ),
     );
+  }
+
+  Widget _buildSlotsFeedback() {
+    final localizations = AppLocalizations.of(context)!;
+    final customColors = Theme.of(context).extension<AppColors>()!;
+
+    if (_isLoadingSlots) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_slotsError.isNotEmpty) {
+      return Center(
+        child: Text(
+          _slotsError,
+          style: TextStyle(color: customColors.danger, fontSize: 14),
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+    if (availableSlots.isNotEmpty) {
+      return Center(
+        child: Text(
+          localizations.translate("chooseSlot"),
+          style: TextStyle(
+            color: customColors.primaryText,
+          ),
+        ),
+      );
+    }
+    return const SizedBox(); // Return empty space if no state matches
   }
 }

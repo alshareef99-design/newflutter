@@ -24,7 +24,7 @@ import '../Providers/user_provider.dart';
 
 class MainFragment extends StatefulWidget {
   final int indexToStart;
-  const MainFragment({super.key,this.indexToStart = 0});
+  const MainFragment({super.key, this.indexToStart = 0});
 
   @override
   State<MainFragment> createState() => _MainFragmentState();
@@ -57,11 +57,12 @@ class _MainFragmentState extends State<MainFragment> {
       SearchServices(
         controller: _advancedDrawerController,
       ),
-      PowerOfAttorney(
+      PowerOfAttorneyPage(
         controller: _advancedDrawerController,
       ),
       AvailablePackages(
-        controller: _advancedDrawerController,),
+        controller: _advancedDrawerController,
+      ),
       Reports(
         controller: _advancedDrawerController,
       ),
@@ -230,7 +231,7 @@ class _MainFragmentState extends State<MainFragment> {
                         },
                         leading: const Icon(PhosphorIcons.package),
                         title:
-                        Text(localizations.translate('available-packages')),
+                            Text(localizations.translate('available-packages')),
                       ),
                       ListTile(
                         onTap: () {
@@ -288,7 +289,7 @@ class _MainFragmentState extends State<MainFragment> {
                                   height:
                                       MediaQuery.of(context).size.height * .8,
                                   width: MediaQuery.of(context).size.width,
-                                  child: NotificationCenter(),
+                                  child: const NotificationCenter(),
                                 );
                               },
                             );

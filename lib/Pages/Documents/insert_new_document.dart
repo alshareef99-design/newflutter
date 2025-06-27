@@ -37,7 +37,7 @@ class _InsertNewDocumentState extends State<InsertNewDocument> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(16),
           child: Directionality(
             textDirection:
                 uiProvider.isAr ? TextDirection.rtl : TextDirection.ltr,
@@ -100,25 +100,36 @@ class _InsertNewDocumentState extends State<InsertNewDocument> {
         const SizedBox(
           height: 10,
         ),
-        DefaultButton(
-          text: localizations.translate("addRequest"),
-          btnColor: customColors.secondary,
-          btnSHColor: customColors.secondarySh,
-          onTap: () async { try {
-            await OtherApis.uploadDocuments(targetFile!);
-            Navigator.of(context).pop(true);
-          } catch (e) {
-            Navigator.of(context).pop(e);
-          }},
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: DefaultButton(
+            text: localizations.translate("addRequest"),
+            btnColor: customColors.secondary,
+            btnSHColor: customColors.secondarySh,
+            onTap: () async {
+              try {
+                await OtherApis.uploadDocuments(targetFile!);
+                Navigator.of(context).pop(true);
+              } catch (e) {
+                Navigator.of(context).pop(e);
+              }
+            },
+          ),
         ),
-        DefaultButton(
-          text: localizations.translate("cancel"),
-          onTap: () async {
-            Navigator.of(context).pop(false);
-          },
-          btnColor: customColors.primary,
-          btnSHColor: customColors.primarySh,
-        )
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: DefaultButton(
+            text: localizations.translate("cancel"),
+            onTap: () async {
+              Navigator.of(context).pop(false);
+            },
+            btnColor: customColors.primary,
+            btnSHColor: customColors.primarySh,
+          ),
+        ),
+        SizedBox(
+          height: MediaQuery.of(context).padding.bottom,
+        ),
       ],
     );
   }

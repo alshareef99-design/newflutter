@@ -4,6 +4,7 @@ import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Models/plans.dart';
 import 'package:lsc/Models/subsription.dart';
 import 'package:lsc/Pages/AvailablePackages/plan_item.dart';
+import 'package:lsc/Pages/AvailablePackages/subscribe_step_one.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/noti_provider.dart';
 import 'package:lsc/Providers/ui_provider.dart';
@@ -12,6 +13,7 @@ import 'package:lsc/Tunnels/auth.dart';
 import 'package:lsc/Tunnels/other_apis.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 class AvailablePackages extends StatefulWidget {
   final AdvancedDrawerController controller;
@@ -27,21 +29,21 @@ class _AvailablePackagesState extends State<AvailablePackages> {
   List<Plans> allPlans = [];
   SubscriptionPlan? currentPlan;
 
-  syncPlans() async {
+  Future<void> syncPlans() async {
     setState(() {
       isLoading = true;
     });
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
-      String token = await prefs.getString("token") ?? "";
-      List<Plans> _plans = await OtherApis.getAllPlans();
-      dynamic _currentPlan =
+      String token = prefs.getString("token") ?? "";
+      List<Plans> plans = await OtherApis.getAllPlans();
+      dynamic currentPlan =
           await Authorization.getLoggedUserSubscription(token);
       setState(() {
         isLoading = false;
-        allPlans = _plans;
-        if(_currentPlan != null){
-          currentPlan = _currentPlan;
+        allPlans = plans;
+        if (currentPlan != null) {
+          currentPlan = currentPlan;
         }
       });
     } catch (ex) {
@@ -129,18 +131,23 @@ class _AvailablePackagesState extends State<AvailablePackages> {
               child: Container(
                 margin: const EdgeInsets.all(0),
                 padding: const EdgeInsets.only(bottom: 5),
-                decoration: ShapeDecoration(
-                  color: customColors.tertiaryBG,
-                  shape: RoundedRectangleBorder(
-                    side: BorderSide(
-                      width: 0.50,
-                      color: customColors.tertiaryBG,
-                    ),
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(15),
-                      topRight: Radius.circular(15),
-                    ),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [customColors.primaryBG, customColors.secondaryBG],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                   ),
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(24),
+                    topRight: Radius.circular(24),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: customColors.tertiaryText.withOpacity(.15),
+                      blurRadius: 10,
+                      offset: const Offset(0, -3),
+                    ),
+                  ],
                 ),
                 child: Container(
                   margin: const EdgeInsets.only(
@@ -152,30 +159,62 @@ class _AvailablePackagesState extends State<AvailablePackages> {
                             color: customColors.primaryText,
                           ),
                         )
-                      : allPlans.isEmpty
-                          ? Center(
-                              child: Text(
-                                "No Data",
-                                style: TextStyle(
-                                  color: customColors.primaryText,
+                      : RefreshIndicator(
+                          onRefresh: syncPlans,
+                          color: customColors.secondary,
+                          child: allPlans.isEmpty
+                              ? ListView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  children: [
+                                    SizedBox(
+                                      height:
+                                          MediaQuery.of(context).size.height *
+                                              .5,
+                                      child: Center(
+                                        child: Text(
+                                          "No Data",
+                                          style: TextStyle(
+                                              color: customColors.primaryText),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : ListView.builder(
+                                  scrollDirection: Axis.vertical,
+                                  itemCount: allPlans.length,
+                                  cacheExtent: 9999,
+                                  padding: const EdgeInsets.only(top: 4),
+                                  itemBuilder:
+                                      (BuildContext context, int index) {
+                                    return GestureDetector(
+                                      onTap: () async {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                SubscribeStepOne(
+                                              plan: allPlans[index],
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: PlanItem(
+                                        plan: allPlans[index],
+                                        currentPlan: currentPlan,
+                                      )
+                                          .animate(
+                                              delay: Duration(
+                                                  milliseconds: 80 * index))
+                                          .fade(duration: 400.ms)
+                                          .slideY(
+                                              begin: 0.1,
+                                              curve: Curves.easeOut),
+                                    );
+                                  },
                                 ),
-                              ),
-                            )
-                          : ListView.builder(
-                              scrollDirection: Axis.vertical,
-                              itemCount: allPlans.length,
-                              cacheExtent: 9999,
-                              padding: const EdgeInsets.all(0),
-                              itemBuilder: (BuildContext context, int index) {
-                                return GestureDetector(
-                                  onTap: () async {},
-                                  child: PlanItem(
-                                    plan: allPlans[index],
-                                    currentPlan: currentPlan,
-                                  ),
-                                );
-                              },
-                            ),
+                        ),
                 ),
               ),
             )

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lsc/Models/app_colors.dart';
+import 'package:lsc/Models/plans.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/noti_provider.dart';
 import 'package:lsc/Providers/ui_provider.dart';
@@ -12,10 +13,12 @@ import 'package:lsc/Widgets/default_button.dart';
 import 'package:provider/provider.dart';
 import 'package:signature/signature.dart';
 
-class SubscribeStepOne extends StatefulWidget {
-  final String PlanName;
+import 'subscribe_step_two.dart';
 
-  const SubscribeStepOne({super.key, required this.PlanName});
+class SubscribeStepOne extends StatefulWidget {
+  final Plans plan;
+
+  const SubscribeStepOne({super.key, required this.plan});
 
   @override
   State<SubscribeStepOne> createState() => _SubscribeStepOneState();
@@ -72,7 +75,7 @@ class _SubscribeStepOneState extends State<SubscribeStepOne> {
             child: Column(
               children: [
                 Text(
-                  "${widget.PlanName} ${localizations.translate("bundle")}",
+                  "${widget.plan.name} ${localizations.translate("bundle")}",
                   style: TextStyle(
                     color: customColors.primaryText,
                     fontFamily: uiProvider.fontFamily,
@@ -123,7 +126,10 @@ class _SubscribeStepOneState extends State<SubscribeStepOne> {
               ),
             ],
           ),
-          Text(error,style: TextStyle(color: customColors.primary),),
+          Text(
+            error,
+            style: TextStyle(color: customColors.primary),
+          ),
           DefaultButton(
             text: localizations.translate("subscribe"),
             onTap: () async {
@@ -139,15 +145,26 @@ class _SubscribeStepOneState extends State<SubscribeStepOne> {
                   var sm = await Authorization.sendSms(
                       {"sms_type": "verify_action"},
                       withToken: true);
-                  Navigator.of(context).pop(sm);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => SubscribeStepTwo(
+                        plan: widget.plan,
+                      ),
+                    ),
+                  );
                 } catch (ex) {
                   setState(() {
                     error = ex.toString();
                   });
                 }
+              } else {
+                setState(() {
+                  error = localizations.translate("please_sign_and_accept");
+                });
               }
             },
-            isEnabled: isAccepted,
+            isEnabled: isAccepted && _controller.isNotEmpty,
             btnColor: customColors.secondary,
             btnSHColor: Colors.transparent,
           ),

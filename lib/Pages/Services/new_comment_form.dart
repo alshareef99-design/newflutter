@@ -48,7 +48,7 @@ class _NewCommentFormState extends State<NewCommentForm> {
               ),
             ),
             Text(
-              widget.item.name,
+              widget.item.name ?? '',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,

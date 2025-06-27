@@ -109,19 +109,8 @@ class _SearchServicesState extends State<SearchServices> {
                   margin: const EdgeInsets.only(
                     top: 10,
                   ),
-                  child: const CustomScrollView(
-                    slivers: [
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Column(
-                          children: [
-                            ServicesTabs(
-                              withSearch: true,
-                            )
-                          ],
-                        ),
-                      )
-                    ],
+                  child: const ServicesTabs(
+                    withSearch: true,
                   ),
                 ),
               ),
