@@ -28,7 +28,7 @@ class TransactionItem extends StatelessWidget {
         DateFormat('yyyy-MM-dd').format(creationDateTime);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      padding: const EdgeInsets.symmetric(horizontal: 0.0, vertical: 8.0),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,

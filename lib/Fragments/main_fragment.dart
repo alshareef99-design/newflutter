@@ -57,7 +57,7 @@ class _MainFragmentState extends State<MainFragment> {
       SearchServices(
         controller: _advancedDrawerController,
       ),
-      PowerOfAttorneyPage(
+      PowerOfAttorney(
         controller: _advancedDrawerController,
       ),
       AvailablePackages(

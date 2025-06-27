@@ -120,7 +120,7 @@ class _DashboardState extends State<Dashboard> {
             Expanded(
               child: Container(
                 margin: const EdgeInsets.all(0),
-                padding: const EdgeInsets.only(bottom: 5, left: 16, right: 16),
+                padding: const EdgeInsets.only(bottom: 5, left: 0, right: 0),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: !uiProvider.isDarkMode
@@ -144,7 +144,10 @@ class _DashboardState extends State<Dashboard> {
                 child: const Column(
                   children: [
                     SizedBox(height: 16),
-                    StaticsContainer(),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: StaticsContainer(),
+                    ),
                     SizedBox(height: 10),
                     Expanded(
                       child: ServicesTabs(

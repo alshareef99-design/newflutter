@@ -1,165 +1,246 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
-import 'package:lsc/Models/power_of_attorney_data.dart';
-import 'package:lsc/Tunnels/other_apis.dart';
-import 'package:lsc/Widgets/default_button.dart';
-import 'package:lsc/Widgets/text_field_without_icon.dart';
+import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
+import 'package:lsc/Constants/colors_schema.dart';
+import 'package:lsc/Models/requests.dart';
+import 'package:lsc/Pages/Dashboard/services_tabs.dart';
+import 'package:lsc/Pages/Dashboard/statics_container.dart';
+import 'package:lsc/Tunnels/services_apis.dart';
+import 'package:lsc/Widgets/table_view.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../Models/app_colors.dart';
 import '../../Providers/app_localizations.dart';
+import '../../Providers/noti_provider.dart';
 import '../../Providers/ui_provider.dart';
+import '../../Providers/user_provider.dart';
 
-class PowerOfAttorneyPage extends StatefulWidget {
+class PowerOfAttorney extends StatefulWidget {
   final AdvancedDrawerController controller;
-  const PowerOfAttorneyPage({super.key, required this.controller});
+
+  const PowerOfAttorney({super.key, required this.controller});
 
   @override
-  _PowerOfAttorneyPageState createState() => _PowerOfAttorneyPageState();
+  State<PowerOfAttorney> createState() => _PowerOfAttorneyState();
 }
 
-class _PowerOfAttorneyPageState extends State<PowerOfAttorneyPage> {
-  late Future<PowerOfAttorneyData?> _poaFuture;
-  final _formKey = GlobalKey<FormState>();
-  bool _isLoading = false;
-
-  // Define controllers for your form fields
-  final Map<String, TextEditingController> _controllers = {
-    'attorney_name': TextEditingController(),
-    'attorney_id': TextEditingController(),
-    'attorney_birth_date': TextEditingController(),
-    'attorney_phone': TextEditingController(),
-    'attorney_title': TextEditingController(),
-    // Add more controllers as needed for the form
-  };
-
+class _PowerOfAttorneyState extends State<PowerOfAttorney> {
   @override
   void initState() {
     super.initState();
-    _poaFuture = OtherApis.getPowerOfAttorney();
-  }
-
-  @override
-  void dispose() {
-    for (var controller in _controllers.values) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
-
-  void _populateForm(PowerOfAttorneyData data) {
-    data.fields.forEach((key, value) {
-      if (_controllers.containsKey(key)) {
-        _controllers[key]!.text = value.toString();
-      }
-    });
-  }
-
-  Future<void> _submitForm() async {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-    setState(() {
-      _isLoading = true;
-    });
-
-    final formData =
-        _controllers.map((key, controller) => MapEntry(key, controller.text));
-
-    try {
-      await OtherApis.createPowerOfAttorney(formData);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Successfully submitted!')),
-      );
-      // Optionally refresh data
-      setState(() {
-        _poaFuture = OtherApis.getPowerOfAttorney();
-      });
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to submit: $e')),
-      );
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final uiProvider = Provider.of<UiProvider>(context, listen: false);
+    final uiProvider = Provider.of<UiProvider>(context);
+    final userProvider =
+        Provider.of<PermissionsProvider>(context, listen: true);
+    final notiProvider =
+        Provider.of<NotificationProvider>(context, listen: false);
     final localizations = AppLocalizations.of(context)!;
     final customColors = Theme.of(context).extension<AppColors>()!;
-
+    Map<String, String> dataToView = {
+      'الاسم': 'نايف بن داوود بن صالح العتيق',
+      'رقم الهوية': '1014288417',
+      'تاريخ الميلاد': '12/11/1976 - 20/11/1396',
+      'رقم الهاتف': '0559957083',
+      'صفة الوكيل': 'محامي',
+    };
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.menu),
-          onPressed: () {
-            widget.controller.showDrawer();
-          },
+      backgroundColor: customColors.primaryH,
+      body: Container(
+        decoration: BoxDecoration(
+          color: !uiProvider.isDarkMode
+              ? customColors.secondary
+              : customColors.primaryH,
         ),
-        title: Text(localizations.translate('power-of-attorney')),
-        backgroundColor: customColors.secondary,
-      ),
-      body: FutureBuilder<PowerOfAttorneyData?>(
-        future: _poaFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Center(
-                child: Text(
-                    '${localizations.translate("globalError")}: ${snapshot.error}'));
-          }
-
-          // If data exists, populate the form controllers
-          if (snapshot.hasData && snapshot.data != null) {
-            _populateForm(snapshot.data!);
-          }
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ..._buildFormFields(localizations),
-                  const SizedBox(height: 24),
-                  _isLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : DefaultButton(
-                          text: localizations.translate('submit'),
-                          onTap: _submitForm,
-                          btnColor: customColors.primary,
-                          btnSHColor: customColors.primary.withOpacity(0.5),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Directionality(
+              textDirection:
+                  uiProvider.isAr ? TextDirection.ltr : TextDirection.rtl,
+              child: Container(
+                padding: const EdgeInsets.only(
+                    left: 15, right: 15, top: 50, bottom: 15),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      onPressed: () {
+                        widget.controller.showDrawer();
+                      },
+                      icon: ValueListenableBuilder<AdvancedDrawerValue>(
+                        valueListenable: widget.controller,
+                        builder: (_, value, __) {
+                          return AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 250),
+                            child: Semantics(
+                              label: 'Menu',
+                              onTapHint: 'expand drawer',
+                              child: Icon(
+                                value.visible ? Icons.clear : Icons.menu,
+                                key: ValueKey<bool>(value.visible),
+                                color: Colors.white,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        localizations.translate('power-of-attorney'),
+                        textAlign: TextAlign.right,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontFamily: 'santo',
+                          fontWeight: FontWeight.w600,
                         ),
-                ],
+                      ),
+                    )
+                  ],
+                ),
               ),
             ),
-          );
-        },
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.all(0),
+                padding: const EdgeInsets.only(bottom: 5),
+                decoration: ShapeDecoration(
+                  color: customColors.tertiaryBG,
+                  shape: RoundedRectangleBorder(
+                    side: BorderSide(
+                      width: 0.50,
+                      color: customColors.tertiaryBG,
+                    ),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(15),
+                      topRight: Radius.circular(15),
+                    ),
+                  ),
+                ),
+                child: Container(
+                  margin: const EdgeInsets.only(
+                    top: 10,
+                  ),
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            const SizedBox(
+                              height: 50,
+                            ),
+                            Text(
+                              "قم بإصدار وكالة عبر منصة ناجز",
+                              style: TextStyle(
+                                color: customColors.primaryText,
+                                fontFamily: uiProvider.fontFamily,
+                                fontSize: 24,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 20,
+                            ),
+                            Directionality(
+                              textDirection: uiProvider.isAr
+                                  ? TextDirection.ltr
+                                  : TextDirection.rtl,
+                              child: TableView(
+                                dataTable: dataToView,
+                                bgColor: !uiProvider.isDarkMode
+                                    ? customColors.secondary
+                                    : customColors.primaryText,
+                                txtColor: customColors.tertiaryBG,
+                                title: 'بيانات الوكيل',
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 20,
+                            ),
+                            Text(
+                              "إليك شرح إعداد وكالة إلكترونية عبر منصة ناجز",
+                              style: TextStyle(
+                                color: customColors.primaryText,
+                                fontFamily: uiProvider.fontFamily,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 10,
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                GestureDetector(
+                                  onTap: () {
+                                    launchUrl(Uri.parse(
+                                        "https://new.najiz.sa/applications/landing/e-services/3472d517-7cb4-4cd5-a6bc-2abc9751eea3"));
+                                  },
+                                  child: Text(
+                                    "هنا",
+                                    style: TextStyle(
+                                        color: customColors.primaryText,
+                                        fontFamily: uiProvider.fontFamily,
+                                        fontSize: 13,
+                                        decoration: TextDecoration.underline,
+                                        decorationColor:
+                                            customColors.primaryText),
+                                  ),
+                                ),
+                                const SizedBox(
+                                  width: 3,
+                                ),
+                                Text(
+                                  "او",
+                                  style: TextStyle(
+                                      color: customColors.primaryText,
+                                      fontFamily: uiProvider.fontFamily,
+                                      fontSize: 13,
+                                      decoration: TextDecoration.underline,
+                                      decorationColor:
+                                          customColors.primaryText),
+                                ),
+                                const SizedBox(
+                                  width: 3,
+                                ),
+                                GestureDetector(
+                                  onTap: () {
+                                    launchUrl(Uri.parse(
+                                        "https://www.youtube.com/embed/St3KeHU4xjs?si=MGHpJupVqBbLuriQ"));
+                                  },
+                                  child: Text(
+                                    "يوتيوب",
+                                    style: TextStyle(
+                                        color: customColors.primaryText,
+                                        fontFamily: uiProvider.fontFamily,
+                                        fontSize: 13,
+                                        decoration: TextDecoration.underline,
+                                        decorationColor:
+                                            customColors.primaryText),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+              ),
+            )
+          ],
+        ),
       ),
     );
-  }
-
-  List<Widget> _buildFormFields(AppLocalizations localizations) {
-    // This creates the form fields based on the controllers map.
-    // You can customize labels and validation here.
-    return _controllers.entries.map((entry) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 16.0),
-        child: TextFieldWithoutIcon(
-          controller: entry.value,
-          text: localizations.translate(entry.key.replaceAll('_', '-')),
-          onTextChange: (value) {
-            // No-op, form state is handled by controllers
-          },
-        ),
-      );
-    }).toList();
   }
 }

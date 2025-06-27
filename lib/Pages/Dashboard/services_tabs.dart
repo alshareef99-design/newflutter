@@ -111,7 +111,7 @@ class _ServicesTabsState extends State<ServicesTabs> {
     final customColors = Theme.of(context).extension<AppColors>()!;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
