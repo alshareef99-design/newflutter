@@ -206,45 +206,53 @@ class _MeetingsPageState extends State<MeetingsPage> {
                         final formattedTime =
                             intl.DateFormat('h:mm a').format(startTime);
 
-                        return Card(
-                          margin: const EdgeInsets.symmetric(
-                              horizontal: 16.0, vertical: 8.0),
-                          elevation: 3,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  meeting.subject,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18,
-                                    color: customColors.primaryText,
+                        final hasJoin = meeting.joinUrl != null &&
+                            meeting.joinUrl!.isNotEmpty;
+
+                        return GestureDetector(
+                          onTap: hasJoin
+                              ? () => _joinMeeting(meeting.joinUrl!)
+                              : null,
+                          child: Card(
+                            margin: const EdgeInsets.symmetric(
+                                horizontal: 16.0, vertical: 8.0),
+                            elevation: 3,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    meeting.subject,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                      color: customColors.primaryText,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  '$formattedDate at $formattedTime',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    color: customColors.secondaryText,
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    '$formattedDate at $formattedTime',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      color: customColors.secondaryText,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 16),
-                                if (meeting.joinUrl != null &&
-                                    meeting.joinUrl!.isNotEmpty)
-                                  DefaultButton(
-                                    text:
-                                        localizations.translate("join_meeting"),
-                                    onTap: () => _joinMeeting(meeting.joinUrl!),
-                                    btnColor: customColors.success,
-                                    btnSHColor: Colors.transparent,
-                                  ),
-                              ],
+                                  const SizedBox(height: 16),
+                                  if (hasJoin)
+                                    DefaultButton(
+                                      text: localizations
+                                          .translate("join_meeting"),
+                                      onTap: () =>
+                                          _joinMeeting(meeting.joinUrl!),
+                                      btnColor: customColors.success,
+                                      btnSHColor: Colors.transparent,
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         );
