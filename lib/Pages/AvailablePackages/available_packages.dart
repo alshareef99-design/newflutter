@@ -190,14 +190,44 @@ class _AvailablePackagesState extends State<AvailablePackages> {
                                       (BuildContext context, int index) {
                                     return GestureDetector(
                                       onTap: () async {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                SubscribeStepOne(
-                                              plan: allPlans[index],
+                                        await showModalBottomSheet(
+                                          context: context,
+                                          isScrollControlled: true,
+                                          backgroundColor: Colors.transparent,
+                                          shape: const RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.only(
+                                              topLeft: Radius.circular(24),
+                                              topRight: Radius.circular(24),
                                             ),
                                           ),
+                                          builder: (ctx) {
+                                            return Padding(
+                                              padding: EdgeInsets.only(
+                                                bottom: MediaQuery.of(ctx)
+                                                    .viewInsets
+                                                    .bottom,
+                                              ),
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  color: customColors.primaryBG,
+                                                  borderRadius:
+                                                      const BorderRadius.only(
+                                                    topLeft:
+                                                        Radius.circular(24),
+                                                    topRight:
+                                                        Radius.circular(24),
+                                                  ),
+                                                ),
+                                                height: MediaQuery.of(ctx)
+                                                        .size
+                                                        .height *
+                                                    0.9,
+                                                child: SubscribeStepOne(
+                                                  plan: allPlans[index],
+                                                ),
+                                              ),
+                                            );
+                                          },
                                         );
                                       },
                                       child: PlanItem(

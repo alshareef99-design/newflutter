@@ -4,9 +4,10 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:lsc/Widgets/view_file.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
+import 'package:lsc/Widgets/view_file.dart';
 
 import '../Models/app_colors.dart';
 import '../Providers/app_localizations.dart';
@@ -19,12 +20,12 @@ class FileUpload extends StatefulWidget {
   final bool isMultiple;
 
   const FileUpload({
-    Key? key,
+    super.key,
     required this.text,
     required this.onAdd,
     required this.isRequired,
     required this.isMultiple,
-  }) : super(key: key);
+  });
 
   @override
   State<FileUpload> createState() => _FileUploadState();
@@ -38,36 +39,101 @@ class _FileUploadState extends State<FileUpload> {
 
   PlatformFile? _imageFile;
 
+  final ImagePicker _imagePicker = ImagePicker();
+
+  Future<void> _pickFromGallery() async {
+    try {
+      final XFile? picked =
+          await _imagePicker.pickImage(source: ImageSource.gallery);
+      if (picked == null) return;
+
+      // Convert to PlatformFile so the rest of the app can treat it uniformly.
+      final bytes = await picked.readAsBytes();
+      final file = PlatformFile(
+        name: p.basename(picked.path),
+        path: picked.path,
+        bytes: bytes,
+        size: bytes.length,
+      );
+
+      setState(() {
+        _imageFile = file;
+        widget.onAdd(file);
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Gallery error: $e")),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final customColors = Theme.of(context).extension<AppColors>()!;
     final uiProvider = Provider.of<UiProvider>(context);
     final localizations = AppLocalizations.of(context)!;
-    Future<void> _pickImage() async {
-      try {
-        FilePickerResult? result = await FilePicker.platform.pickFiles(
-          allowMultiple: widget.isMultiple,
-          type: FileType.custom,
-          allowedExtensions: ['jpg', 'pdf', 'doc'],
-        );
-        if (result == null) return;
-        setState(() {
-          _imageFile = result.files.first;
-          widget.onAdd(result.files.first);
-        });
-      } on MissingPluginException catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("FilePicker not supported: ${e.message}")),
-        );
-      } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error: ${e.toString()}")),
-        );
-      }
+
+    Future<void> pickImage() async {
+      // Offer user choice between gallery and file system
+      showModalBottomSheet(
+        context: context,
+        builder: (ctx) => SafeArea(
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: Text(localizations.translate("gallery")),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  await _pickFromGallery();
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.folder_open),
+                title: Text(localizations.translate("files")),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  try {
+                    FilePickerResult? result =
+                        await FilePicker.platform.pickFiles(
+                      allowMultiple: widget.isMultiple,
+                      type: FileType.custom,
+                      allowedExtensions: [
+                        'jpg',
+                        'jpeg',
+                        'png',
+                        'heic',
+                        'pdf',
+                        'doc',
+                        'docx',
+                      ],
+                    );
+                    if (result == null) return;
+                    setState(() {
+                      _imageFile = result.files.first;
+                      widget.onAdd(result.files.first);
+                    });
+                  } on MissingPluginException catch (e) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                          content:
+                              Text("FilePicker not supported: ${e.message}")),
+                    );
+                  } catch (e) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("Error: ${e.toString()}")),
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      );
     }
 
     return GestureDetector(
-      onTap: _pickImage,
+      onTap: pickImage,
       child: DottedBorder(
         color: customColors.primaryText,
         padding: const EdgeInsets.all(5),
@@ -102,10 +168,10 @@ class _FileUploadState extends State<FileUpload> {
                       children: [
                         widget.isRequired
                             ? const Icon(
-                          Icons.star,
-                          color: Colors.red,
-                          size: 10,
-                        )
+                                Icons.star,
+                                color: Colors.red,
+                                size: 10,
+                              )
                             : const SizedBox(),
                         Text(
                           localizations.translate("documentupload"),

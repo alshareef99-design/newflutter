@@ -43,6 +43,10 @@ class ApiHelper {
       name: 'API_HELPER',
     );
     developer.log(
+      'HEADERS: ${jsonEncode(response.headers)}',
+      name: 'API_HELPER',
+    );
+    developer.log(
       'RESPONSE BODY: ${response.body}',
       name: 'API_HELPER',
     );
@@ -54,10 +58,27 @@ class ApiHelper {
     final dynamic decodedResponse = jsonDecode(response.body);
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
+      // Persist session cookie if present
+      if (response.request?.url
+                  .toString()
+                  .endsWith('/lsc_api.lsc_api.login.login') ==
+              true &&
+          response.request?.method == 'POST' &&
+          response.headers.containsKey('set-cookie')) {
+        final setCookie = response.headers['set-cookie'];
+        if (setCookie != null) {
+          final sidMatch = RegExp(r'sid=([^;]+)').firstMatch(setCookie);
+          if (sidMatch != null) {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString('session_id', sidMatch.group(1)!);
+          }
+        }
+      }
       if (decodedResponse['message'] != null) {
         // Many API calls wrap the actual data inside a 'message' key.
         return decodedResponse['message'];
       }
+
       // Some calls might return the data directly.
       return decodedResponse;
     } else {

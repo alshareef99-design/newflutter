@@ -46,7 +46,7 @@ class _ViewFileState extends State<ViewFile> {
                 fit: BoxFit.cover,
               )
             : Expanded(
-              child: Column(
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -73,7 +73,7 @@ class _ViewFileState extends State<ViewFile> {
                     )
                   ],
                 ),
-            ),
+              ),
       ],
     );
   }

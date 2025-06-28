@@ -307,13 +307,33 @@ class _PlanItemState extends State<PlanItem> {
                             ),
                           )
                         : ElevatedButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      SubscribeStepOne(plan: widget.plan),
+                            onPressed: () async {
+                              await showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.only(
+                                    topLeft: Radius.circular(24),
+                                    topRight: Radius.circular(24),
+                                  ),
                                 ),
+                                builder: (ctx) {
+                                  final themeColors =
+                                      Theme.of(ctx).extension<AppColors>()!;
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      color: themeColors.primaryBG,
+                                      borderRadius: const BorderRadius.only(
+                                        topLeft: Radius.circular(24),
+                                        topRight: Radius.circular(24),
+                                      ),
+                                    ),
+                                    height:
+                                        MediaQuery.of(ctx).size.height * 0.9,
+                                    child: SubscribeStepOne(plan: widget.plan),
+                                  );
+                                },
                               );
                             },
                             style: ElevatedButton.styleFrom(

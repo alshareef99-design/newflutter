@@ -30,17 +30,27 @@ Uri urlHttpProviderQuery(root, {Map<String, dynamic>? queryParams}) {
   return Uri.https("takamol.lsc-sa.net", "/api/method$root", queryParams);
 }
 
-Future<void> viewFile(fileName) async {
+Future<void> viewFile(String fileName) async {
   final SharedPreferences prefs = await SharedPreferences.getInstance();
-  String token = prefs.getString("token") ?? "";
-  Uri uri = Uri.parse(
-      "${urlHttpProvider("/lsc_api.lsc_api.attach_file.download_file")}?authorization=Bearer $token&file=$fileName");
-  print(uri.toString());
+
+  // Prefer session cookie if available, otherwise fall back to token header.
+  final String? sid = prefs.getString('session_id');
+  final String? token = prefs.getString('token');
+
+  // Base endpoint without query parameters.
+  final Uri uri = urlHttpProvider('/lsc_api.lsc_api.attach_file.download_file')
+      .replace(queryParameters: {'file': fileName});
+
+  final headers = <String, String>{};
+  if (sid != null && sid.isNotEmpty) {
+    headers['Cookie'] = 'sid=$sid';
+  } else if (token != null && token.isNotEmpty) {
+    headers['authorization'] = 'Bearer $token';
+  }
+
   await launchUrl(
     uri,
-    webViewConfiguration: WebViewConfiguration(
-      headers: {"authorization": "Bearer $token"},
-    ),
+    webViewConfiguration: WebViewConfiguration(headers: headers),
     mode: LaunchMode.externalApplication,
   );
 }

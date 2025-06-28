@@ -102,7 +102,7 @@ class _SubscribeStepTwoState extends State<SubscribeStepTwo> {
                         // 2. Create Subscription Invoice
                         final salesInvoice =
                             await Authorization.upsertSubscription({
-                          "plan_name": widget.plan.name,
+                          "plan_name": widget.plan.planName,
                           "promo_code": "" // Future placeholder for promo codes
                         });
 

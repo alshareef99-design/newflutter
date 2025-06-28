@@ -1,17 +1,16 @@
-import 'dart:convert';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:lsc/Models/app_colors.dart';
+import 'package:lsc/Models/contract_data.dart';
 import 'package:lsc/Models/plans.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/noti_provider.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Providers/user_provider.dart';
 import 'package:lsc/Tunnels/auth.dart';
+import 'package:lsc/Tunnels/other_apis.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:provider/provider.dart';
-import 'package:signature/signature.dart';
 
 import 'subscribe_step_two.dart';
 
@@ -27,12 +26,29 @@ class SubscribeStepOne extends StatefulWidget {
 class _SubscribeStepOneState extends State<SubscribeStepOne> {
   bool isAccepted = false;
   String error = "";
-  final SignatureController _controller = SignatureController(
-    penStrokeWidth: 1,
-    penColor: Colors.black,
-    exportBackgroundColor: Colors.transparent,
-    exportPenColor: Colors.black,
-  );
+  ContractData? _contractData;
+  bool _loadingContract = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchContractTemplate();
+  }
+
+  Future<void> _fetchContractTemplate() async {
+    try {
+      final data = await OtherApis.getContractTemplate();
+      setState(() {
+        _contractData = data;
+        _loadingContract = false;
+      });
+    } catch (e) {
+      setState(() {
+        _loadingContract = false;
+        error = e.toString();
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,132 +60,97 @@ class _SubscribeStepOneState extends State<SubscribeStepOne> {
     final localizations = AppLocalizations.of(context)!;
     final customColors = Theme.of(context).extension<AppColors>()!;
 
-    Future<Uint8List?> exportImage(BuildContext context) async {
-      return await _controller.toPngBytes();
-    }
-
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        children: [
-          const Expanded(
-            child: SingleChildScrollView(
-              child: SizedBox(),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.all(0),
-            padding: const EdgeInsets.all(15),
-            decoration: ShapeDecoration(
-              color: customColors.tertiaryBG,
-              shape: RoundedRectangleBorder(
-                side: BorderSide(
-                  width: 0.50,
-                  color: customColors.tertiaryBG,
-                ),
-                borderRadius: const BorderRadius.all(
-                  Radius.circular(15),
-                ),
-              ),
-            ),
+    return _loadingContract
+        ? Center(
+            child: CircularProgressIndicator(color: customColors.secondary),
+          )
+        : Padding(
+            padding: const EdgeInsets.all(16.0)
+                .copyWith(bottom: MediaQuery.of(context).padding.bottom),
             child: Column(
               children: [
-                Text(
-                  "${widget.plan.name} ${localizations.translate("bundle")}",
-                  style: TextStyle(
-                    color: customColors.primaryText,
-                    fontFamily: uiProvider.fontFamily,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 20,
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_contractData != null) ...[
+                          Text(
+                            _contractData!.title,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: customColors.primaryText,
+                              fontFamily: uiProvider.fontFamily,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Html(data: _contractData!.contractTerms),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(
-                  height: 10,
+                Row(
+                  children: [
+                    Checkbox(
+                      value: isAccepted,
+                      onChanged: (val) {
+                        setState(() {
+                          isAccepted = val ?? false;
+                        });
+                      },
+                    ),
+                    Expanded(
+                      child: Text(
+                        localizations.translate("acceptTerms"),
+                        style: TextStyle(
+                          color: customColors.primaryText,
+                          fontFamily: uiProvider.fontFamily,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  localizations.translate("yourSignature"),
-                  style: TextStyle(
-                    color: customColors.primaryText.withOpacity(.9),
-                    fontFamily: uiProvider.fontFamily,
-                    fontWeight: FontWeight.w400,
-                    fontSize: 18,
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Signature(
-                  key: const Key('signature'),
-                  controller: _controller,
-                  height: 300,
-                  backgroundColor: Colors.grey[300]!,
+                if (error.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(error, style: TextStyle(color: customColors.danger)),
+                ],
+                const SizedBox(height: 8),
+                DefaultButton(
+                  text: localizations.translate("subscribe"),
+                  onTap: () async {
+                    if (!isAccepted) {
+                      setState(() {
+                        error =
+                            localizations.translate("please_sign_and_accept");
+                      });
+                      return;
+                    }
+
+                    setState(() => error = "");
+                    try {
+                      await Authorization.sendSms({"sms_type": "verify_action"},
+                          withToken: true);
+                      if (!mounted) return;
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              SubscribeStepTwo(plan: widget.plan),
+                        ),
+                      );
+                    } catch (e) {
+                      setState(() => error = e.toString());
+                    }
+                  },
+                  isEnabled: isAccepted,
+                  btnColor: customColors.secondary,
+                  btnSHColor: Colors.transparent,
                 ),
               ],
             ),
-          ),
-          Row(
-            children: [
-              Checkbox(
-                value: isAccepted,
-                onChanged: (val) {
-                  setState(() {
-                    isAccepted = val!;
-                  });
-                },
-              ),
-              Text(
-                localizations.translate("acceptTerms"),
-                style: TextStyle(
-                  color: customColors.primaryText,
-                  fontFamily: uiProvider.fontFamily,
-                ),
-              ),
-            ],
-          ),
-          Text(
-            error,
-            style: TextStyle(color: customColors.primary),
-          ),
-          DefaultButton(
-            text: localizations.translate("subscribe"),
-            onTap: () async {
-              if (isAccepted && _controller.isNotEmpty) {
-                try {
-                  Uint8List img = await exportImage(context) as Uint8List;
-                  String base64String = base64Encode(img);
-                  var a = await Authorization.upsertSignature(base64String);
-                } catch (ex) {
-                  print(ex);
-                }
-                try {
-                  var sm = await Authorization.sendSms(
-                      {"sms_type": "verify_action"},
-                      withToken: true);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => SubscribeStepTwo(
-                        plan: widget.plan,
-                      ),
-                    ),
-                  );
-                } catch (ex) {
-                  setState(() {
-                    error = ex.toString();
-                  });
-                }
-              } else {
-                setState(() {
-                  error = localizations.translate("please_sign_and_accept");
-                });
-              }
-            },
-            isEnabled: isAccepted && _controller.isNotEmpty,
-            btnColor: customColors.secondary,
-            btnSHColor: Colors.transparent,
-          ),
-        ],
-      ),
-    );
+          );
   }
 }

@@ -132,10 +132,24 @@ class OtherApis {
   }
 
   static Future<List<Meeting>> getMeetings() async {
-    const String endpoint = "/lsc_api.lsc_api.meeting_api.get_meetings";
+    const String endpoint = "/lsc_api.lsc_api.get_meeting.get_meetings";
     try {
-      final List<dynamic> meetingsJson =
-          await ApiHelper.post(endpoint, body: {});
+      final dynamic response = await ApiHelper.post(endpoint, body: {});
+
+      List<dynamic> meetingsJson = [];
+      if (response is List) {
+        meetingsJson = response;
+      } else if (response is Map<String, dynamic>) {
+        if (response['data'] is List) {
+          meetingsJson = response['data'] as List<dynamic>;
+        } else {
+          final msg = response['message'];
+          if (msg is Map<String, dynamic> && msg['data'] is List) {
+            meetingsJson = msg['data'] as List<dynamic>;
+          }
+        }
+      }
+
       return meetingsJson.map((json) => Meeting.fromJson(json)).toList();
     } catch (e) {
       print("Error fetching meetings: $e");
