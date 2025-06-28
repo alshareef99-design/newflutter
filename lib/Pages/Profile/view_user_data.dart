@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/noti_provider.dart';
@@ -93,10 +94,19 @@ class _ViewUserDataState extends State<ViewUserData> {
     Widget getSection(String title, Map<String, String> items) {
       return Container(
         width: MediaQuery.of(context).size.width,
-        padding: const EdgeInsets.all(8),
-        child: Card(
-          elevation: 2,
-          color: customColors.tertiaryBG,
+        padding: const EdgeInsets.all(16),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: getCardGradient(context),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: customColors.tertiaryText.withOpacity(.25),
+                blurRadius: 10,
+                offset: const Offset(0, -3),
+              ),
+            ],
+          ),
           child: Column(
             children: [
               const SizedBox(

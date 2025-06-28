@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
+import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Models/ticket.dart';
 import 'package:lsc/Pages/Contact/ticket_details.dart';
@@ -140,6 +141,8 @@ class _ContactUsPageState extends State<ContactUsPage> {
                                             color: colors.primaryText)))
                                 : ListView.builder(
                                     itemCount: tickets.length,
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 16),
                                     itemBuilder: (c, i) =>
                                         _ticketCard(tickets[i], colors, loc),
                                   ),
@@ -166,7 +169,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: colors.tertiaryBG,
+          gradient: getCardGradient(context),
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
