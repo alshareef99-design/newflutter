@@ -15,13 +15,12 @@ class DropDownItems extends StatefulWidget {
   final List<DropDownItem> items;
 
   const DropDownItems(
-      {Key? key,
+      {super.key,
       required this.onChange,
       required this.onSave,
       required this.title,
       required this.items,
-      required this.initialValue})
-      : super(key: key);
+      required this.initialValue});
 
   @override
   State<DropDownItems> createState() => _DropDownItemsState();
@@ -47,13 +46,12 @@ class DropDown extends StatefulWidget {
   final List<DropDownItem> items;
 
   const DropDown(
-      {Key? key,
+      {super.key,
       required this.onChange,
       required this.onSave,
       required this.title,
       required this.items,
-      required this.initialValue})
-      : super(key: key);
+      required this.initialValue});
 
   @override
   State<DropDown> createState() => _DropDownState();
@@ -103,7 +101,9 @@ class _DropDownState extends State<DropDown> {
               color: Colors.transparent,
             ),
           ),
+          focusColor: Colors.transparent,
           focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide(
               color: customColors.primaryText,
             ),

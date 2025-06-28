@@ -126,24 +126,21 @@ class _LostPasswordStepThreeState extends State<LostPasswordStepThree> {
                   isLoading
                       ? CircularProgressIndicator(color: customColors.secondary)
                       : DefaultButton(
-                          text: localizations.translate('resetPassword'),
+                          text: localizations.translate('sign'),
                           btnColor: customColors.secondary,
                           btnSHColor: customColors.secondaryH,
                           onTap: () async {
                             if (validateForm()) {
-                              setState(() => isLoading = true);
-                              try {
-                                Map<String, dynamic> resetData = {
-                                  "phone": widget.phone, // Or username
-                                  "username": widget.phone,
-                                  "password": password.text,
-                                  "otp": widget.otp,
-                                };
-
-                                await Authorization.resetPassword(resetData);
-                                setState(() => isLoading = false);
-                                if (!mounted) return;
-
+                              Map<String, String> signUpForm = {
+                                "username": widget.phone,
+                                "password": password.text,
+                                "otp": widget.otp,
+                              };
+                              var a =
+                                  await Authorization.resetPassword(signUpForm);
+                              print("signUpForm : }");
+                              print(a);
+                              if (a == true) {
                                 await showDialog(
                                   barrierColor: Colors.black26,
                                   context: context,
@@ -156,24 +153,18 @@ class _LostPasswordStepThreeState extends State<LostPasswordStepThree> {
                                       height: 180,
                                       confirmText:
                                           localizations.translate("itsOk"),
-                                      submitColor: customColors.primary,
+                                      submitColor: customColors.success,
                                       textColor: customColors.primaryText,
                                       pop: true,
                                       onConfirm: () {},
                                     );
                                   },
                                 );
-                                Navigator.of(context).pushAndRemoveUntil(
+                                Navigator.of(context).pushReplacement(
                                   MaterialPageRoute(
                                     builder: (context) => const LoginForm(),
                                   ),
-                                  (Route<dynamic> route) => false,
                                 );
-                              } catch (ex) {
-                                setState(() {
-                                  error = ex.toString();
-                                  isLoading = false;
-                                });
                               }
                             }
                           },

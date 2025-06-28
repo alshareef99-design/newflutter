@@ -11,6 +11,7 @@ class CountdownTimer extends StatefulWidget {
   final String recallID;
   final Function(dynamic) onCallback;
   final Function onTimeEnded;
+  final Function(dynamic)? onRejected;
 
   const CountdownTimer({
     super.key,
@@ -20,6 +21,7 @@ class CountdownTimer extends StatefulWidget {
     required this.completeText,
     required this.onCallback,
     required this.recallID,
+    this.onRejected,
   });
 
   @override
@@ -74,9 +76,20 @@ class _CountdownTimerState extends State<CountdownTimer> {
       try {
         var a = await Authorization.getCallBack(widget.recallID);
         print(a);
-        _timer.cancel();
-        _apiPollingTimer.cancel();
-        widget.onCallback(a);
+        if (a != null &&
+            (a['status'] == "REJECTED" || a['status'] == "COMPLETED")) {
+          _timer.cancel();
+          _apiPollingTimer.cancel();
+          setState(() {
+            if (a['status'] == "REJECTED") {
+              if (widget.onRejected != null) {
+                widget.onRejected!(a);
+              }
+            } else {
+              widget.onCallback(a);
+            }
+          });
+        }
       } catch (e) {
         print('API Call Failed: $e');
       }

@@ -1,180 +1,282 @@
 import 'package:flutter/material.dart';
 import 'package:lsc/Authentication/login_form.dart';
 import 'package:lsc/Models/app_colors.dart';
+import 'package:lsc/Models/branches.dart';
+import 'package:lsc/Models/drop_down_item.dart';
 import 'package:lsc/Providers/app_localizations.dart';
+import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Tunnels/auth.dart';
+import 'package:lsc/Tunnels/other_apis.dart';
 import 'package:lsc/Widgets/custom_alert_dialog.dart';
 import 'package:lsc/Widgets/default_button.dart';
-import 'package:lsc/Widgets/password_strength_indicator.dart';
+import 'package:lsc/Widgets/drop_down_items.dart';
+import 'package:lsc/Widgets/password_text_field.dart';
 import 'package:lsc/Widgets/text_field_without_icon.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class SignUpStepThree extends StatefulWidget {
-  final String id;
-  final String phone;
-  final String? nafathRequestId;
+class SignupStepThree extends StatefulWidget {
+  final String requestID;
 
-  const SignUpStepThree(
-      {super.key, required this.id, required this.phone, this.nafathRequestId});
+  const SignupStepThree({super.key, required this.requestID});
 
   @override
-  _SignUpStepThreeState createState() => _SignUpStepThreeState();
+  State<SignupStepThree> createState() => _SignupStepThreeState();
 }
 
-class _SignUpStepThreeState extends State<SignUpStepThree> {
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
-  bool _isLoading = false;
-  bool _obscurePassword = true;
-  bool _obscureConfirmPassword = true;
-  int _passwordStrength = 0;
+class _SignupStepThreeState extends State<SignupStepThree> {
+  List<Branches> branches = [];
+  bool isLoading = false;
+  String error = "";
+  TextEditingController phone = TextEditingController();
+  TextEditingController email = TextEditingController();
+  TextEditingController password = TextEditingController();
+  TextEditingController confirmPassword = TextEditingController();
+  String selectedBranch = "";
+  bool isLoadingBranches = true;
 
-  void _checkPasswordStrength(String password) {
-    int score = 0;
-    if (password.length >= 8) score++;
-    if (RegExp(r'[A-Z]').hasMatch(password)) score++;
-    if (RegExp(r'[a-z]').hasMatch(password)) score++;
-    if (RegExp(r'[0-9]').hasMatch(password)) score++;
-    if (RegExp(r'[^\w\s]').hasMatch(password)) score++;
+  getAllBranches() async {
+    try {
+      var fetchedBranches = await OtherApis.getBranches();
+      setState(() {
+        branches = fetchedBranches;
+        isLoadingBranches = false;
+      });
+    } catch (ex) {
+      print("object");
+      print(ex);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    getAllBranches();
+  }
+
+  bool validateForm() {
     setState(() {
-      _passwordStrength = score;
+      error = "";
     });
+
+    if (!RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$")
+        .hasMatch(email.text.trim())) {
+      setState(() {
+        error = "Invalid email format.";
+      });
+    }
+
+    if (password.text.length < 8) {
+      setState(() {
+        error = "Password must be at least 8 characters.";
+      });
+    }
+    if (phone.text == "") {
+      setState(() {
+        error = "Please Enter Your Phone.";
+      });
+    }
+
+    if (selectedBranch == "") {
+      setState(() {
+        error = "Please Select Branch.";
+      });
+    }
+
+    if (password.text != confirmPassword.text) {
+      print("password");
+      setState(() {
+        error = "Passwords do not match.";
+      });
+    }
+    if (error == "") {
+      return true;
+    } else {
+      return false;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final customColors = Theme.of(context).extension<AppColors>()!;
+    final uiProvider = Provider.of<UiProvider>(context);
     final localizations = AppLocalizations.of(context)!;
-    bool passwordsMatch =
-        _passwordController.text == _confirmPasswordController.text;
-
+    final customColors = Theme.of(context).extension<AppColors>()!;
+    bool isAR = uiProvider.isAr;
+    print("branches.isEmpty");
+    print(branches.isEmpty);
     return Scaffold(
       backgroundColor: customColors.tertiaryBG,
-      appBar: AppBar(
-        title: Text(localizations.translate('complete-your-profile')),
-        backgroundColor: customColors.secondary,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          children: [
-            TextFieldWithoutIcon(
-              text: localizations.translate('email'),
-              controller: _emailController,
-              onTextChange: (val) {
-                setState(() {});
-              },
-            ),
-            const SizedBox(height: 20),
-            TextFormField(
-              controller: _passwordController,
-              obscureText: _obscurePassword,
-              onChanged: _checkPasswordStrength,
-              decoration: InputDecoration(
-                labelText: localizations.translate('password'),
-                border: const OutlineInputBorder(),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscurePassword ? Icons.visibility : Icons.visibility_off,
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 30,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(
+                height: 30,
+              ),
+              Container(
+                width: 135,
+                height: 135,
+                margin: const EdgeInsets.only(
+                  bottom: 30,
+                ),
+                padding: const EdgeInsets.all(10),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                ),
+                child: Image.asset('assets/Images/logo_mini.png'),
+              ),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    localizations.translate('lastStep'),
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontFamily: uiProvider.fontFamily,
+                      fontWeight: FontWeight.w600,
+                      color: customColors.primaryText,
+                    ),
                   ),
-                  onPressed: () {
-                    setState(() {
-                      _obscurePassword = !_obscurePassword;
-                    });
-                  },
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            PasswordStrengthIndicator(strength: _passwordStrength),
-            const SizedBox(height: 20),
-            TextFormField(
-              controller: _confirmPasswordController,
-              obscureText: _obscureConfirmPassword,
-              onChanged: (val) {
-                setState(() {});
-              },
-              decoration: InputDecoration(
-                labelText: localizations.translate('confirmPassword'),
-                border: const OutlineInputBorder(),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscureConfirmPassword
-                        ? Icons.visibility
-                        : Icons.visibility_off,
+                  const SizedBox(
+                    height: 15,
                   ),
-                  onPressed: () {
-                    setState(() {
-                      _obscureConfirmPassword = !_obscureConfirmPassword;
-                    });
-                  },
-                ),
-              ),
-            ),
-            if (!passwordsMatch && _confirmPasswordController.text.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 8.0),
-                child: Text(
-                  localizations.translate('passwords_do_not_match'),
-                  style: TextStyle(color: customColors.danger),
-                ),
-              ),
-            const SizedBox(height: 30),
-            _isLoading
-                ? const CircularProgressIndicator()
-                : DefaultButton(
-                    text: localizations.translate('register'),
-                    onTap: () async {
-                      if (!passwordsMatch) return;
-                      setState(() {
-                        _isLoading = true;
-                      });
-                      try {
-                        await Authorization.registerUser({
-                          'id_number': widget.id,
-                          'phone': widget.phone,
-                          'email': _emailController.text,
-                          'password': _passwordController.text,
-                          'request_id': widget.nafathRequestId,
+                  TextFieldWithoutIcon(
+                    text: localizations.translate('phone'),
+                    controller: phone,
+                    numbersOnly: true,
+                    prefixText: "+ 966",
+                    onTextChange: (value) {},
+                  ),
+                  const SizedBox(height: 15),
+                  TextFieldWithoutIcon(
+                    text: localizations.translate('email'),
+                    controller: email,
+                    onTextChange: (value) {},
+                    defaultKey: TextInputType.emailAddress,
+                  ),
+                  const SizedBox(height: 15),
+                  if (isLoadingBranches) ...[
+                    CircularProgressIndicator(
+                      color: customColors.primaryText,
+                    )
+                  ] else if (branches.isNotEmpty) ...[
+                    DropDownItems(
+                      onChange: (value) {
+                        setState(() {
+                          selectedBranch = value;
                         });
-                        // On success, navigate to login
-                        Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => const LoginForm()),
-                          (Route<dynamic> route) => false,
-                        );
-                      } catch (e) {
-                        showDialog(
-                          context: context,
-                          builder: (context) => CustomAlertDialog(
-                            title: localizations.translate("globalError"),
-                            description: e.toString(),
-                            onConfirm: () {},
-                            backColor: customColors.tertiaryBG,
-                            textColor: customColors.primary,
-                          ),
-                        );
-                      } finally {
-                        if (mounted) {
-                          setState(() {
-                            _isLoading = false;
-                          });
-                        }
-                      }
-                    },
-                    btnColor: passwordsMatch &&
-                            _passwordController.text.isNotEmpty &&
-                            _emailController.text.isNotEmpty
-                        ? customColors.primary
-                        : Colors.grey,
-                    btnSHColor: Colors.transparent,
-                    isEnabled: passwordsMatch &&
-                        _passwordController.text.isNotEmpty &&
-                        _emailController.text.isNotEmpty),
-          ],
+                      },
+                      onSave: () {},
+                      title: localizations.translate("branch"),
+                      items: branches
+                          .map(
+                            (ele) => DropDownItem(
+                              id: ele.name.toString(),
+                              name: ele.branchName.toString(),
+                            ),
+                          )
+                          .toList(),
+                      initialValue: "",
+                    ),
+                  ],
+                  const SizedBox(height: 15),
+                  PasswordTextField(
+                    text: localizations.translate('password'),
+                    controller: password,
+                    onTextChange: (value) {},
+                  ),
+                  const SizedBox(height: 15),
+                  PasswordTextField(
+                    text: localizations.translate('confirmPassword'),
+                    controller: confirmPassword,
+                    onTextChange: (value) {},
+                  ),
+                  const SizedBox(height: 15),
+                  Text(
+                    error,
+                    style: TextStyle(color: customColors.primary, fontSize: 18),
+                  ),
+                  const SizedBox(height: 15),
+                  isLoading
+                      ? CircularProgressIndicator(color: customColors.secondary)
+                      : DefaultButton(
+                          text: localizations.translate('sign'),
+                          btnColor: customColors.secondary,
+                          btnSHColor: customColors.secondaryH,
+                          onTap: () async {
+                            if (validateForm()) {
+                              try {
+                                Map<String, String> signUpForm = {
+                                  "phone": phone.text,
+                                  "email": email.text,
+                                  "password": password.text,
+                                  "confirmPassword": confirmPassword.text,
+                                  "branch": selectedBranch,
+                                  "request_id": widget.requestID
+                                };
+                                var a = await Authorization.registerUser(
+                                    signUpForm);
+                                print("signUpForm : }");
+                                print(a);
+
+                                await showDialog(
+                                  barrierColor: Colors.black26,
+                                  context: context,
+                                  builder: (cont) {
+                                    return CustomAlertDialog(
+                                      title: localizations
+                                          .translate("accountSuccessfully"),
+                                      description: "",
+                                      backColor: customColors.secondaryBG,
+                                      height: 180,
+                                      confirmText:
+                                          localizations.translate("itsOk"),
+                                      submitColor: customColors.success,
+                                      textColor: customColors.primaryText,
+                                      pop: true,
+                                      onConfirm: () {},
+                                    );
+                                  },
+                                );
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => const LoginForm(),
+                                  ),
+                                );
+                              } catch (ex) {
+                                await showDialog(
+                                  barrierColor: Colors.black26,
+                                  context: context,
+                                  builder: (cont) {
+                                    return CustomAlertDialog(
+                                      title: ex.toString(),
+                                      description: "",
+                                      backColor: customColors.secondaryBG,
+                                      height: 180,
+                                      confirmText:
+                                          localizations.translate("itsOk"),
+                                      submitColor: customColors.primary,
+                                      textColor: customColors.primaryText,
+                                      pop: true,
+                                      onConfirm: () {},
+                                    );
+                                  },
+                                );
+                              }
+                            }
+                          },
+                        ),
+                ],
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
         ),
       ),
     );

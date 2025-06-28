@@ -132,6 +132,11 @@ class LightMode {
   static const Color tertiaryBG =
       Color(0xFFE0E0E0); // Smoky white (darker than white)
 
+  // static const Color secondaryBG =
+  //     Color.fromARGB(255, 235, 244, 255); // Light gray (e.g., for cards)
+  // static const Color tertiaryBG =
+  //     Color.fromARGB(255, 204, 220, 254); // Smoky white (darker than white)
+
   // Highlights (lighter variants)
   static const Color primaryH = Color(0xFFFFFFFF); // White
   static const Color secondaryH = Color(0xFFFAFAFA); // Slightly off-white
