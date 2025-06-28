@@ -40,16 +40,7 @@ class _ViewUploadedDocumentState extends State<ViewUploadedDocument> {
           width: MediaQuery.of(context).size.width,
           child: Container(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: !uiProvider.isDarkMode
-                    ? [customColors.secondaryBG, customColors.tertiaryBG]
-                    : [
-                        customColors.primaryText.withOpacity(.9),
-                        customColors.primaryText.withOpacity(.7)
-                      ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              gradient: getCardGradient(context),
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(

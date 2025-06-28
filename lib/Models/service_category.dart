@@ -29,7 +29,9 @@ class ServiceCategory {
       name: json['name'],
       catName: json['cat_name'],
       catNameAr: json['cat_name_ar'] ?? '',
-      hasChildren: json['has_children'] ?? 0,
+      hasChildren: int.tryParse(json['has_children'].toString()) ??
+          json['has_children'] ??
+          0,
       notes: json['notes'],
       fileNames: localItems,
     );

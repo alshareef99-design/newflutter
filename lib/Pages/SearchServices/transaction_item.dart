@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Models/requests.dart';
 import 'package:lsc/Providers/app_localizations.dart';
@@ -34,16 +35,7 @@ class TransactionItem extends StatelessWidget {
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: Theme.of(context).brightness == Brightness.light
-                  ? [customColors.secondaryBG, customColors.tertiaryBG]
-                  : [
-                      customColors.primaryText.withOpacity(.9),
-                      customColors.primaryText.withOpacity(.7)
-                    ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            gradient: getCardGradient(context),
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(

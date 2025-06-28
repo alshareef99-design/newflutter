@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lsc/Helper/utilities.dart';
 import 'package:provider/provider.dart';
 
 import '../../Models/app_colors.dart';
@@ -43,16 +44,7 @@ class _StaticsContainerState extends State<StaticsContainer> {
       textDirection: uiProvider.isAr ? TextDirection.ltr : TextDirection.rtl,
       child: Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: !uiProvider.isDarkMode
-                  ? [customColors.secondaryBG, customColors.tertiaryBG]
-                  : [
-                      customColors.secondaryBG.withOpacity(.25),
-                      customColors.secondaryBG.withOpacity(.15)
-                    ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            gradient: getCardGradient(context),
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(

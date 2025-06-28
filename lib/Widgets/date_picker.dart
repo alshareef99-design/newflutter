@@ -9,8 +9,7 @@ class DatePicker extends StatefulWidget {
   final TextEditingController controller;
   final String label;
 
-  const DatePicker({Key? key, required this.controller, required this.label})
-      : super(key: key);
+  const DatePicker({super.key, required this.controller, required this.label});
 
   @override
   _DatePicker createState() => _DatePicker();
@@ -26,17 +25,17 @@ class _DatePicker extends State<DatePicker> {
       firstDate: DateTime(2015, 8),
       lastDate: DateTime(2101),
       builder: (context, child) {
-        final customColors = Theme.of(context).extension<AppColors>()!;
+        final theme = Theme.of(context);
+        final customColors = theme.extension<AppColors>()!;
         return Theme(
-          data: ThemeData.light().copyWith(
-            colorScheme: ColorScheme.light(
-              primary: customColors.tertiaryBG,
+          data: theme.copyWith(
+            colorScheme: theme.colorScheme.copyWith(
+              primary: customColors.secondary,
               onPrimary: Colors.white,
-              surface: customColors.primaryText,
-              onSurface: Colors.black,
+              surface: customColors.tertiaryBG,
+              onSurface: customColors.primaryText,
             ),
-            dialogBackgroundColor:
-                Colors.white,
+            dialogBackgroundColor: customColors.secondaryBG,
           ),
           child: child!,
         );

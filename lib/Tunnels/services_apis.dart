@@ -76,7 +76,7 @@ class ServicesApis {
       "/lsc_api.lsc_api.doctype.employee_appointment.employee_appointment.get_availability_data",
       body: {
         "date": date,
-        "item": "Remote consultation", // Consider making this dynamic if needed
+        "item": item,
       },
     );
 

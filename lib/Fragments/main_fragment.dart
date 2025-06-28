@@ -11,10 +11,14 @@ import 'package:lsc/Pages/PreviousInvoices/previous_invoices.dart';
 import 'package:lsc/Pages/Profile/profile.dart';
 import 'package:lsc/Pages/Reports/reports.dart';
 import 'package:lsc/Pages/SearchServices/search_services.dart';
+import 'package:lsc/Pages/Contract/contract.dart';
 import 'package:lsc/Providers/notification_service.dart';
 import 'package:lsc/Widgets/ui_setting_changer.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
+import 'package:lsc/Pages/Terms/dynamic_terms.dart';
+import 'package:lsc/Pages/Contact/contact_us.dart';
+import 'package:lsc/Pages/ElectronicDocs/electronic_docs.dart';
 
 import '../Models/app_colors.dart';
 import '../Providers/app_localizations.dart';
@@ -54,6 +58,9 @@ class _MainFragmentState extends State<MainFragment> {
       Documents(
         controller: _advancedDrawerController,
       ),
+      ElectronicDocsPage(
+        controller: _advancedDrawerController,
+      ),
       SearchServices(
         controller: _advancedDrawerController,
       ),
@@ -67,6 +74,42 @@ class _MainFragmentState extends State<MainFragment> {
         controller: _advancedDrawerController,
       ),
       Profile(
+        controller: _advancedDrawerController,
+      ),
+      MyContractPage(
+        controller: _advancedDrawerController,
+      ),
+      DynamicTermsPage(
+        key: const Key('privacy-policy'),
+        controller: _advancedDrawerController,
+        termName: 'privacy_policy',
+        titleKey: 'privacy-policy',
+      ),
+      DynamicTermsPage(
+        key: const Key('terms-of-use'),
+        controller: _advancedDrawerController,
+        termName: 'terms_of_use',
+        titleKey: 'terms-of-use',
+      ),
+      DynamicTermsPage(
+        key: const Key('sla'),
+        controller: _advancedDrawerController,
+        termName: 'sla',
+        titleKey: 'sla',
+      ),
+      DynamicTermsPage(
+        key: const Key('faqs'),
+        controller: _advancedDrawerController,
+        termName: 'faqs',
+        titleKey: 'faqs',
+      ),
+      DynamicTermsPage(
+        key: const Key('terms-and-conditions'),
+        controller: _advancedDrawerController,
+        termName: 'terms_and_conditions',
+        titleKey: 'terms-and-conditions',
+      ),
+      ContactUsPage(
         controller: _advancedDrawerController,
       ),
     ];
@@ -208,13 +251,24 @@ class _MainFragmentState extends State<MainFragment> {
                             _advancedDrawerController.hideDrawer();
                           });
                         },
+                        leading: const Icon(PhosphorIcons.files_fill),
+                        title:
+                            Text(localizations.translate('electronic-files')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 4;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
                         leading: const Icon(PhosphorIcons.headset_fill),
                         title: Text(localizations.translate('services')),
                       ),
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 4;
+                            selectedIndex = 5;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -225,7 +279,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 5;
+                            selectedIndex = 6;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -236,7 +290,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 6;
+                            selectedIndex = 7;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -246,12 +300,84 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 7;
+                            selectedIndex = 8;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
                         leading: const Icon(PhosphorIcons.user_circle_fill),
                         title: Text(localizations.translate('profile')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 9;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.file_text_fill),
+                        title: Text(localizations.translate('my-contract')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 10;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.shield_check_fill),
+                        title: Text(localizations.translate('privacy-policy')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 11;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.note_fill),
+                        title: Text(localizations.translate('terms-of-use')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 12;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.users_three_fill),
+                        title: Text(localizations.translate('sla')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 13;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.question_fill),
+                        title: Text(localizations.translate('faqs')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 14;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading: const Icon(PhosphorIcons.file_text),
+                        title: Text(
+                            localizations.translate('terms-and-conditions')),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 15;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
+                        leading:
+                            const Icon(PhosphorIcons.chat_circle_text_fill),
+                        title: Text(localizations.translate('contact-us')),
                       ),
                       const SizedBox(
                         height: 15,

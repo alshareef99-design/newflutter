@@ -6,6 +6,7 @@ import 'package:lsc/Models/drop_down_item.dart';
 import 'package:lsc/Models/service_category.dart';
 import 'package:lsc/Models/service_category_files.dart';
 import 'package:lsc/Tunnels/services_apis.dart';
+import 'package:lsc/Helper/api_helper.dart';
 import 'package:lsc/Widgets/date_picker.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:lsc/Widgets/drop_down_items.dart';
@@ -79,6 +80,7 @@ class _ServiceFormState extends State<ServiceForm> {
         selectedSlot = null;
         widget.consultingTime.text = "";
       });
+
       _checkAvailableTimes();
     }
   }
@@ -92,8 +94,10 @@ class _ServiceFormState extends State<ServiceForm> {
     });
 
     try {
+      // Map to backend item string (only remote supported for now)
+      const backendItem = 'Remote consultation';
       final slots = await ServicesApis.getAvailableDates(
-          widget.consultingDate.text, widget.consultingType.text);
+          widget.consultingDate.text, backendItem);
       setState(() {
         availableSlots = slots;
         if (slots.isEmpty) {
@@ -101,9 +105,15 @@ class _ServiceFormState extends State<ServiceForm> {
         }
       });
     } catch (e) {
+      String errMsg =
+          AppLocalizations.of(context)!.translate("error_fetching_slots");
+      if (e is ApiException) {
+        errMsg = e.message;
+      } else {
+        errMsg = e.toString();
+      }
       setState(() {
-        _slotsError =
-            AppLocalizations.of(context)!.translate("error_fetching_slots");
+        _slotsError = errMsg;
       });
     } finally {
       setState(() {

@@ -13,8 +13,10 @@ class UserDocument {
   factory UserDocument.fromJson(Map<String, dynamic> json) {
     return UserDocument(
       name: json['name'],
-      title: json['title'] ?? json['name'], // Fallback to name if title is null
-      creation: json['creation'],
+      title: json['field_name'] ??
+          json['title'] ??
+          json['name'], // Fallback to name
+      creation: json['creation'] ?? json['date'],
     );
   }
 }

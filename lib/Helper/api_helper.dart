@@ -65,6 +65,31 @@ class ApiHelper {
       if (decodedResponse != null && decodedResponse['message'] != null) {
         throw ApiException(decodedResponse['message'].toString());
       }
+
+      // Some endpoints return validation errors inside `_server_messages`
+      if (decodedResponse != null &&
+          decodedResponse['_server_messages'] != null) {
+        final rawServer = decodedResponse['_server_messages'];
+        try {
+          final List<dynamic> serverMsgs = rawServer is String
+              ? jsonDecode(rawServer)
+              : (rawServer as List<dynamic>);
+
+          if (serverMsgs.isNotEmpty) {
+            final dynamic firstRaw = serverMsgs.first;
+
+            // If it's a JSON string, decode it once more
+            final dynamic firstObj =
+                firstRaw is String ? jsonDecode(firstRaw) : firstRaw;
+
+            if (firstObj is Map && firstObj['message'] != null) {
+              throw ApiException(firstObj['message'].toString());
+            }
+          }
+        } catch (e) {
+          // If any parsing fails, continue to generic handling
+        }
+      }
       if (decodedResponse != null && decodedResponse['exception'] != null) {
         throw ApiException(decodedResponse['exception'].toString());
       }

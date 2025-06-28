@@ -16,8 +16,12 @@ import 'package:lsc/Models/power_of_attorney_data.dart';
 import 'package:lsc/Models/user_document.dart';
 import 'package:lsc/Models/referral_data.dart';
 import 'package:lsc/Models/rating.dart';
+import 'package:lsc/Models/contract_data.dart';
+import 'package:lsc/Models/terms_data.dart';
+import 'package:lsc/Models/ticket.dart';
 
 import '../Helper/utilities.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class OtherApis {
   static Future<List<PaidInvoices>> getPaidInvoices() async {
@@ -179,8 +183,22 @@ class OtherApis {
   static Future<List<UserDocument>> getUserDocuments() async {
     const String endpoint = "/lsc_api.lsc_api.lib_docs.get_lib_docs";
     try {
-      final List<dynamic> response = await ApiHelper.get(endpoint);
-      return response.map((json) => UserDocument.fromJson(json)).toList();
+      final dynamic response = await ApiHelper.get(endpoint);
+
+      // The API may return { success: true, docs: [...] }
+      if (response is Map<String, dynamic>) {
+        final docsList = response['docs'];
+        if (docsList is List) {
+          return docsList.map((json) => UserDocument.fromJson(json)).toList();
+        }
+      }
+
+      // Some older endpoints could return the list directly.
+      if (response is List) {
+        return response.map((json) => UserDocument.fromJson(json)).toList();
+      }
+
+      return [];
     } catch (e) {
       print("Error fetching user documents: $e");
       rethrow;
@@ -275,6 +293,91 @@ class OtherApis {
     } catch (e) {
       print("Error requesting refund: $e");
       rethrow;
+    }
+  }
+
+  static Future<ContractData> getContractTemplate() async {
+    final responseMessage = await ApiHelper.get(
+      "/lsc_api.lsc_api.get_terms.get_contract_template",
+    );
+
+    // The API returns { success: true/false, ...data }
+    if (responseMessage["success"] == true) {
+      return ContractData.fromJson(responseMessage);
+    }
+    throw ApiException(
+        responseMessage["message"] ?? 'Failed to get contract template');
+  }
+
+  static Future<String?> getUserSignature() async {
+    final responseMessage = await ApiHelper.get(
+      "/lsc_api.lsc_api.get_signature.get_signature",
+    );
+    if (responseMessage["success"] == true) {
+      return responseMessage["signature"] as String?;
+    }
+    // If user never signed, API may return success: false or signature:null
+    return null;
+  }
+
+  // Dynamic Terms
+  static Future<TermsData> getTerms(String termName) async {
+    final responseMessage = await ApiHelper.get(
+      "/lsc_api.lsc_api.get_terms.get_terms",
+      queryParams: {"term_name": termName},
+    );
+    if (responseMessage["success"] == true) {
+      return TermsData.fromJson(responseMessage);
+    }
+    throw ApiException(responseMessage["message"] ?? 'Failed to load terms');
+  }
+
+  static Future<List<Ticket>> getTickets(
+      {int limit = 20, int offset = 0}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final headers = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'accept-language': prefs.getString('language') ?? 'en',
+        'Authorization': 'Bearer ${prefs.getString('token') ?? ''}',
+      };
+
+      final uri = Uri.https("takamol.lsc-sa.net", "/api/resource/Issue", {
+        "fields": '["name","subject","status","priority","description"]',
+        "limit_page_length": limit.toString(),
+        "limit_start": offset.toString(),
+        "order_by": "creation desc",
+      });
+
+      final response = await http.get(uri, headers: headers);
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode == 200 && decoded['data'] != null) {
+        final List<dynamic> list = decoded['data'];
+        return list.map((e) => Ticket.fromJson(e)).toList();
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  static Future<bool> createTicket(Map<String, dynamic> data) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final headers = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'accept-language': prefs.getString('language') ?? 'en',
+        'Authorization': 'Bearer ${prefs.getString('token') ?? ''}',
+      };
+
+      final uri = Uri.https("takamol.lsc-sa.net", "/api/resource/Issue");
+      final response =
+          await http.post(uri, headers: headers, body: jsonEncode(data));
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      return false;
     }
   }
 }

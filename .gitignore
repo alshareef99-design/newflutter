@@ -42,10 +42,11 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+
+
+
 /src/
 FEATURES.md
 FEATURES2.md
 FLUTTER_STATUS.md
 UI_LOGIC.md
-
-
