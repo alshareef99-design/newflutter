@@ -150,19 +150,19 @@ class _PowerOfAttorneyState extends State<PowerOfAttorney> {
                             const SizedBox(
                               height: 20,
                             ),
-                            Directionality(
-                              textDirection: uiProvider.isAr
-                                  ? TextDirection.ltr
-                                  : TextDirection.rtl,
-                              child: TableView(
-                                dataTable: dataToView,
-                                bgColor: !uiProvider.isDarkMode
-                                    ? customColors.secondary
-                                    : customColors.primaryText,
-                                txtColor: customColors.tertiaryBG,
-                                title: 'بيانات الوكيل',
-                              ),
-                            ),
+                            // Directionality(
+                            //   textDirection: uiProvider.isAr
+                            //       ? TextDirection.ltr
+                            //       : TextDirection.rtl,
+                            //   child: TableView(
+                            //     dataTable: dataToView,
+                            //     bgColor: !uiProvider.isDarkMode
+                            //         ? customColors.secondary
+                            //         : customColors.primaryText,
+                            //     txtColor: customColors.tertiaryBG,
+                            //     title: 'بيانات الوكيل',
+                            //   ),
+                            // ),
                             const SizedBox(
                               height: 20,
                             ),
@@ -171,7 +171,7 @@ class _PowerOfAttorneyState extends State<PowerOfAttorney> {
                               style: TextStyle(
                                 color: customColors.primaryText,
                                 fontFamily: uiProvider.fontFamily,
-                                fontSize: 14,
+                                fontSize: 16,
                               ),
                             ),
                             const SizedBox(
@@ -190,7 +190,7 @@ class _PowerOfAttorneyState extends State<PowerOfAttorney> {
                                     style: TextStyle(
                                         color: customColors.primaryText,
                                         fontFamily: uiProvider.fontFamily,
-                                        fontSize: 13,
+                                        fontSize: 16,
                                         decoration: TextDecoration.underline,
                                         decorationColor:
                                             customColors.primaryText),
@@ -204,7 +204,7 @@ class _PowerOfAttorneyState extends State<PowerOfAttorney> {
                                   style: TextStyle(
                                       color: customColors.primaryText,
                                       fontFamily: uiProvider.fontFamily,
-                                      fontSize: 13,
+                                      fontSize: 16,
                                       decoration: TextDecoration.underline,
                                       decorationColor:
                                           customColors.primaryText),
@@ -222,7 +222,7 @@ class _PowerOfAttorneyState extends State<PowerOfAttorney> {
                                     style: TextStyle(
                                         color: customColors.primaryText,
                                         fontFamily: uiProvider.fontFamily,
-                                        fontSize: 13,
+                                        fontSize: 16,
                                         decoration: TextDecoration.underline,
                                         decorationColor:
                                             customColors.primaryText),

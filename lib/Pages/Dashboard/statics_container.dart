@@ -119,21 +119,21 @@ class _StaticsContainerState extends State<StaticsContainer> {
                       ),
                     ),
                   ),
-                  const SizedBox(
-                    width: 3,
-                  ),
-                  Flexible(
-                    flex: totalHours != 0
-                        ? (legalServicesHrs / totalHours * 100).toInt()
-                        : 1,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(40),
-                      child: Container(
-                        height: 8,
-                        color: const Color(0xFF2F68EE),
-                      ),
-                    ),
-                  )
+                  // const SizedBox(
+                  //   width: 3,
+                  // ),
+                  // Flexible(
+                  //   flex: totalHours != 0
+                  //       ? (legalServicesHrs / totalHours * 100).toInt()
+                  //       : 1,
+                  //   child: ClipRRect(
+                  //     borderRadius: BorderRadius.circular(40),
+                  //     child: Container(
+                  //       height: 8,
+                  //       color: const Color(0xFF2F68EE),
+                  //     ),
+                  //   ),
+                  // )
                 ],
               ),
               const SizedBox(
@@ -224,47 +224,47 @@ class _StaticsContainerState extends State<StaticsContainer> {
                       )
                     ],
                   ),
-                  Column(
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            localizations.translate('dashLegalServices'),
-                            textAlign: TextAlign.right,
-                            style: TextStyle(
-                              color: customColors.primaryText,
-                              fontSize: lFontSize,
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: 0.50,
-                            ),
-                          ),
-                          const SizedBox(
-                            width: 5,
-                          ),
-                          Container(
-                            width: 12,
-                            height: 12,
-                            decoration: ShapeDecoration(
-                              color: const Color(0xFF2F68EE),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(100),
-                              ),
-                            ),
-                          )
-                        ],
-                      ),
-                      Text(
-                        legalServicesHrs.toString(),
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                          color: customColors.primaryText,
-                          fontSize: fontSize,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.15,
-                        ),
-                      )
-                    ],
-                  ),
+                  // Column(
+                  //   children: [
+                  //     Row(
+                  //       children: [
+                  //         Text(
+                  //           localizations.translate('dashLegalServices'),
+                  //           textAlign: TextAlign.right,
+                  //           style: TextStyle(
+                  //             color: customColors.primaryText,
+                  //             fontSize: lFontSize,
+                  //             fontWeight: FontWeight.w500,
+                  //             letterSpacing: 0.50,
+                  //           ),
+                  //         ),
+                  //         const SizedBox(
+                  //           width: 5,
+                  //         ),
+                  //         Container(
+                  //           width: 12,
+                  //           height: 12,
+                  //           decoration: ShapeDecoration(
+                  //             color: const Color(0xFF2F68EE),
+                  //             shape: RoundedRectangleBorder(
+                  //               borderRadius: BorderRadius.circular(100),
+                  //             ),
+                  //           ),
+                  //         )
+                  //       ],
+                  //     ),
+                  //     Text(
+                  //       legalServicesHrs.toString(),
+                  //       textAlign: TextAlign.right,
+                  //       style: TextStyle(
+                  //         color: customColors.primaryText,
+                  //         fontSize: fontSize,
+                  //         fontWeight: FontWeight.w600,
+                  //         letterSpacing: 0.15,
+                  //       ),
+                  //     )
+                  //   ],
+                  // ),
                 ],
               )
             ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Models/requests.dart';
@@ -75,7 +76,7 @@ class _DocumentsState extends State<Documents> {
         decoration: BoxDecoration(
           color: !uiProvider.isDarkMode
               ? customColors.secondary
-              : customColors.tertiaryBG,
+              : customColors.primaryH,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,6 +86,9 @@ class _DocumentsState extends State<Documents> {
               textDirection:
                   uiProvider.isAr ? TextDirection.ltr : TextDirection.rtl,
               child: Container(
+                color: !uiProvider.isDarkMode
+                    ? customColors.secondary
+                    : customColors.primaryH,
                 padding: const EdgeInsets.only(
                     left: 15, right: 15, top: 50, bottom: 15),
                 child: Row(
@@ -138,7 +142,9 @@ class _DocumentsState extends State<Documents> {
                   left: 16,
                 ),
                 decoration: ShapeDecoration(
-                  color: customColors.primaryH,
+                  color: uiProvider.isDarkMode
+                      ? customColors.secondaryBG
+                      : customColors.primaryH,
                   shape: const RoundedRectangleBorder(
                     side: BorderSide(
                         width: 0.50, color: Color.fromRGBO(52, 64, 84, 1)),
@@ -269,7 +275,13 @@ class _DocumentsState extends State<Documents> {
                                 itemBuilder: (BuildContext context, int index) {
                                   return ViewUploadedDocument(
                                     document: allDocs[index],
-                                  );
+                                  )
+                                      .animate(
+                                          delay: Duration(
+                                              milliseconds: 80 * index))
+                                      .fade(duration: 400.ms)
+                                      .slideY(
+                                          begin: 0.1, curve: Curves.easeOut);
                                 },
                               ),
                             ),

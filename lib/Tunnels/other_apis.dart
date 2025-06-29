@@ -313,7 +313,7 @@ class OtherApis {
   }
 
   static Future<void> submitClientRating(ClientRating clientRating) async {
-    const String endpoint = "/lsc_api.lsc_api.client_review.set_client_review";
+    const String endpoint = "/submit_client_ratings";
     try {
       await ApiHelper.post(endpoint, body: clientRating.toJson());
     } catch (e) {

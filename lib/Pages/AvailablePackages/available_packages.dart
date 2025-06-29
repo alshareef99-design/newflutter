@@ -14,6 +14,7 @@ import 'package:lsc/Tunnels/other_apis.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:intl/intl.dart' as formats;
 
 class AvailablePackages extends StatefulWidget {
   final AdvancedDrawerController controller;
@@ -37,14 +38,12 @@ class _AvailablePackagesState extends State<AvailablePackages> {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       String token = prefs.getString("token") ?? "";
       List<Plans> plans = await OtherApis.getAllPlans();
-      dynamic currentPlan =
+      SubscriptionPlan? fetchedCurrentPlan =
           await Authorization.getLoggedUserSubscription(token);
       setState(() {
         isLoading = false;
         allPlans = plans;
-        if (currentPlan != null) {
-          currentPlan = currentPlan;
-        }
+        currentPlan = fetchedCurrentPlan;
       });
     } catch (ex) {
       print(ex);
@@ -127,6 +126,14 @@ class _AvailablePackagesState extends State<AvailablePackages> {
                 ),
               ),
             ),
+            if (currentPlan != null)
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: _CurrentBundleBanner(
+                  plan: currentPlan!,
+                ),
+              ),
             Expanded(
               child: Container(
                 margin: const EdgeInsets.all(0),
@@ -250,6 +257,71 @@ class _AvailablePackagesState extends State<AvailablePackages> {
             )
           ],
         ),
+      ),
+    );
+  }
+}
+
+// Helper widget to display the current bundle information
+class _CurrentBundleBanner extends StatelessWidget {
+  final SubscriptionPlan plan;
+  const _CurrentBundleBanner({super.key, required this.plan});
+
+  Color _getPlanColor(String name) {
+    switch (name) {
+      case "Golden":
+      case "الذهبية":
+        return const Color(0xFFFFD700);
+      case "Silver":
+      case "الفضية":
+        return const Color(0xFFA6A6A6);
+      default:
+        return const Color(0xFFCD7F32); // Bronze
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final uiProvider = Provider.of<UiProvider>(context, listen: false);
+    final localizations = AppLocalizations.of(context)!;
+    final Color baseColor = _getPlanColor(plan.subscriptionPlan);
+    final Color textColor =
+        baseColor.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+    final String formattedStartDate =
+        formats.DateFormat('dd-MMM-yyyy', uiProvider.isAr ? 'ar' : 'en')
+            .format(plan.invoiceStartDate);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: baseColor.withOpacity(0.9),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            "${localizations.translate('currBund')} ${localizations.translate(plan.subscriptionPlan)}",
+            style: TextStyle(
+              color: textColor,
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+              fontFamily: uiProvider.fontFamily,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            "${localizations.translate('innerSubDate')} : $formattedStartDate",
+            style: TextStyle(
+              color: textColor.withOpacity(.9),
+              fontWeight: FontWeight.w500,
+              fontSize: 15,
+              fontFamily: uiProvider.fontFamily,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }

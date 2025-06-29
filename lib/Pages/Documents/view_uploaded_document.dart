@@ -63,7 +63,7 @@ class _ViewUploadedDocumentState extends State<ViewUploadedDocument> {
                         style: TextStyle(
                           color: !uiProvider.isDarkMode
                               ? customColors.onPrimary
-                              : customColors.tertiaryBG,
+                              : customColors.primaryText,
                           fontFamily: uiProvider.fontFamily,
                           fontWeight: FontWeight.w600,
                           fontSize: 20,
@@ -111,7 +111,7 @@ class _ViewUploadedDocumentState extends State<ViewUploadedDocument> {
                         style: TextStyle(
                           color: !uiProvider.isDarkMode
                               ? customColors.onPrimary.withOpacity(.6)
-                              : customColors.tertiaryBG.withOpacity(.6),
+                              : customColors.primaryText.withOpacity(.7),
                           fontFamily: uiProvider.fontFamily,
                           fontWeight: FontWeight.w600,
                           fontSize: 18,
@@ -125,7 +125,7 @@ class _ViewUploadedDocumentState extends State<ViewUploadedDocument> {
                         style: TextStyle(
                           color: !uiProvider.isDarkMode
                               ? customColors.onPrimary.withOpacity(.6)
-                              : customColors.tertiaryBG.withOpacity(.6),
+                              : customColors.primaryText.withOpacity(.7),
                           fontFamily: uiProvider.fontFamily,
                           fontWeight: FontWeight.w600,
                           fontSize: 18,

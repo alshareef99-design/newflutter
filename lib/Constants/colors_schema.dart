@@ -127,15 +127,15 @@ class LightMode {
 
   // Backgrounds (Light theme)
   static const Color primaryBG = Color(0xFFFFFFFF); // Pure white
-  static const Color secondaryBG =
-      Color(0xFFF5F5F5); // Light gray (e.g., for cards)
-  static const Color tertiaryBG =
-      Color(0xFFE0E0E0); // Smoky white (darker than white)
-
   // static const Color secondaryBG =
-  //     Color.fromARGB(255, 235, 244, 255); // Light gray (e.g., for cards)
+  //     Color(0xFFF5F5F5); // Light gray (e.g., for cards)
   // static const Color tertiaryBG =
-  //     Color.fromARGB(255, 204, 220, 254); // Smoky white (darker than white)
+  //     Color(0xFFE0E0E0); // Smoky white (darker than white)
+
+  static const Color secondaryBG =
+      Color.fromARGB(255, 235, 244, 255); // Light gray (e.g., for cards)
+  static const Color tertiaryBG =
+      Color.fromARGB(255, 204, 220, 254); // Smoky white (darker than white)
 
   // Highlights (lighter variants)
   static const Color primaryH = Color(0xFFFFFFFF); // White

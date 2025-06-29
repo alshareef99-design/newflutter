@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 class UiProvider extends ChangeNotifier {
-  Locale _locale = const Locale('en');
+  Locale _locale = const Locale('ar');
 
   Locale get locale => _locale;
 
-  ThemeMode _themeMode = ThemeMode.dark;
+  ThemeMode _themeMode = ThemeMode.light;
 
   ThemeMode get themeMode => _themeMode;
 
@@ -13,8 +13,7 @@ class UiProvider extends ChangeNotifier {
 
   bool get isAr => _locale.toString() == "ar";
 
-  String get fontFamily => _locale.toString() == "ar" ? 'Almarai' : 'Rubik' ;
-
+  String get fontFamily => _locale.toString() == "ar" ? 'Almarai' : 'Rubik';
 
   void setThemeMode(ThemeMode mode) {
     _themeMode = mode;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Providers/app_localizations.dart';
@@ -141,10 +142,22 @@ class _ViewUserDataState extends State<ViewUserData> {
 
     return Column(
       children: [
-        getSection("personalInfo", userData),
-        getSection("idInfo", idInfo),
-        getSection("birthInfo", birthInfo),
-        getSection("contactInfo", contactInfo),
+        getSection("personalInfo", userData)
+            .animate(delay: const Duration(milliseconds: 80))
+            .fade(duration: 400.ms)
+            .slideY(begin: 0.1, curve: Curves.easeOut),
+        getSection("idInfo", idInfo)
+            .animate(delay: const Duration(milliseconds: 160))
+            .fade(duration: 400.ms)
+            .slideY(begin: 0.1, curve: Curves.easeOut),
+        getSection("birthInfo", birthInfo)
+            .animate(delay: const Duration(milliseconds: 240))
+            .fade(duration: 400.ms)
+            .slideY(begin: 0.1, curve: Curves.easeOut),
+        getSection("contactInfo", contactInfo)
+            .animate(delay: const Duration(milliseconds: 240))
+            .fade(duration: 400.ms)
+            .slideY(begin: 0.1, curve: Curves.easeOut),
       ],
     );
   }

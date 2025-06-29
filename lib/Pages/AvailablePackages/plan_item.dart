@@ -183,31 +183,31 @@ class _PlanItemState extends State<PlanItem> {
                       ),
                     ],
                   ),
-                  const SizedBox(
-                    height: 14,
-                  ),
-                  Row(
-                    children: [
-                      Text(
-                        "${localizations.translate("dashHours")} : ",
-                        style: TextStyle(
-                          color: textColor.withOpacity(.9),
-                          fontFamily: uiProvider.fontFamily,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 18,
-                        ),
-                      ),
-                      Text(
-                        widget.plan.customTotalHrs.toString(),
-                        style: TextStyle(
-                          color: textColor.withOpacity(.9),
-                          fontFamily: uiProvider.fontFamily,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 18,
-                        ),
-                      ),
-                    ],
-                  ),
+                  // const SizedBox(
+                  //   height: 14,
+                  // ),
+                  // Row(
+                  //   children: [
+                  //     Text(
+                  //       "${localizations.translate("dashHours")} : ",
+                  //       style: TextStyle(
+                  //         color: textColor.withOpacity(.9),
+                  //         fontFamily: uiProvider.fontFamily,
+                  //         fontWeight: FontWeight.w500,
+                  //         fontSize: 18,
+                  //       ),
+                  //     ),
+                  //     Text(
+                  //       widget.plan.customTotalHrs.toString(),
+                  //       style: TextStyle(
+                  //         color: textColor.withOpacity(.9),
+                  //         fontFamily: uiProvider.fontFamily,
+                  //         fontWeight: FontWeight.w700,
+                  //         fontSize: 18,
+                  //       ),
+                  //     ),
+                  //   ],
+                  // ),
                   const SizedBox(height: 20),
                   // Available services button
                   SizedBox(
@@ -216,7 +216,7 @@ class _PlanItemState extends State<PlanItem> {
                       onPressed: () async {
                         await showModalBottomSheet(
                           context: context,
-                          backgroundColor: customColors.primaryText,
+                          backgroundColor: customColors.primaryBG,
                           isScrollControlled: true,
                           shape: const RoundedRectangleBorder(
                             borderRadius: BorderRadius.only(
@@ -226,6 +226,7 @@ class _PlanItemState extends State<PlanItem> {
                           ),
                           builder: (_) => Container(
                             padding: const EdgeInsets.all(24),
+                            height: MediaQuery.of(context).size.height * 0.8,
                             child: SingleChildScrollView(
                               child: Html(
                                 data: widget.plan.planRequiries ??
