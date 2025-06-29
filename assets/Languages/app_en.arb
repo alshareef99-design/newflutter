@@ -320,5 +320,8 @@
     "verify_subscription": "Verify Subscription",
     "yes_request_refund": "Yes, request refund",
     "your-referral-code": "Your referral code",
-    "request_submitted_successfully": "Request submitted successfully"
+    "request_submitted_successfully": "Request submitted successfully",
+    "customer_service_rating": "Customer service rating",
+    "system_rating": "System rating",
+    "judicial_rating": "Judicial rating"
 }

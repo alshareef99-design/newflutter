@@ -124,7 +124,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
     final localizations = AppLocalizations.of(context)!;
     final bool canReopen = _currentRequest.status == 'Done' ||
         _currentRequest.status == 'Cancelled';
-    final bool canRate = _currentRequest.status == 'Done';
+    const bool canRate = true; // _currentRequest.status == 'Done';
     final bool canRequestRefund = _paymentStatus == 'Paid';
 
     return Scaffold(
@@ -136,34 +136,34 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         backgroundColor: customColors.secondary,
         elevation: 2,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.payment),
-            tooltip: 'Check Payment Status',
-            onPressed: () async {
-              final statusResult =
-                  await OtherApis.getPaymentStatus(_currentRequest.name!);
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text(
-                    "Payment Status: ${statusResult['status'] ?? 'Unknown'}"),
-                behavior: SnackBarBehavior.floating,
-              ));
-              setState(() {
-                _paymentStatus = statusResult['status'];
-              });
-            },
-          ),
-          if (canRequestRefund)
-            TextButton(
-              onPressed: () =>
-                  _showRefundDialog(context, customColors, localizations),
-              child: Text(
-                localizations.translate('request-refund'),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
+          // IconButton(
+          //   icon: const Icon(Icons.payment),
+          //   tooltip: 'Check Payment Status',
+          //   onPressed: () async {
+          //     final statusResult =
+          //         await OtherApis.getPaymentStatus(_currentRequest.name!);
+          //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          //       content: Text(
+          //           "Payment Status: ${statusResult['status'] ?? 'Unknown'}"),
+          //       behavior: SnackBarBehavior.floating,
+          //     ));
+          //     setState(() {
+          //       _paymentStatus = statusResult['status'];
+          //     });
+          //   },
+          // ),
+          // if (canRequestRefund)
+          //   TextButton(
+          //     onPressed: () =>
+          //         _showRefundDialog(context, customColors, localizations),
+          //     child: Text(
+          //       localizations.translate('request-refund'),
+          //       style: const TextStyle(
+          //         color: Colors.white,
+          //         fontWeight: FontWeight.w500,
+          //       ),
+          //     ),
+          //   ),
           if (canRate)
             TextButton(
               onPressed: () {
@@ -175,8 +175,8 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
               },
               child: Text(
                 localizations.translate('rate-service'),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: customColors.primaryText,
                   fontWeight: FontWeight.w500,
                 ),
               ),

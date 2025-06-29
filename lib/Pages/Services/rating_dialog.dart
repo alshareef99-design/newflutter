@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:lsc/Models/app_colors.dart';
+import 'package:lsc/Models/rating.dart';
 import 'package:lsc/Providers/app_localizations.dart';
-import 'package:lsc/Tunnels/services_apis.dart';
+import 'package:lsc/Tunnels/other_apis.dart';
 
 class RatingDialog extends StatefulWidget {
   final String docName;
@@ -14,15 +15,33 @@ class RatingDialog extends StatefulWidget {
 }
 
 class _RatingDialogState extends State<RatingDialog> {
-  double _rating = 0;
-  final TextEditingController _commentController = TextEditingController();
+  late Future<List<RatingItem>> _itemsFuture;
+  final Map<String, TextEditingController> _commentControllers = {};
   bool _isSubmitting = false;
   String? _errorMessage;
 
   @override
   void dispose() {
-    _commentController.dispose();
+    for (final controller in _commentControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _itemsFuture = _loadItems();
+  }
+
+  Future<List<RatingItem>> _loadItems() async {
+    final items = await OtherApis.getRatingItems(widget.docName);
+    // Prepare controllers for comments
+    for (var item in items) {
+      _commentControllers[item.ratingItem] =
+          TextEditingController(text: item.comment);
+    }
+    return items;
   }
 
   @override
@@ -47,166 +66,205 @@ class _RatingDialogState extends State<RatingDialog> {
             ),
           ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: customColors.primary.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.star_rounded,
-                color: customColors.primary,
-                size: 32,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              localizations.translate('rate-service'),
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              localizations.translate('rate-service-description'),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: customColors.secondaryText,
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 24),
-            RatingBar.builder(
-              initialRating: _rating,
-              minRating: 1,
-              direction: Axis.horizontal,
-              allowHalfRating: true,
-              itemCount: 5,
-              itemSize: 36,
-              unratedColor: Colors.grey.withOpacity(0.3),
-              glow: false,
-              itemBuilder: (context, _) => Icon(
-                Icons.star_rounded,
-                color: customColors.warning,
-              ),
-              onRatingUpdate: (rating) {
-                setState(() {
-                  _rating = rating;
-                  _errorMessage = null;
-                });
-              },
-            ),
-            const SizedBox(height: 20),
-            Container(
-              decoration: BoxDecoration(
-                color: customColors.tertiaryBG,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: customColors.secondaryBG,
-                  width: 1,
-                ),
-              ),
-              child: TextField(
-                controller: _commentController,
-                decoration: InputDecoration(
-                  hintText: localizations.translate('add-comment-optional'),
-                  hintStyle: TextStyle(
-                    color: customColors.secondaryText.withOpacity(0.6),
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                ),
-                maxLines: 3,
-                textCapitalization: TextCapitalization.sentences,
-              ),
-            ),
-            if (_errorMessage != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8.0),
-                child: Text(
-                  _errorMessage!,
-                  style: TextStyle(
-                    color: customColors.danger,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _isSubmitting
-                        ? null
-                        : () => Navigator.of(context).pop(),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      side: BorderSide(color: customColors.secondaryBG),
+        child: FutureBuilder<List<RatingItem>>(
+          future: _itemsFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return Center(
+                child: Text('Error: \\${snapshot.error}'),
+              );
+            }
+
+            final items = snapshot.data ?? [];
+
+            return SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: customColors.primary.withOpacity(0.1),
+                      shape: BoxShape.circle,
                     ),
-                    child: Text(
-                      localizations.translate('cancel'),
-                      style: TextStyle(
-                        color: customColors.primaryText,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    child: Icon(
+                      Icons.star_rounded,
+                      color: customColors.primary,
+                      size: 32,
                     ),
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: _isSubmitting ? null : _submitRating,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: customColors.secondary,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                  const SizedBox(height: 16),
+                  Text(
+                    localizations.translate('rate-service'),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
                     ),
-                    child: _isSubmitting
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    localizations.translate('rate-service-description'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: customColors.secondaryText,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  ...items.map((item) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            localizations.translate(item.ratingItem) ??
+                                item.ratingItem.replaceAll('_', ' '),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        RatingBar.builder(
+                          initialRating: item.rating,
+                          minRating: 1,
+                          direction: Axis.horizontal,
+                          allowHalfRating: true,
+                          itemCount: 5,
+                          itemSize: 32,
+                          unratedColor: Colors.grey.withOpacity(0.3),
+                          glow: false,
+                          itemBuilder: (context, _) => Icon(
+                            Icons.star_rounded,
+                            color: customColors.warning,
+                          ),
+                          onRatingUpdate: (rating) {
+                            setState(() {
+                              item.rating = rating;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: customColors.tertiaryBG,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: customColors.secondaryBG,
+                              width: 1,
                             ),
-                          )
-                        : Text(
-                            localizations.translate('submit'),
-                            style: const TextStyle(
-                              color: Colors.white,
+                          ),
+                          child: TextField(
+                            controller: _commentControllers[item.ratingItem],
+                            decoration: InputDecoration(
+                              hintText: localizations
+                                  .translate('add-comment-optional'),
+                              hintStyle: TextStyle(
+                                color:
+                                    customColors.secondaryText.withOpacity(0.6),
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide.none,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                            ),
+                            maxLines: 3,
+                            textCapitalization: TextCapitalization.sentences,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                    );
+                  }),
+                  if (_errorMessage != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Text(
+                        _errorMessage!,
+                        style: TextStyle(
+                          color: customColors.danger,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _isSubmitting
+                              ? null
+                              : () => Navigator.of(context).pop(),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            side: BorderSide(color: customColors.secondaryBG),
+                          ),
+                          child: Text(
+                            localizations.translate('cancel'),
+                            style: TextStyle(
+                              color: customColors.primaryText,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed:
+                              _isSubmitting ? null : () => _submitRating(items),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: customColors.secondary,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: _isSubmitting
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  localizations.translate('submit'),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Future<void> _submitRating() async {
-    if (_rating == 0) {
+  Future<void> _submitRating(List<RatingItem> items) async {
+    // Validate that each item has rating selected
+    final invalid = items.any((item) => item.rating == 0);
+    if (invalid) {
       setState(() {
         _errorMessage =
             AppLocalizations.of(context)!.translate('please-select-rating');
@@ -219,16 +277,18 @@ class _RatingDialogState extends State<RatingDialog> {
       _errorMessage = null;
     });
 
+    // Attach comments from controllers
+    for (var item in items) {
+      item.comment = _commentControllers[item.ratingItem]?.text ?? "";
+    }
+
     try {
-      await ServicesApis.rateTransaction(
-        widget.docName,
-        _rating.toInt(),
-        _commentController.text,
+      await OtherApis.submitClientRating(
+        ClientRating(docname: widget.docName, ratings: items),
       );
-      // Close dialog on success
+
       if (mounted) {
         Navigator.of(context).pop();
-        // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -239,7 +299,6 @@ class _RatingDialogState extends State<RatingDialog> {
         );
       }
     } catch (e) {
-      // Show error message
       setState(() {
         _isSubmitting = false;
         _errorMessage = e.toString();

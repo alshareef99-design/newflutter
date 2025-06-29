@@ -264,14 +264,48 @@ class OtherApis {
   }
 
   static Future<List<RatingItem>> getRatingItems(String docName) async {
-    final String endpoint = "/get_rating_items?docname=$docName";
+    const String endpoint = "/get_rating_items";
     try {
-      final response = await ApiHelper.get(endpoint);
-      if (response != null && response['status'] == 'success') {
-        final List<dynamic> itemsJson = response['ratings'];
-        return itemsJson.map((json) => RatingItem.fromJson(json)).toList();
+      final response =
+          await ApiHelper.get(endpoint, queryParams: {'docname': docName});
+
+      // ApiHelper may unwrap 'message' key, so 'response' could be the actual ratings map
+      if (response == null) return [];
+
+      Map<String, dynamic>? ratingsMap;
+
+      if (response is Map<String, dynamic> && response.containsKey('ratings')) {
+        // Some variants wrap ratings under "ratings"
+        ratingsMap = response['ratings'] as Map<String, dynamic>?;
+      } else if (response is Map<String, dynamic>) {
+        ratingsMap = response;
       }
-      return [];
+
+      if (ratingsMap == null) return [];
+
+      final List<RatingItem> items = [];
+
+      void addItem(String key, String ratingKey) {
+        if (ratingsMap!.containsKey(key)) {
+          final data = ratingsMap[key];
+          if (data is Map<String, dynamic>) {
+            items.add(RatingItem.fromJson({
+              'rating_item': ratingKey,
+              'value': data['value'] ?? 0,
+              'comment': data['comment'] ?? '',
+            }));
+          }
+        } else {
+          // If not present, still add placeholder so user can rate.
+          items.add(RatingItem(ratingItem: ratingKey));
+        }
+      }
+
+      addItem('judicial_team', 'judicial_rating');
+      addItem('system', 'system_rating');
+      addItem('customer_service', 'customer_service_rating');
+
+      return items;
     } catch (e) {
       print("Error fetching rating items: $e");
       rethrow;
