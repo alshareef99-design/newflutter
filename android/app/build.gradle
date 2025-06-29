@@ -42,3 +42,11 @@ android {
 flutter {
     source = "../.."
 }
+
+// Force androidx.core libraries to v1.12 so we can keep compileSdk 34 until we migrate
+configurations.all {
+    resolutionStrategy {
+        force 'androidx.core:core-ktx:1.12.0'
+        force 'androidx.core:core:1.12.0'
+    }
+}

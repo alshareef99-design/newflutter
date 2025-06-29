@@ -50,55 +50,55 @@ class _MeetingsPageState extends State<MeetingsPage> {
           uri.queryParameters['token'] ?? uri.queryParameters['access_token'];
     }
 
-    if (roomUrl != null && token != null) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => LiveKitCallPage(roomUrl: roomUrl!, token: token!),
-        ),
-      );
-    } else {
-      // fallback to webview
-      await showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (ctx) {
-          final customColors = Theme.of(ctx).extension<AppColors>()!;
-          return Container(
-            height: MediaQuery.of(ctx).size.height * 0.9,
-            decoration: BoxDecoration(
-              color: customColors.primaryBG,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(24),
-                topRight: Radius.circular(24),
-              ),
+    // if (roomUrl != null && token != null) {
+    // Navigator.of(context).push(
+    //   MaterialPageRoute(
+    //     builder: (_) => LiveKitCallPage(roomUrl: roomUrl!, token: token!),
+    //   ),
+    // );
+    // } else {
+    // fallback to webview
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        final customColors = Theme.of(ctx).extension<AppColors>()!;
+        return Container(
+          height: MediaQuery.of(ctx).size.height * 0.9,
+          decoration: BoxDecoration(
+            color: customColors.primaryBG,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(24),
+              topRight: Radius.circular(24),
             ),
-            child: SafeArea(
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => Navigator.of(ctx).pop(),
-                      ),
-                    ],
-                  ),
-                  Expanded(
-                    child: WebViewWidget(
-                      controller: WebViewController()
-                        ..setJavaScriptMode(JavaScriptMode.unrestricted)
-                        ..loadRequest(Uri.parse(url)),
+          ),
+          child: SafeArea(
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(ctx).pop(),
                     ),
+                  ],
+                ),
+                Expanded(
+                  child: WebViewWidget(
+                    controller: WebViewController()
+                      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+                      ..loadRequest(Uri.parse(url)),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          );
-        },
-      );
-    }
+          ),
+        );
+      },
+    );
+    // }
   }
 
   @override
