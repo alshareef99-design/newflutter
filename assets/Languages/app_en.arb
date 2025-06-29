@@ -236,7 +236,7 @@
   "birthDate": "Birth Date",
   "birthDateH": "Birth Date (Hijri)",
   "remoteConsultation": "Remote",
-  "emailConsultation": "By email - 20 minutes",
+  "emailConsultation": "Written",
   "inPersonConsultation": "In-person - 20 minutes",
     "landingOurServices": "Our Services",
     "landingServAdvice": "Legal Consultation and Opinion",
@@ -319,5 +319,6 @@
     "verify_and_pay": "Verify and Pay",
     "verify_subscription": "Verify Subscription",
     "yes_request_refund": "Yes, request refund",
-    "your-referral-code": "Your referral code"
+    "your-referral-code": "Your referral code",
+    "request_submitted_successfully": "Request submitted successfully"
 }

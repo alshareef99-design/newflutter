@@ -33,7 +33,7 @@
   "noSlotsAvail": "لا يوجد مواعيد إستشارة متاحة يوم : ",
   "chooseSlot": "اختار واحد من المواعيد المتاحه ",
   "remoteConsultation": "عن بعد  - 20 دقيقة",
-  "emailConsultation": "عبر البريد الإليكتروني",
+  "emailConsultation": "كتابية",
   "inPersonConsultation": "حضوري  - 20 دقيقة",
     "menuHome": "الرئيسية",
     "menuAbout": "من نحن",
@@ -320,6 +320,7 @@
     "verify_and_pay": "التحقق والدفع",
     "verify_subscription": "التحقق من الاشتراك",
     "yes_request_refund": "نعم، اطلب الاسترداد",
-    "your-referral-code": "كود الإحالة الخاص بك"
+    "your-referral-code": "كود الإحالة الخاص بك",
+    "request_submitted_successfully": "تم تقديم الطلب بنجاح"
 }
 

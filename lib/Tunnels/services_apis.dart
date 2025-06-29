@@ -114,10 +114,13 @@ class ServicesApis {
 
     if (responseMessage["status"] == "success") {
       return responseMessage["message"];
-    } else {
-      throw ApiException(
-          responseMessage["Error"] ?? 'Failed to create transaction');
     }
+
+    // API returned an error status – surface its message if available.
+    final errorMsg = responseMessage["message"] ??
+        responseMessage["Error"] ??
+        'Failed to create transaction';
+    throw ApiException(errorMsg);
   }
 
   static MediaType? getContentType(String extension) {

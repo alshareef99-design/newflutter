@@ -16,20 +16,19 @@ class CustomAlertDialog extends StatefulWidget {
   final Function onConfirm;
 
   CustomAlertDialog(
-      {Key? key,
-        required this.title,
-        required this.description,
-        required this.onConfirm,
-        required this.backColor,
-        required this.textColor,
-        this.confirmText,
-        this.height = 160,
-        this.width = 475,
-        this.submitColor = const Color.fromRGBO(238, 47, 47, 1),
-        this.showCancle,
-        this.pop,
-        this.cancelText})
-      : super(key: key);
+      {super.key,
+      required this.title,
+      required this.description,
+      required this.onConfirm,
+      required this.backColor,
+      required this.textColor,
+      this.confirmText,
+      this.height = 160,
+      this.width = 475,
+      this.submitColor = const Color.fromRGBO(238, 47, 47, 1),
+      this.showCancle,
+      this.pop,
+      this.cancelText});
 
   @override
   State<CustomAlertDialog> createState() => _CustomAlertDialogState();
@@ -46,9 +45,10 @@ class _CustomAlertDialogState extends State<CustomAlertDialog> {
       ),
       child: Container(
         width: widget.width!,
-        height: widget.height!,
+        // height: widget.height!,
         padding: const EdgeInsets.all(15),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Align(
               alignment: AlignmentDirectional.topEnd,
@@ -57,7 +57,7 @@ class _CustomAlertDialogState extends State<CustomAlertDialog> {
                 child: Text(
                   widget.title,
                   textAlign: TextAlign.right,
-                  style:  TextStyle(
+                  style: TextStyle(
                     color: widget.textColor,
                     fontSize: 18,
                     fontFamily: 'almarai',
@@ -68,10 +68,10 @@ class _CustomAlertDialogState extends State<CustomAlertDialog> {
             ),
             const SizedBox(height: 8),
             Align(
-              alignment: AlignmentDirectional.topEnd,
+              alignment: AlignmentDirectional.center,
               child: Text(
                 widget.description,
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: Color(0xFF475467),
                   fontSize: 14,

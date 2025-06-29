@@ -391,12 +391,17 @@ class _InsertNewServiceState extends State<InsertNewService> {
                                     // Add consultation-specific fields if applicable
                                     if (previousCategory.first.name ==
                                         "الاستشارات") {
-                                      fields['date'] =
-                                          consultingDateController.text;
-                                      fields['start_time'] =
-                                          consultingTimeController.text;
-                                      fields['consultation_type'] =
+                                      final cType =
                                           consultingTypeController.text;
+                                      fields['consultation_type'] = cType;
+
+                                      if (cType != 'wrritten') {
+                                        // Only appointment-based types require date & time.
+                                        fields['date'] =
+                                            consultingDateController.text;
+                                        fields['start_time'] =
+                                            consultingTimeController.text;
+                                      }
                                     }
 
                                     // 3. Call the API
@@ -416,7 +421,7 @@ class _InsertNewServiceState extends State<InsertNewService> {
                                         height: 180,
                                         confirmText:
                                             localizations.translate("itsOk"),
-                                        submitColor: customColors.primary,
+                                        submitColor: customColors.success,
                                         textColor: customColors.primaryText,
                                         pop: true,
                                         onConfirm: () {},

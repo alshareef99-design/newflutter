@@ -82,7 +82,7 @@ class _FileUploadState extends State<FileUpload> {
             children: [
               ListTile(
                 leading: const Icon(Icons.photo_library),
-                title: Text(localizations.translate("gallery")),
+                title: Text(localizations.translate("Gallery")),
                 onTap: () async {
                   Navigator.of(ctx).pop();
                   await _pickFromGallery();
@@ -90,7 +90,7 @@ class _FileUploadState extends State<FileUpload> {
               ),
               ListTile(
                 leading: const Icon(Icons.folder_open),
-                title: Text(localizations.translate("files")),
+                title: Text(localizations.translate("Files")),
                 onTap: () async {
                   Navigator.of(ctx).pop();
                   try {
@@ -126,6 +126,7 @@ class _FileUploadState extends State<FileUpload> {
                   }
                 },
               ),
+              SizedBox(height: MediaQuery.of(context).padding.bottom)
             ],
           ),
         ),
