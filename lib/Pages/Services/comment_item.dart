@@ -220,11 +220,11 @@ class _CommentItemState extends State<CommentItem> {
 
     return InkWell(
       onTap: () {
-        final RegExp regex = RegExp(r'href="/private/files/([^"]*)"');
+        final RegExp regex = RegExp(r'href="([^"]*)"');
         final Match? match = regex.firstMatch(widget.comment.content!);
         if (match != null) {
-          final String filePath = match.group(1)!;
-          viewFile(filePath);
+          final String url = match.group(1)!; // e.g. /private/files/....jpg
+          viewFile(url);
         }
       },
       borderRadius: BorderRadius.circular(12),

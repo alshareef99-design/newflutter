@@ -33,13 +33,40 @@ Uri urlHttpProviderQuery(root, {Map<String, dynamic>? queryParams}) {
 Future<void> viewFile(String fileName) async {
   final SharedPreferences prefs = await SharedPreferences.getInstance();
 
-  // Prefer session cookie if available, otherwise fall back to token header.
-  final String? sid = prefs.getString('session_id');
+  // Attempt to read stored auth information
   final String? token = prefs.getString('token');
+  final String? sid = prefs.getString('session_id');
 
-  // Base endpoint without query parameters.
-  final Uri uri = urlHttpProvider('/lsc_api.lsc_api.attach_file.download_file')
-      .replace(queryParameters: {'file': fileName});
+  // 1. If the caller already supplied a full URL (http/https), open it directly.
+  if (fileName.startsWith('http://') || fileName.startsWith('https://')) {
+    await launchUrl(Uri.parse(fileName), mode: LaunchMode.externalApplication);
+    return;
+  }
+
+  // 2. If a token exists and the passed value looks like a path (starts with '/'),
+  //    build a redirector URL that will exchange the token for cookies and then
+  //    navigate the browser to the private file.
+  if (token != null && token.isNotEmpty && fileName.startsWith('/')) {
+    final Uri uri = Uri.https(
+      'portal.lsc-sa.net',
+      '/api/method/lsc_api.lsc_api.plain_browser.token_to_cookies_redirector',
+      {
+        'token': token,
+        'target_url': fileName,
+      },
+    );
+
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    return;
+  }
+
+  // 3. Fallback – use the old download_file endpoint (works for invoice numbers
+  //    or bare filenames). This keeps existing code paths functional.
+  final Uri fallbackUri =
+      urlHttpProvider('/lsc_api.lsc_api.attach_file.download_file')
+          .replace(queryParameters: {
+    'file': fileName.startsWith('/') ? fileName.substring(1) : fileName,
+  });
 
   final headers = <String, String>{};
   if (sid != null && sid.isNotEmpty) {
@@ -49,8 +76,10 @@ Future<void> viewFile(String fileName) async {
   }
 
   await launchUrl(
-    uri,
-    webViewConfiguration: WebViewConfiguration(headers: headers),
+    fallbackUri,
+    webViewConfiguration: headers.isEmpty
+        ? const WebViewConfiguration()
+        : WebViewConfiguration(headers: headers),
     mode: LaunchMode.externalApplication,
   );
 }

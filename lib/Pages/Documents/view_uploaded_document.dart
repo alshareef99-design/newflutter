@@ -78,16 +78,7 @@ class _ViewUploadedDocumentState extends State<ViewUploadedDocument> {
                             ? Colors.white
                             : customColors.primaryText,
                         onTap: () {
-                          RegExp regex = RegExp(r'([^/]+\.\w+)$');
-                          Match? match =
-                              regex.firstMatch(widget.document.pathUrl);
-                          if (match != null) {
-                            String fileName = match.group(0)!;
-                            print(fileName);
-                            viewFile(fileName);
-                          } else {
-                            print("No filename found");
-                          }
+                          viewFile(widget.document.pathUrl);
                         },
                         btnColor: !uiProvider.isDarkMode
                             ? customColors.secondary
