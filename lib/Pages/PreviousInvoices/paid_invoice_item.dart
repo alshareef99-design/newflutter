@@ -87,13 +87,7 @@ class _PaidInvoiceItemState extends State<PaidInvoiceItem> {
                           ? Colors.white
                           : customColors.primaryText,
                       onTap: () async {
-                        RegExp regExp = RegExp(r'name=([A-Za-z0-9\-]+)');
-                        Match? match =
-                            regExp.firstMatch(widget.invoice.print_format);
-                        if (match != null) {
-                          String invoiceNumber = match.group(1)!;
-                          viewFile(invoiceNumber);
-                        }
+                        viewFile(widget.invoice.print_format);
                       },
                       btnColor: !uiProvider.isDarkMode
                           ? customColors.secondary
