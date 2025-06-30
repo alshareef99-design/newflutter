@@ -207,47 +207,58 @@ class _AvailablePackagesState extends State<AvailablePackages> {
                                   itemBuilder:
                                       (BuildContext context, int index) {
                                     return GestureDetector(
-                                      onTap: () async {
-                                        await showModalBottomSheet(
-                                          context: context,
-                                          isScrollControlled: true,
-                                          backgroundColor: Colors.transparent,
-                                          shape: const RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.only(
-                                              topLeft: Radius.circular(24),
-                                              topRight: Radius.circular(24),
-                                            ),
-                                          ),
-                                          builder: (ctx) {
-                                            return Padding(
-                                              padding: EdgeInsets.only(
-                                                bottom: MediaQuery.of(ctx)
-                                                    .viewInsets
-                                                    .bottom,
-                                              ),
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  color: customColors.primaryBG,
+                                      onTap: currentPlan == null
+                                          ? () async {
+                                              await showModalBottomSheet(
+                                                context: context,
+                                                isScrollControlled: true,
+                                                backgroundColor:
+                                                    Colors.transparent,
+                                                shape:
+                                                    const RoundedRectangleBorder(
                                                   borderRadius:
-                                                      const BorderRadius.only(
+                                                      BorderRadius.only(
                                                     topLeft:
                                                         Radius.circular(24),
                                                     topRight:
                                                         Radius.circular(24),
                                                   ),
                                                 ),
-                                                height: MediaQuery.of(ctx)
-                                                        .size
-                                                        .height *
-                                                    0.9,
-                                                child: SubscribeStepOne(
-                                                  plan: allPlans[index],
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        );
-                                      },
+                                                builder: (ctx) {
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(
+                                                      bottom: MediaQuery.of(ctx)
+                                                          .viewInsets
+                                                          .bottom,
+                                                    ),
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                        color: customColors
+                                                            .primaryBG,
+                                                        borderRadius:
+                                                            const BorderRadius
+                                                                .only(
+                                                          topLeft:
+                                                              Radius.circular(
+                                                                  24),
+                                                          topRight:
+                                                              Radius.circular(
+                                                                  24),
+                                                        ),
+                                                      ),
+                                                      height: MediaQuery.of(ctx)
+                                                              .size
+                                                              .height *
+                                                          0.9,
+                                                      child: SubscribeStepOne(
+                                                          plan:
+                                                              allPlans[index]),
+                                                    ),
+                                                  );
+                                                },
+                                              );
+                                            }
+                                          : null, // Disable tap if user already subscribed
                                       child: PlanItem(
                                         plan: allPlans[index],
                                         currentPlan: currentPlan,

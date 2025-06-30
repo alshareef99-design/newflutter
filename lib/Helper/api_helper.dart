@@ -22,9 +22,15 @@ class ApiHelper {
     };
     if (withAuth) {
       final token = prefs.getString('token');
-      if (token != null) {
+      if (token != null && token.isNotEmpty) {
         headers['Authorization'] = 'Bearer $token';
       }
+
+      // // Attach session cookie if we have one – some endpoints rely on it.
+      // final sid = prefs.getString('session_id');
+      // if (sid != null && sid.isNotEmpty) {
+      //   headers['Cookie'] = 'sid=$sid';
+      // }
     }
     return headers;
   }

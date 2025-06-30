@@ -175,13 +175,32 @@ class Authorization {
       body: jsonEncode({"data": fields}),
     );
     Map<dynamic, dynamic> response = jsonDecode(request.body);
-    Map<dynamic, dynamic> responseMessage = response["message"];
-    if (responseMessage["status"] == "success") {
-      Map<dynamic, dynamic> responseMessageData = responseMessage["data"];
-      return responseMessageData["sales_invoice"];
-    } else {
-      throw responseMessage["message"];
+    Map<String, dynamic> responseMessage =
+        Map<String, dynamic>.from(response["message"] ?? {});
+
+    // Success criteria: status == "success" AND `success` flag true (if provided)
+    final bool apiIndicatesSuccess = responseMessage["status"] == "success" &&
+        (responseMessage.containsKey("success")
+            ? responseMessage["success"] == true
+            : true);
+
+    if (apiIndicatesSuccess) {
+      final Map<String, dynamic>? data = responseMessage["data"];
+      if (data != null && data.containsKey("sales_invoice")) {
+        return data["sales_invoice"];
+      }
+      // If API says success but data missing, treat as error
+      throw "Unexpected response structure while creating subscription.";
     }
+
+    // If already subscribed handle explicitly for better UX
+    if (responseMessage["already_subscribed"] == true) {
+      throw responseMessage["message"] ??
+          "You already have an active or pending subscription.";
+    }
+
+    // Generic fallback
+    throw responseMessage["message"] ?? "Failed to create subscription";
   }
 
   static Future<String> upsertSubscriptionPayment(

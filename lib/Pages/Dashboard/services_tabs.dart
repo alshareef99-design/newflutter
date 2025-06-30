@@ -66,10 +66,15 @@ class _ServicesTabsState extends State<ServicesTabs> {
     });
 
     try {
-      final mergedSearchKeys = {
-        ...?searchKeys,
-        'statuses': [status]
+      // Allow explicit statuses from search filters to override the tab status.
+      final mergedSearchKeys = <String, dynamic>{
+        ...?searchKeys?.cast<String, dynamic>(),
       };
+      if (!(mergedSearchKeys.containsKey('statuses') &&
+          mergedSearchKeys['statuses'] is List &&
+          (mergedSearchKeys['statuses'] as List).isNotEmpty)) {
+        mergedSearchKeys['statuses'] = [status];
+      }
       final transactions = await ServicesApis.getTransactions(
         searchKeys: mergedSearchKeys,
       );
@@ -185,12 +190,16 @@ class _ServicesTabsState extends State<ServicesTabs> {
                   context: context,
                   useRootNavigator: true,
                   isScrollControlled: true,
-                  builder: (_) => ServiceSearchForm(),
+                  builder: (_) => ServiceSearchForm(
+                    formSate: _searchKeys,
+                  ),
                 );
-                if (searchResult != null) {
-                  _searchKeys = searchResult;
-                  _fetchTransactions(_statuses[_selectedIndex],
-                      searchKeys: _searchKeys);
+                if (searchResult != null && searchResult is Map) {
+                  _searchKeys = Map<String, dynamic>.from(searchResult);
+                  _fetchTransactions(
+                    _statuses[_selectedIndex],
+                    searchKeys: _searchKeys,
+                  );
                 }
               },
             ),
