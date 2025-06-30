@@ -29,15 +29,35 @@ class _StaticsContainerState extends State<StaticsContainer> {
     int totalHours = userProvider.isSubscribed
         ? userProvider.currentUserPlan!.totalHours
         : 0;
-    int consultationHrs = userProvider.isSubscribed
+
+    // Total vs remaining values for each category
+    int totalConsultationHrs = userProvider.isSubscribed
+        ? userProvider.currentUserPlan!.consultationHrs
+        : 0;
+    int remainingConsultationHrs = userProvider.isSubscribed
         ? userProvider.currentUserPlan!.remainingConsultationHrs
         : 0;
-    int casesHrs = userProvider.isSubscribed
+
+    int totalCasesHrs =
+        userProvider.isSubscribed ? userProvider.currentUserPlan!.casesHrs : 0;
+    int remainingCasesHrs = userProvider.isSubscribed
         ? userProvider.currentUserPlan!.remainingCasesHrs
         : 0;
-    int legalServicesHrs = userProvider.isSubscribed
-        ? userProvider.currentUserPlan!.remainingLegalServicesHrs
-        : 0;
+
+    // For the progress bar flex values we want the sum of the four numbers
+    int barTotal = totalConsultationHrs +
+        remainingConsultationHrs +
+        totalCasesHrs +
+        remainingCasesHrs;
+    int flex(int value) => barTotal != 0 ? (value / barTotal * 100).toInt() : 1;
+
+    // Colors
+    const Color consultationColor = Color(0xFF16CF85); // green
+    const Color casesColor = Color(0xFFE02F46); // red
+    final Color consultationRemainingColor =
+        consultationColor.withOpacity(0.35);
+    final Color casesRemainingColor = casesColor.withOpacity(0.35);
+
     double lFontSize = 9;
     double fontSize = 16;
     return Directionality(
@@ -58,217 +78,223 @@ class _StaticsContainerState extends State<StaticsContainer> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(
-                    '($totalHours)',
-                    textAlign: TextAlign.right,
-                    style: TextStyle(
-                      color: customColors.primaryText,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.15,
-                    ),
-                  ),
-                  const SizedBox(
-                    width: 5,
-                  ),
-                  Text(
-                    localizations.translate('dashHours'),
-                    textAlign: TextAlign.right,
-                    style: TextStyle(
-                      color: customColors.primaryText,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.15,
-                    ),
-                  )
-                ],
-              ),
-              const SizedBox(
-                height: 16,
-              ),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.end,
+              //   children: [
+              //     Text(
+              //       '($totalHours)',
+              //       textAlign: TextAlign.right,
+              //       style: TextStyle(
+              //         color: customColors.primaryText,
+              //         fontSize: 16,
+              //         fontWeight: FontWeight.w600,
+              //         letterSpacing: 0.15,
+              //       ),
+              //     ),
+              //     const SizedBox(
+              //       width: 5,
+              //     ),
+              //     Text(
+              //       localizations.translate('dashHours'),
+              //       textAlign: TextAlign.right,
+              //       style: TextStyle(
+              //         color: customColors.primaryText,
+              //         fontSize: 16,
+              //         fontWeight: FontWeight.w600,
+              //         letterSpacing: 0.15,
+              //       ),
+              //     )
+              //   ],
+              // ),
+              // const SizedBox(
+              //   height: 16,
+              // ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Flexible(
-                    flex: totalHours != 0
-                        ? (consultationHrs / totalHours * 100).toInt()
-                        : 1,
+                    flex: flex(totalConsultationHrs),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(40),
                       child: Container(
                         height: 8,
-                        color: const Color(0xFF16CF85),
+                        color: consultationColor,
                       ),
                     ),
                   ),
-                  const SizedBox(
-                    width: 3,
-                  ),
+                  const SizedBox(width: 3),
                   Flexible(
-                    flex: totalHours != 0
-                        ? (casesHrs / totalHours * 100).toInt()
-                        : 1,
+                    flex: flex(remainingConsultationHrs),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(40),
                       child: Container(
                         height: 8,
-                        color: const Color(0xFFE02F46),
+                        color: consultationRemainingColor,
                       ),
                     ),
                   ),
-                  // const SizedBox(
-                  //   width: 3,
-                  // ),
-                  // Flexible(
-                  //   flex: totalHours != 0
-                  //       ? (legalServicesHrs / totalHours * 100).toInt()
-                  //       : 1,
-                  //   child: ClipRRect(
-                  //     borderRadius: BorderRadius.circular(40),
-                  //     child: Container(
-                  //       height: 8,
-                  //       color: const Color(0xFF2F68EE),
-                  //     ),
-                  //   ),
-                  // )
+                  const SizedBox(width: 3),
+                  Flexible(
+                    flex: flex(totalCasesHrs),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(40),
+                      child: Container(
+                        height: 8,
+                        color: casesColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 3),
+                  Flexible(
+                    flex: flex(remainingCasesHrs),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(40),
+                      child: Container(
+                        height: 8,
+                        color: casesRemainingColor,
+                      ),
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(
-                height: 16,
-              ),
+              const SizedBox(height: 16),
+              // ROW 1: Total hours (consultation + cases)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  Column(
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            localizations.translate('dashConsultation'),
-                            textAlign: TextAlign.right,
-                            style: TextStyle(
-                              color: customColors.primaryText,
-                              fontSize: lFontSize,
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: 0.50,
-                            ),
-                          ),
-                          const SizedBox(
-                            width: 5,
-                          ),
-                          Container(
-                            width: 12,
-                            height: 12,
-                            decoration: ShapeDecoration(
-                              color: const Color(0xFF16CF85),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(100),
-                              ),
-                            ),
-                          )
-                        ],
-                      ),
-                      Text(
-                        consultationHrs.toString(),
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                          color: customColors.primaryText,
-                          fontSize: fontSize,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.15,
-                        ),
-                      )
-                    ],
+                  _buildStatColumn(
+                    label: localizations.translate('dashConsultation'),
+                    value: totalConsultationHrs,
+                    dotColor: consultationColor,
+                    labelColor: customColors.primaryText,
                   ),
-                  Column(
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            localizations.translate('dashCases'),
-                            textAlign: TextAlign.right,
-                            style: TextStyle(
-                              color: customColors.primaryText,
-                              fontSize: lFontSize,
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: 0.50,
-                            ),
-                          ),
-                          const SizedBox(
-                            width: 5,
-                          ),
-                          Container(
-                            width: 12,
-                            height: 12,
-                            decoration: ShapeDecoration(
-                              color: const Color(0xFFE02F46),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(100),
-                              ),
-                            ),
-                          )
-                        ],
-                      ),
-                      Text(
-                        casesHrs.toString(),
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                          color: customColors.primaryText,
-                          fontSize: fontSize,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.15,
-                        ),
-                      )
-                    ],
+                  _buildStatColumn(
+                    label: localizations.translate('dashCases'),
+                    value: totalCasesHrs,
+                    dotColor: casesColor,
+                    labelColor: customColors.primaryText,
                   ),
-                  // Column(
-                  //   children: [
-                  //     Row(
-                  //       children: [
-                  //         Text(
-                  //           localizations.translate('dashLegalServices'),
-                  //           textAlign: TextAlign.right,
-                  //           style: TextStyle(
-                  //             color: customColors.primaryText,
-                  //             fontSize: lFontSize,
-                  //             fontWeight: FontWeight.w500,
-                  //             letterSpacing: 0.50,
-                  //           ),
-                  //         ),
-                  //         const SizedBox(
-                  //           width: 5,
-                  //         ),
-                  //         Container(
-                  //           width: 12,
-                  //           height: 12,
-                  //           decoration: ShapeDecoration(
-                  //             color: const Color(0xFF2F68EE),
-                  //             shape: RoundedRectangleBorder(
-                  //               borderRadius: BorderRadius.circular(100),
-                  //             ),
-                  //           ),
-                  //         )
-                  //       ],
-                  //     ),
-                  //     Text(
-                  //       legalServicesHrs.toString(),
-                  //       textAlign: TextAlign.right,
-                  //       style: TextStyle(
-                  //         color: customColors.primaryText,
-                  //         fontSize: fontSize,
-                  //         fontWeight: FontWeight.w600,
-                  //         letterSpacing: 0.15,
-                  //       ),
-                  //     )
-                  //   ],
-                  // ),
                 ],
-              )
+              ),
+              const SizedBox(height: 12),
+              // ROW 2: Remaining hours (consultation + cases)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildStatColumn(
+                    label: localizations.translate('dashRemaining'),
+                    value: remainingConsultationHrs,
+                    dotColor: consultationRemainingColor,
+                    labelColor: customColors.primaryText,
+                  ),
+                  _buildStatColumn(
+                    label: localizations.translate('dashRemaining'),
+                    value: remainingCasesHrs,
+                    dotColor: casesRemainingColor,
+                    labelColor: customColors.primaryText,
+                  ),
+                ],
+              ),
+              // const SizedBox(height: 16),
+              // ROW 3: Progress bar
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.center,
+              //   children: [
+              //     Flexible(
+              //       flex: flex(totalConsultationHrs),
+              //       child: ClipRRect(
+              //         borderRadius: BorderRadius.circular(40),
+              //         child: Container(
+              //           height: 8,
+              //           color: consultationColor,
+              //         ),
+              //       ),
+              //     ),
+              //     const SizedBox(width: 3),
+              //     Flexible(
+              //       flex: flex(remainingConsultationHrs),
+              //       child: ClipRRect(
+              //         borderRadius: BorderRadius.circular(40),
+              //         child: Container(
+              //           height: 8,
+              //           color: consultationRemainingColor,
+              //         ),
+              //       ),
+              //     ),
+              //     const SizedBox(width: 3),
+              //     Flexible(
+              //       flex: flex(totalCasesHrs),
+              //       child: ClipRRect(
+              //         borderRadius: BorderRadius.circular(40),
+              //         child: Container(
+              //           height: 8,
+              //           color: casesColor,
+              //         ),
+              //       ),
+              //     ),
+              //     const SizedBox(width: 3),
+              //     Flexible(
+              //       flex: flex(remainingCasesHrs),
+              //       child: ClipRRect(
+              //         borderRadius: BorderRadius.circular(40),
+              //         child: Container(
+              //           height: 8,
+              //           color: casesRemainingColor,
+              //         ),
+              //       ),
+              //     ),
+              //   ],
+              // ),
             ],
           )),
+    );
+  }
+
+  Widget _buildStatColumn(
+      {required String label,
+      required int value,
+      required Color dotColor,
+      required Color labelColor}) {
+    double lFontSize = 9;
+    double fontSize = 16;
+    return Column(
+      children: [
+        Row(
+          children: [
+            Text(
+              label,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                color: labelColor,
+                fontSize: lFontSize,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 0.50,
+              ),
+            ),
+            const SizedBox(width: 5),
+            Container(
+              width: 12,
+              height: 12,
+              decoration: ShapeDecoration(
+                color: dotColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(100),
+                ),
+              ),
+            ),
+          ],
+        ),
+        Text(
+          value.toString(),
+          textAlign: TextAlign.right,
+          style: TextStyle(
+            color: labelColor,
+            fontSize: fontSize,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.15,
+          ),
+        ),
+      ],
     );
   }
 }
