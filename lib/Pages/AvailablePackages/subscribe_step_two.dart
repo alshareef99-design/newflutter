@@ -6,11 +6,12 @@ import 'package:lsc/Providers/noti_provider.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Providers/user_provider.dart';
 import 'package:lsc/Tunnels/auth.dart';
-import 'package:lsc/Tunnels/other_apis.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:lsc/Widgets/text_field_without_icon.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'payment_webview_page.dart';
+import 'available_packages.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 class SubscribeStepTwo extends StatefulWidget {
   final Plans plan;
@@ -99,10 +100,20 @@ class _SubscribeStepTwoState extends State<SubscribeStepTwo> {
                             {'otp': _otpController.text},
                             withToken: true);
 
+                        //map arabic plan name to english
+                        String planName = widget.plan.planName;
+                        if (planName == "الذهبية") {
+                          planName = "Golden";
+                        } else if (planName == "الفضية") {
+                          planName = "Silver";
+                        } else if (planName == "البرونزية") {
+                          planName = "Bronze";
+                        }
+
                         // 2. Create Subscription Invoice
                         final salesInvoice =
                             await Authorization.upsertSubscription({
-                          "plan_name": widget.plan.planName,
+                          "plan_name": planName,
                           "promo_code": "" // Future placeholder for promo codes
                         });
 
@@ -111,15 +122,26 @@ class _SubscribeStepTwoState extends State<SubscribeStepTwo> {
                             await Authorization.upsertSubscriptionPayment(
                                 salesInvoice);
 
-                        // 4. Launch URL
-                        if (await canLaunchUrl(Uri.parse(paymentUrl))) {
-                          await launchUrl(Uri.parse(paymentUrl),
-                              mode: LaunchMode.externalApplication);
-                          // Pop back to the packages list after launching
+                        // 4. Open in-app WebView to track payment completion
+                        if (!mounted) return;
+                        final result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                PaymentWebViewPage(paymentUrl: paymentUrl),
+                          ),
+                        );
+
+                        if (result == true) {
+                          // Refresh subscriptions on packages page
+                          AvailablePackages.refreshPackages();
+
+                          Fluttertoast.showToast(
+                              msg: localizations.translate('payment_complete'));
+
+                          // Close current flow up to the packages list
                           Navigator.of(context)
                               .popUntil((route) => route.isFirst);
-                        } else {
-                          throw 'Could not launch $paymentUrl';
                         }
                       } catch (ex) {
                         setState(() {

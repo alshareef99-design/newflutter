@@ -122,11 +122,18 @@ class ApiHelper {
     }
   }
 
-  static Future<dynamic> get(String endpoint,
-      {bool withAuth = true, Map<String, String>? queryParams}) async {
+  static Future<dynamic> get(
+    String endpoint, {
+    bool withAuth = true,
+    Map<String, String>? queryParams,
+    Map<String, String>? extraHeaders,
+  }) async {
     try {
       final url = urlHttpProviderQuery(endpoint, queryParams: queryParams);
       final headers = await _getHeaders(withAuth: withAuth);
+      if (extraHeaders != null && extraHeaders.isNotEmpty) {
+        headers.addAll(extraHeaders);
+      }
 
       developer.log(
         '----------------- API REQUEST ------------------',
@@ -149,11 +156,18 @@ class ApiHelper {
     }
   }
 
-  static Future<dynamic> post(String endpoint,
-      {required Map<String, dynamic> body, bool withAuth = true}) async {
+  static Future<dynamic> post(
+    String endpoint, {
+    required Map<String, dynamic> body,
+    bool withAuth = true,
+    Map<String, String>? extraHeaders,
+  }) async {
     try {
       final url = urlHttpProvider(endpoint);
       final headers = await _getHeaders(withAuth: withAuth);
+      if (extraHeaders != null && extraHeaders.isNotEmpty) {
+        headers.addAll(extraHeaders);
+      }
 
       developer.log(
         '----------------- API REQUEST ------------------',
@@ -182,10 +196,14 @@ class ApiHelper {
     required Map<String, String> fields,
     required List<http.MultipartFile> files,
     bool withAuth = true,
+    Map<String, String>? extraHeaders,
   }) async {
     try {
       final url = urlHttpProvider(endpoint);
       final headers = await _getHeaders(withAuth: withAuth);
+      if (extraHeaders != null && extraHeaders.isNotEmpty) {
+        headers.addAll(extraHeaders);
+      }
 
       // For multipart, the http package sets its own content-type with boundary.
       // So we remove our 'Content-Type' header.

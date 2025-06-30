@@ -324,6 +324,11 @@
     "request_submitted_successfully": "تم تقديم الطلب بنجاح",
     "customer_service_rating": "تقييم خدمة العملاء",
     "system_rating": "تقييم النظام",
-    "judicial_rating": "تقييم قضائي"
+    "judicial_rating": "تقييم قضائي",
+    "continue": "متابعة",
+    "use_this_signature": "استخدم هذا التوقيع",
+    "please_sign_first": "يرجى التوقيع أولاً",
+    "payment": "الدفع",
+    "payment_complete": "تمت عملية الدفع بنجاح"
 }
 

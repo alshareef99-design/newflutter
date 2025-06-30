@@ -13,7 +13,7 @@ import 'package:lsc/Tunnels/other_apis.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:provider/provider.dart';
 
-import 'subscribe_step_two.dart';
+import 'subscribe_signature_page.dart';
 
 class SubscribeStepOne extends StatefulWidget {
   final Plans plan;
@@ -91,17 +91,17 @@ class _SubscribeStepOneState extends State<SubscribeStepOne> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (_contractData != null) ...[
-                          Text(
-                            _contractData!.title,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: customColors.primaryText,
-                              fontFamily: uiProvider.fontFamily,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
+                          // Text(
+                          //   _contractData!.title,
+                          //   textAlign: TextAlign.center,
+                          //   style: TextStyle(
+                          //     color: customColors.primaryText,
+                          //     fontFamily: uiProvider.fontFamily,
+                          //     fontSize: 20,
+                          //     fontWeight: FontWeight.w600,
+                          //   ),
+                          // ),
+                          // const SizedBox(height: 12),
                           Html(data: _contractData!.contractTerms),
                         ],
                       ],
@@ -249,14 +249,12 @@ class _SubscribeStepOneState extends State<SubscribeStepOne> {
 
                     setState(() => error = "");
                     try {
-                      await Authorization.sendSms({"sms_type": "verify_action"},
-                          withToken: true);
                       if (!mounted) return;
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                              SubscribeStepTwo(plan: widget.plan),
+                              SubscribeSignaturePage(plan: widget.plan),
                         ),
                       );
                     } catch (e) {
@@ -345,17 +343,17 @@ class _TermsSheetState extends State<_TermsSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        _termsData?.title ?? '',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: customColors.primaryText,
-                          fontFamily: uiProvider.fontFamily,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
+                      // Text(
+                      //   _termsData?.title ?? '',
+                      //   textAlign: TextAlign.center,
+                      //   style: TextStyle(
+                      //     fontSize: 18,
+                      //     fontWeight: FontWeight.w600,
+                      //     color: customColors.primaryText,
+                      //     fontFamily: uiProvider.fontFamily,
+                      //   ),
+                      // ),
+                      // const SizedBox(height: 12),
                       Html(
                         data: _termsData?.termText ?? '',
                         style: {

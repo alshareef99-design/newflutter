@@ -51,10 +51,10 @@ class _ReportsState extends State<Reports> {
         ? userProvider.currentUserPlan!.remainingLegalServicesHrs
         : 0;
     var roseData = [
-      {
-        'value': legalServicesHrs,
-        'name': localizations.translate('dashLegalServices')
-      },
+      // {
+      //   'value': legalServicesHrs,
+      //   'name': localizations.translate('dashLegalServices')
+      // },
       {'value': casesHrs, 'name': localizations.translate('dashCases')},
       {
         'value': consultationHrs,
@@ -66,10 +66,10 @@ class _ReportsState extends State<Reports> {
         'genre': localizations.translate('dashHours'),
         'sold': legalServicesHrs + casesHrs + consultationHrs
       },
-      {
-        'genre': localizations.translate('dashLegalServices'),
-        'sold': legalServicesHrs
-      },
+      // {
+      //   'genre': localizations.translate('dashLegalServices'),
+      //   'sold': legalServicesHrs
+      // },
       {'genre': localizations.translate('dashCases'), 'sold': casesHrs},
       {
         'genre': localizations.translate('dashConsultation'),
@@ -253,7 +253,7 @@ class _ReportsState extends State<Reports> {
                               ),
                             ],
                           ),
-                          height: 320,
+                          height: 230,
                           child: Padding(
                             padding: const EdgeInsets.all(12.0),
                             child: Chart(
@@ -270,8 +270,9 @@ class _ReportsState extends State<Reports> {
                               marks: [
                                 IntervalMark(
                                   label: LabelEncode(
-                                      encoder: (tuple) =>
-                                          Label(tuple['name'].toString())),
+                                      encoder: (tuple) => Label(
+                                            tuple['name'].toString(),
+                                          )),
                                   shape: ShapeEncode(
                                       value: RectShape(
                                     borderRadius: const BorderRadius.all(

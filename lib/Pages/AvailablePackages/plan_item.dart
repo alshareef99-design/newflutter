@@ -6,7 +6,6 @@ import 'package:lsc/Models/plans.dart';
 import 'package:lsc/Models/subsription.dart';
 import 'package:intl/intl.dart' as formats;
 import 'package:lsc/Pages/AvailablePackages/subscribe_step_one.dart';
-import 'package:lsc/Pages/AvailablePackages/subscribe_step_two.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/noti_provider.dart';
 import 'package:lsc/Providers/ui_provider.dart';
@@ -308,37 +307,47 @@ class _PlanItemState extends State<PlanItem> {
                             ),
                           )
                         : ElevatedButton(
-                            onPressed: () async {
-                              await showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                backgroundColor: Colors.transparent,
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(24),
-                                    topRight: Radius.circular(24),
-                                  ),
-                                ),
-                                builder: (ctx) {
-                                  final themeColors =
-                                      Theme.of(ctx).extension<AppColors>()!;
-                                  return Container(
-                                    decoration: BoxDecoration(
-                                      color: themeColors.primaryBG,
-                                      borderRadius: const BorderRadius.only(
-                                        topLeft: Radius.circular(24),
-                                        topRight: Radius.circular(24),
+                            onPressed: widget.currentPlan == null
+                                ? () async {
+                                    await showModalBottomSheet(
+                                      context: context,
+                                      isScrollControlled: true,
+                                      backgroundColor: Colors.transparent,
+                                      shape: const RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.only(
+                                          topLeft: Radius.circular(24),
+                                          topRight: Radius.circular(24),
+                                        ),
                                       ),
-                                    ),
-                                    height:
-                                        MediaQuery.of(ctx).size.height * 0.9,
-                                    child: SubscribeStepOne(plan: widget.plan),
-                                  );
-                                },
-                              );
-                            },
+                                      builder: (ctx) {
+                                        final themeColors = Theme.of(ctx)
+                                            .extension<AppColors>()!;
+                                        return Container(
+                                          decoration: BoxDecoration(
+                                            color: themeColors.primaryBG,
+                                            borderRadius:
+                                                const BorderRadius.only(
+                                              topLeft: Radius.circular(24),
+                                              topRight: Radius.circular(24),
+                                            ),
+                                          ),
+                                          height:
+                                              MediaQuery.of(ctx).size.height *
+                                                  0.9,
+                                          child: SubscribeStepOne(
+                                              plan: widget.plan),
+                                        );
+                                      },
+                                    );
+                                  }
+                                : null, // Disable if a subscription already exists
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: customColors.secondary,
+                              backgroundColor:
+                                  // widget.currentPlan == null
+                                  // ?
+                                  customColors.secondary
+                              // : customColors.secondary.withOpacity(0.5)
+                              ,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),

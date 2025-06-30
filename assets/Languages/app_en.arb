@@ -323,5 +323,10 @@
     "request_submitted_successfully": "Request submitted successfully",
     "customer_service_rating": "Customer service rating",
     "system_rating": "System rating",
-    "judicial_rating": "Judicial rating"
+    "judicial_rating": "Judicial rating",
+    "continue": "Continue",
+    "use_this_signature": "Use this signature",
+    "please_sign_first": "Please sign first",
+    "payment": "Payment",
+    "payment_complete": "Payment completed successfully"
 }

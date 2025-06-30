@@ -23,9 +23,19 @@ class AvailablePackages extends StatefulWidget {
 
   @override
   State<AvailablePackages> createState() => _AvailablePackagesState();
+
+  // Allow external widgets to trigger plans refresh
+  static void refreshPackages() {
+    _AvailablePackagesState.refreshPlans();
+  }
 }
 
 class _AvailablePackagesState extends State<AvailablePackages> {
+  static _AvailablePackagesState? _instance;
+  static void refreshPlans() {
+    _instance?.syncPlans();
+  }
+
   bool isLoading = false;
   List<Plans> allPlans = [];
   SubscriptionPlan? currentPlan;
@@ -53,6 +63,7 @@ class _AvailablePackagesState extends State<AvailablePackages> {
   @override
   void initState() {
     super.initState();
+    _instance = this;
     syncPlans();
   }
 

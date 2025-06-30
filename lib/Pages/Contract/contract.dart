@@ -230,20 +230,20 @@ class _MyContractPageState extends State<MyContractPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 10),
-          Center(
-            child: Text(
-              contractData?.title ?? '',
-              style: TextStyle(
-                color: customColors.primaryText,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                decoration: TextDecoration.underline,
-                decorationStyle: TextDecorationStyle.double,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
+          // const SizedBox(height: 10),
+          // Center(
+          //   child: Text(
+          //     contractData?.title ?? '',
+          //     style: TextStyle(
+          //       color: customColors.primaryText,
+          //       fontSize: 22,
+          //       fontWeight: FontWeight.bold,
+          //       decoration: TextDecoration.underline,
+          //       decorationStyle: TextDecorationStyle.double,
+          //     ),
+          //   ),
+          // ),
+          // const SizedBox(height: 10),
           if (contractData?.contractTerms != null)
             Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
