@@ -8,6 +8,11 @@ import 'package:lsc/Tunnels/services_apis.dart';
 import 'package:lsc/Pages/Services/rating_dialog.dart';
 import 'package:lsc/Tunnels/other_apis.dart';
 import 'package:lsc/Widgets/custom_alert_dialog.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:provider/provider.dart';
+import 'package:lsc/Providers/ui_provider.dart';
 
 class ServiceDetailsPage extends StatefulWidget {
   final Requests request;
@@ -26,6 +31,8 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
   late Requests _currentRequest;
   final bool _isLoadingComments = true;
   String? _paymentStatus;
+  PlatformFile? _attachedFile;
+  final ImagePicker _imagePicker = ImagePicker();
 
   @override
   void initState() {
@@ -67,7 +74,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
   }
 
   Future<void> _postComment() async {
-    if (_commentController.text.isEmpty) {
+    if (_commentController.text.isEmpty && _attachedFile == null) {
       return;
     }
     setState(() {
@@ -75,9 +82,13 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
     });
 
     try {
-      await ServicesApis.addComment(
-          _currentRequest.name!, _commentController.text);
+      await ServicesApis.createComment(
+        _currentRequest.name!,
+        _commentController.text,
+        file: _attachedFile,
+      );
       _commentController.clear();
+      _attachedFile = null;
       // Refresh the comments list
       setState(() {
         _commentsFuture =
@@ -469,36 +480,90 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: customColors.tertiaryBG,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: customColors.secondary.withOpacity(0.1),
-                  width: 1,
-                ),
-              ),
-              child: TextField(
-                controller: _commentController,
-                decoration: InputDecoration(
-                  hintText: "Add a comment...",
-                  hintStyle: TextStyle(
-                    color: customColors.secondaryText.withOpacity(0.6),
-                    fontSize: 15,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_attachedFile != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6.0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _attachedFile!.name,
+                            style: TextStyle(
+                              color: customColors.primaryText,
+                              fontSize: 13,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _attachedFile = null;
+                            });
+                          },
+                          child: Icon(
+                            Icons.close,
+                            size: 18,
+                            color: customColors.danger,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  border: OutlineInputBorder(
+                Container(
+                  decoration: BoxDecoration(
+                    color: customColors.tertiaryBG,
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide.none,
+                    border: Border.all(
+                      color: customColors.secondary.withOpacity(0.1),
+                      width: 1,
+                    ),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
+                  child: TextField(
+                    controller: _commentController,
+                    decoration: InputDecoration(
+                      hintText: "Add a comment...",
+                      hintStyle: TextStyle(
+                        color: customColors.secondaryText.withOpacity(0.6),
+                        fontSize: 15,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                    ),
+                    minLines: 1,
+                    maxLines: 4,
+                    textCapitalization: TextCapitalization.sentences,
                   ),
                 ),
-                minLines: 1,
-                maxLines: 4,
-                textCapitalization: TextCapitalization.sentences,
-              ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Attach button
+          Container(
+            decoration: BoxDecoration(
+              color: customColors.secondaryBG,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 3,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: IconButton(
+              icon: Icon(Icons.attach_file, color: customColors.primaryText),
+              onPressed: _showAttachmentPicker,
             ),
           ),
           const SizedBox(width: 8),
@@ -533,6 +598,82 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
                   ),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _showAttachmentPicker() async {
+    final customColors = Theme.of(context).extension<AppColors>()!;
+    final uiProvider = Provider.of<UiProvider>(context, listen: false);
+    final localizations = AppLocalizations.of(context)!;
+
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: Text(localizations.translate("Gallery")),
+              onTap: () async {
+                Navigator.of(ctx).pop();
+                try {
+                  final XFile? picked =
+                      await _imagePicker.pickImage(source: ImageSource.gallery);
+                  if (picked == null) return;
+
+                  final bytes = await picked.readAsBytes();
+                  final file = PlatformFile(
+                    name: p.basename(picked.path),
+                    path: picked.path,
+                    bytes: bytes,
+                    size: bytes.length,
+                  );
+
+                  setState(() {
+                    _attachedFile = file;
+                  });
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("Gallery error: $e")),
+                  );
+                }
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.folder_open),
+              title: Text(localizations.translate("Files")),
+              onTap: () async {
+                Navigator.of(ctx).pop();
+                try {
+                  FilePickerResult? result =
+                      await FilePicker.platform.pickFiles(
+                    allowMultiple: false,
+                    type: FileType.custom,
+                    allowedExtensions: [
+                      'jpg',
+                      'jpeg',
+                      'png',
+                      'heic',
+                      'pdf',
+                      'doc',
+                      'docx',
+                    ],
+                  );
+                  if (result == null) return;
+                  setState(() {
+                    _attachedFile = result.files.first;
+                  });
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("Error: $e")),
+                  );
+                }
+              },
+            ),
+            SizedBox(height: MediaQuery.of(context).padding.bottom)
+          ],
+        ),
       ),
     );
   }

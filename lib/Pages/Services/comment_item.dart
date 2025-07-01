@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' as formats;
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:flutter_html/flutter_html.dart';
 
 import '../../Models/app_colors.dart';
 import '../../Providers/ui_provider.dart';
@@ -110,7 +111,6 @@ class _CommentItemState extends State<CommentItem> {
             child: Container(
               constraints: BoxConstraints(
                 maxWidth: MediaQuery.of(context).size.width * 0.9,
-                minWidth: 100,
               ),
               margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 10),
               padding: const EdgeInsets.all(16),
@@ -136,17 +136,7 @@ class _CommentItemState extends State<CommentItem> {
               ),
               child: isAttachment
                   ? _buildAttachmentContent()
-                  : Text(
-                      widget.comment.content ?? "",
-                      style: TextStyle(
-                        fontFamily: uiProvider.fontFamily,
-                        fontSize: 15,
-                        color: uiProvider.isDarkMode
-                            ? Colors.white.withOpacity(0.9)
-                            : customColors.primaryText.withOpacity(0.9),
-                      ),
-                      softWrap: true,
-                    ),
+                  : _buildHtmlCommentContent(uiProvider, customColors),
             ),
           ),
 
@@ -262,6 +252,47 @@ class _CommentItemState extends State<CommentItem> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildHtmlCommentContent(
+      UiProvider uiProvider, AppColors customColors) {
+    final String content = widget.comment.content ?? "";
+
+    // If content seems to be plain text (no html tags) fall back to simple Text widget
+    final bool looksLikeHtml = content.contains('<') && content.contains('>');
+
+    if (!looksLikeHtml) {
+      return Text(
+        content,
+        textWidthBasis: TextWidthBasis.parent,
+        style: TextStyle(
+          fontFamily: uiProvider.fontFamily,
+          fontSize: 15,
+          color: uiProvider.isDarkMode
+              ? Colors.white.withOpacity(0.9)
+              : customColors.primaryText.withOpacity(0.9),
+        ),
+      );
+    }
+
+    return Html(
+      data: content,
+      style: {
+        "html": Style(margin: Margins.zero, padding: HtmlPaddings.zero),
+        "body": Style(
+          margin: Margins.zero,
+          padding: HtmlPaddings.zero,
+          fontFamily: uiProvider.fontFamily,
+          fontSize: FontSize(15),
+          color: uiProvider.isDarkMode
+              ? Colors.white.withOpacity(0.9)
+              : customColors.primaryText.withOpacity(0.9),
+        ),
+        "p": Style(margin: Margins.zero, padding: HtmlPaddings.zero),
+        "div": Style(margin: Margins.zero, padding: HtmlPaddings.zero),
+      },
+      // Links inside comment text (if any) will be handled automatically by flutter_html
     );
   }
 }

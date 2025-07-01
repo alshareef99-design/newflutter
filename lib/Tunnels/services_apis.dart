@@ -52,12 +52,25 @@ class ServicesApis {
       files: files,
     );
 
-    if (responseMessage["status"] == "success") {
+    // The backend may respond in two shapes:
+    // 1) { "status": "success", "message": "..." }
+    // 2) { "message": { "success": true, "comment": {..} } }
+
+    final bool isSuccess =
+        (responseMessage["status"] == "success") || // shape 1
+            (responseMessage["success"] ==
+                true); // shape 2 – already unwrapped by ApiHelper
+
+    if (isSuccess) {
       return responseMessage["message"];
-    } else {
-      throw ApiException(
-          responseMessage["message"] ?? 'Failed to create comment');
     }
+
+    // Extract a sensible error message if provided
+    dynamic errMsg = responseMessage["message"];
+    if (errMsg is Map && errMsg["message"] != null) {
+      errMsg = errMsg["message"];
+    }
+    throw ApiException(errMsg ?? 'Failed to create comment');
   }
 
   static Future<List<ServiceCategory>> getCategories({String? parent}) async {
