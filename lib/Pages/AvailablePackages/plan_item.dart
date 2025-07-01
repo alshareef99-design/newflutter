@@ -13,6 +13,7 @@ import 'package:lsc/Providers/user_provider.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:lsc/Pages/AvailablePackages/html_viewer_page.dart';
 
 class PlanItem extends StatefulWidget {
   final Plans plan;
@@ -212,26 +213,13 @@ class _PlanItemState extends State<PlanItem> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () async {
-                        await showModalBottomSheet(
-                          context: context,
-                          backgroundColor: customColors.primaryBG,
-                          isScrollControlled: true,
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(24),
-                              topRight: Radius.circular(24),
-                            ),
-                          ),
-                          builder: (_) => Container(
-                            padding: const EdgeInsets.all(24),
-                            height: MediaQuery.of(context).size.height * 0.8,
-                            child: SingleChildScrollView(
-                              child: Html(
-                                data: widget.plan.planRequiries ??
-                                    widget.plan.customPlanRequiries ??
-                                    "",
-                              ),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => HtmlViewerPage(
+                              html: widget.plan.planRequiries ??
+                                  widget.plan.customPlanRequiries ??
+                                  "",
                             ),
                           ),
                         );
