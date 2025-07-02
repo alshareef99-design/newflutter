@@ -21,7 +21,7 @@ class HtmlViewerPage extends StatelessWidget {
               width: MediaQuery.of(context).size.width * 2,
               child: Html(
                 data: html,
-                extensions: [const TableHtmlExtension()],
+                extensions: const [TableHtmlExtension()],
               ),
             ),
           ),

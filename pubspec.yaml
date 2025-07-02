@@ -1,7 +1,7 @@
 name: lsc
 description: "LSC Mobile App"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.4+2
 
 environment:
   sdk: ">=3.2.5 <4.0.0"
@@ -50,7 +50,7 @@ dependency_overrides:
 flutter_icons:
   android: true
   ios: true
-  image_path: "assets/Images/logo_mini.png"
+  image_path: "assets/Images/logo_white.png"
 
 dev_dependencies:
   flutter_test:
