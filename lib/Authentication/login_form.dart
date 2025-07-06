@@ -68,6 +68,30 @@ class _LoginFormState extends State<LoginForm> {
               const SizedBox(
                 height: 30,
               ),
+              Align(
+                alignment: isAR ? Alignment.centerLeft : Alignment.centerRight,
+                child: GestureDetector(
+                  onTap: () async {
+                    final prefs = await SharedPreferences.getInstance();
+                    if (isAR) {
+                      await prefs.setString('language', 'en');
+                      uiProvider.changeLanguage(const Locale('en'));
+                    } else {
+                      await prefs.setString('language', 'ar');
+                      uiProvider.changeLanguage(const Locale('ar'));
+                    }
+                  },
+                  child: Text(
+                    isAR ? 'English' : 'عربي',
+                    style: TextStyle(
+                      color: customColors.primaryText,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               Container(
                 width: 135,
                 height: 135,

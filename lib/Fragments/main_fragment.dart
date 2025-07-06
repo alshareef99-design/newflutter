@@ -20,6 +20,7 @@ import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
 import 'package:lsc/Pages/Terms/dynamic_terms.dart';
 import 'package:lsc/Pages/Contact/contact_us.dart';
 import 'package:lsc/Pages/ElectronicDocs/electronic_docs.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../Models/app_colors.dart';
 import '../Providers/app_localizations.dart';
@@ -44,6 +45,15 @@ class _MainFragmentState extends State<MainFragment> {
     super.initState();
     setState(() {
       selectedIndex = widget.indexToStart;
+    });
+
+    // Load notifications when the main fragment is initialized
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final notiProvider =
+            Provider.of<NotificationProvider>(context, listen: false);
+        notiProvider.loadNotifications();
+      }
     });
   }
 
@@ -264,7 +274,8 @@ class _MainFragmentState extends State<MainFragment> {
                             _advancedDrawerController.hideDrawer();
                           });
                         },
-                        leading: const Icon(PhosphorIcons.headset_fill),
+                        leading:
+                            const Icon(PhosphorIcons.chat_circle_text_fill),
                         title: Text(localizations.translate('services')),
                       ),
                       ListTile(
@@ -387,9 +398,23 @@ class _MainFragmentState extends State<MainFragment> {
                             _advancedDrawerController.hideDrawer();
                           });
                         },
-                        leading:
-                            const Icon(PhosphorIcons.chat_circle_text_fill),
+                        leading: const Icon(PhosphorIcons.headset_fill),
                         title: Text(localizations.translate('contact-us')),
+                      ),
+                      ListTile(
+                        onTap: () async {
+                          final prefs = await SharedPreferences.getInstance();
+                          if (isAR) {
+                            await prefs.setString('language', 'en');
+                            uiProvider.changeLanguage(const Locale('en'));
+                          } else {
+                            await prefs.setString('language', 'ar');
+                            uiProvider.changeLanguage(const Locale('ar'));
+                          }
+                          _advancedDrawerController.hideDrawer();
+                        },
+                        leading: const Icon(PhosphorIcons.globe),
+                        title: Text(isAR ? 'English' : 'عربي'),
                       ),
                       const SizedBox(
                         height: 15,
@@ -437,29 +462,31 @@ class _MainFragmentState extends State<MainFragment> {
                               PhosphorIcons.bell_fill,
                               color: customColors.warning,
                             ),
-                            Positioned(
-                              top: -5,
-                              right: 0,
-                              child: Container(
-                                padding: const EdgeInsets.all(3),
-                                decoration: BoxDecoration(
-                                  color: customColors.danger,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: FutureBuilder<int>(
-                                  future: notificationService.getUnreadCount(),
-                                  builder: (context, snapshot) {
-                                    if (snapshot.connectionState ==
-                                        ConnectionState.waiting) {
-                                      return const Text('...');
-                                    } else if (snapshot.hasError) {
-                                      return const Text('0');
-                                    } else {
-                                      return Text(snapshot.data.toString());
-                                    }
-                                  },
-                                ),
-                              ),
+                            Consumer<NotificationProvider>(
+                              builder: (context, notiProvider, child) {
+                                final unreadCount = notiProvider.unreadCount;
+                                return Positioned(
+                                  top: -5,
+                                  right: 0,
+                                  child: unreadCount > 0
+                                      ? Container(
+                                          padding: const EdgeInsets.all(3),
+                                          decoration: BoxDecoration(
+                                            color: customColors.danger,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Text(
+                                            unreadCount.toString(),
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        )
+                                      : const SizedBox(),
+                                );
+                              },
                             ),
                           ]),
                           title: Text(

@@ -2,10 +2,12 @@ class UploadedDocuments {
   final String id;
 
   final String name;
+
   final String size;
   final String date;
   final String print_format;
   final String pathUrl;
+  final String field_name;
 
   UploadedDocuments({
     required this.id,
@@ -14,6 +16,7 @@ class UploadedDocuments {
     required this.date,
     required this.print_format,
     required this.pathUrl,
+    required this.field_name,
   });
 
   factory UploadedDocuments.fromJson(Map<String, dynamic> json) {
@@ -24,6 +27,7 @@ class UploadedDocuments {
       date: json['date'] ?? "",
       print_format: json['print_format'] ?? "",
       pathUrl: json['url'] ?? "",
+      field_name: json['field_name'] ?? "",
     );
   }
 }

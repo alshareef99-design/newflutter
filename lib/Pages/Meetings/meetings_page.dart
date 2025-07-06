@@ -13,6 +13,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'livekit_call_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MeetingsPage extends StatefulWidget {
   final AdvancedDrawerController controller;
@@ -199,6 +200,35 @@ class _MeetingsPageState extends State<MeetingsPage> {
     // }
   }
 
+  void _showMeetingPortalAlert(String url) {
+    final localizations = AppLocalizations.of(context)!;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(localizations.translate('meeting_access')),
+        content: Text(localizations.translate('meeting_portal_message') ??
+            'To join this meeting, you need to access it through the web portal.'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+            },
+            child: Text(localizations.translate('cancel')),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              // Open the web portal sign-in page
+              launchUrl(Uri.parse('https://portal.lsc-sa.net/sign-in'),
+                  mode: LaunchMode.externalApplication);
+            },
+            child: Text(localizations.translate('continue')),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final uiProvider = Provider.of<UiProvider>(context);
@@ -314,7 +344,7 @@ class _MeetingsPageState extends State<MeetingsPage> {
                         const hasJoin = true; // we always have a URL now
 
                         return GestureDetector(
-                          onTap: null, //() => _joinMeeting(joinUrl),
+                          onTap: () => _showMeetingPortalAlert(joinUrl),
                           child: Container(
                             decoration: BoxDecoration(
                               gradient: getCardGradient(context),

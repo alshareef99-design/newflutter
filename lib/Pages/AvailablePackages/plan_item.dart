@@ -76,6 +76,11 @@ class _PlanItemState extends State<PlanItem> {
     Color textColor =
         baseColor.computeLuminance() > 0.5 ? Colors.black : Colors.white;
 
+    // Determine if the user can subscribe (no plan or exhausted hours)
+    final bool canSubscribe = widget.currentPlan == null ||
+        (widget.currentPlan!.remainingConsultationHrs == 0 &&
+            widget.currentPlan!.remainingCasesHrs == 0);
+
     return Directionality(
       textDirection: uiProvider.isAr ? TextDirection.rtl : TextDirection.ltr,
       child: Container(
@@ -173,7 +178,7 @@ class _PlanItemState extends State<PlanItem> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        "/ Year",
+                        uiProvider.isAr ? "/ سنة" : "/ Year",
                         style: TextStyle(
                           color: textColor.withOpacity(.85),
                           fontFamily: uiProvider.fontFamily,
@@ -276,7 +281,8 @@ class _PlanItemState extends State<PlanItem> {
                     width: double.infinity,
                     child: widget.currentPlan != null &&
                             isSamePlane(widget.currentPlan!.subscriptionPlan,
-                                widget.plan.planName)
+                                widget.plan.planName) &&
+                            !canSubscribe
                         ? OutlinedButton(
                             onPressed: () {},
                             style: OutlinedButton.styleFrom(
@@ -295,7 +301,7 @@ class _PlanItemState extends State<PlanItem> {
                             ),
                           )
                         : ElevatedButton(
-                            onPressed: widget.currentPlan == null
+                            onPressed: canSubscribe
                                 ? () async {
                                     await showModalBottomSheet(
                                       context: context,
@@ -328,7 +334,7 @@ class _PlanItemState extends State<PlanItem> {
                                       },
                                     );
                                   }
-                                : null, // Disable if a subscription already exists
+                                : null, // Disable if user still has remaining hours
                             style: ElevatedButton.styleFrom(
                               backgroundColor:
                                   // widget.currentPlan == null

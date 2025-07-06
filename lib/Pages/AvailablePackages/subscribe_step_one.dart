@@ -189,7 +189,7 @@ class _SubscribeStepOneState extends State<SubscribeStepOne> {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        "لقضايا في الرياض فقط",
+                        "القضايا في الرياض فقط",
                         style: TextStyle(
                           fontSize: 13,
                           color: customColors.primaryText,

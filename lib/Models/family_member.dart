@@ -1,39 +1,39 @@
 class FamilyMember {
-  final String? name;
-  final String? fullName;
-  final String? idNumber;
-  final String? relation;
-  final String? gender;
-  final String? birthDate;
+  final String? nameAr;
+  final String? nameEn;
+  final String? relationType;
+  final String? nationalId;
+  final String? dateOfBirth;
+  final String? nationality;
 
   FamilyMember({
-    this.name,
-    this.fullName,
-    this.idNumber,
-    this.relation,
-    this.gender,
-    this.birthDate,
+    this.nameAr,
+    this.nameEn,
+    this.relationType,
+    this.nationalId,
+    this.dateOfBirth,
+    this.nationality,
   });
 
   factory FamilyMember.fromJson(Map<String, dynamic> json) {
     return FamilyMember(
-      name: json['name'],
-      fullName: json['full_name'],
-      idNumber: json['id_number'],
-      relation: json['relation'],
-      gender: json['gender'],
-      birthDate: json['birth_date'],
+      nameAr: json['name_ar'],
+      nameEn: json['name_en'],
+      relationType: json['relation_type'],
+      nationalId: json['national_id'],
+      dateOfBirth: json['date_of_birth'],
+      nationality: json['nationality'],
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'name': name,
-      'full_name': fullName,
-      'id_number': idNumber,
-      'relation': relation,
-      'gender': gender,
-      'birth_date': birthDate,
+      'relation_type': relationType,
+      'name_ar': nameAr,
+      'name_en': nameEn,
+      'national_id': nationalId,
+      'date_of_birth': dateOfBirth,
+      'nationality': nationality,
     };
   }
 }

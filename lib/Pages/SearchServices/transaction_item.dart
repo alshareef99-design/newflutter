@@ -101,6 +101,53 @@ class TransactionItem extends StatelessWidget {
                     color: customColors.secondaryText,
                   ),
                 ),
+
+                // Display customCategoryPath if available
+                if (request.customCategoryPath != null &&
+                    request.customCategoryPath!.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: customColors.secondary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: customColors.secondary.withOpacity(0.3) ??
+                            Colors.grey,
+                        width: 0.5,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.folder_outlined,
+                              size: 14,
+                              color: customColors.secondary,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              localizations.translate("category_path"),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: customColors.secondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        _buildCategoryPathWidget(
+                          request.customCategoryPath!,
+                          customColors,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -109,20 +156,70 @@ class TransactionItem extends StatelessWidget {
     );
   }
 
+  Widget _buildCategoryPathWidget(String path, AppColors colors) {
+    final List<String> pathSegments = path.split('/');
+
+    return Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: pathSegments.asMap().entries.map((entry) {
+        final int index = entry.key;
+        final String segment = entry.value;
+        final bool isLast = index == pathSegments.length - 1;
+
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: isLast ? colors.secondary : colors.tertiaryBG,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                segment,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: isLast ? Colors.white : colors.primaryText,
+                  fontWeight: isLast ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+            ),
+            if (!isLast)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Icon(
+                  Icons.chevron_right,
+                  size: 12,
+                  color: colors.secondaryText,
+                ),
+              ),
+          ],
+        );
+      }).toList(),
+    );
+  }
+
   Color _getStatusColor(String status, AppColors colors) {
-    switch (status) {
-      case 'New':
-        return colors.secondary;
-      case 'In Progress':
-        return colors.warning;
-      case 'Done':
-        return colors.success;
-      case 'Cancelled':
-        return colors.danger;
-      case 'On Hold':
-        return Colors.grey;
-      default:
-        return Colors.blueGrey;
-    }
+    // Keep status colors consistent with the status tabs
+    const Map<String, Color> statusColors = {
+      'New': Colors.blue,
+      'جديد': Colors.blue,
+      'In Progress': Colors.amber,
+      'قيد التنفيذ': Colors.amber,
+      'قيد_التنفيذ': Colors.amber,
+      'Done': Colors.green,
+      'تمت': Colors.green,
+      'منتهي': Colors.green,
+      'مكتمل': Colors.green,
+      'Cancelled': Colors.red,
+      'ملغي': Colors.red,
+      'ملغى': Colors.red,
+      'On Hold': Colors.grey,
+      'قيد الانتظار': Colors.grey,
+      'معلق': Colors.grey,
+    };
+
+    return statusColors[status] ?? Colors.blueGrey;
   }
 }

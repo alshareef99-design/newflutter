@@ -24,34 +24,36 @@ class ViewUserData extends StatefulWidget {
 class _ViewUserDataState extends State<ViewUserData> {
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+
     Map<String, String> userData = {
-      "fullName": [
-        widget.callBackValue['firstName'] ?? widget.callBackValue['full_name'],
-        widget.callBackValue['secondName'] ??
-            widget.callBackValue['fatherName'],
-        widget.callBackValue['thirdName'] ??
-            widget.callBackValue['grandFatherName'],
-        widget.callBackValue['lastName'] ?? widget.callBackValue['familyName']
-      ].where((part) => part != null).join(' '),
-      "idnumber": widget.callBackValue['username'] ?? '',
+      "fullName": (widget.callBackValue['full_name'] ??
+              [
+                widget.callBackValue['first_name'],
+                widget.callBackValue['middle_name'],
+                widget.callBackValue['last_name']
+              ]
+                  .where((part) => part != null && part.toString().isNotEmpty)
+                  .join(' '))
+          .toString(),
+      "nationalId": widget.callBackValue['username'] ??
+          widget.callBackValue['custom_id_number'] ??
+          '',
       "englishName": [
         widget.callBackValue['englishFirstName'],
         widget.callBackValue['englishSecondName'],
         widget.callBackValue['englishThirdName'],
         widget.callBackValue['englishLastName']
-      ].where((part) => part != null).join(' '),
-      "gender": widget.callBackValue['gender'] == 'M' ||
-              widget.callBackValue['gender'] == 'Male'
-          ? 'Male'
-          : 'Female',
-      "nationality": widget.callBackValue['nationalityDesc'] ??
-          widget.callBackValue['custom_nationality'] ??
+      ].where((part) => part != null && part.toString().isNotEmpty).join(' '),
+      "gender": localizations.translate(widget.callBackValue['gender'] ?? ''),
+      "nationality": widget.callBackValue['custom_nationality'] ??
           widget.callBackValue['nationality'] ??
           '',
     };
 
     Map<String, String> idInfo = {
-      "iqamaNumber": widget.callBackValue['iqamaNumber']?.toString() ??
+      "iqamaNumber": widget.callBackValue['custom_id_number']?.toString() ??
+          widget.callBackValue['iqamaNumber']?.toString() ??
           widget.callBackValue['PersonId']?.toString() ??
           '',
       "issuePlace": widget.callBackValue['iqamaIssuePlaceDesc'] ??
@@ -72,16 +74,20 @@ class _ViewUserDataState extends State<ViewUserData> {
     };
 
     Map<String, String> birthInfo = {
-      "birthDateG": widget.callBackValue['dateOfBirthG'] ??
-          widget.callBackValue['birth_date'] ??
+      "birthDateG": widget.callBackValue['birth_date'] ??
+          widget.callBackValue['dateOfBirthG'] ??
           '',
       "birthDateH": widget.callBackValue['dateOfBirthH'] ?? '',
     };
 
     Map<String, String> contactInfo = {
-      "phone": widget.callBackValue['phone'] ?? '',
+      "phone": widget.callBackValue['phone'] ??
+          widget.callBackValue['mobile_no'] ??
+          '',
       "email": widget.callBackValue['email'] ?? '',
-      "address": widget.callBackValue['address'] ?? '',
+      "address": widget.callBackValue['location'] ??
+          widget.callBackValue['address'] ??
+          '',
       "postalCode": widget.callBackValue['postalCode'] ?? '',
     };
     final uiProvider = Provider.of<UiProvider>(context);
@@ -89,7 +95,6 @@ class _ViewUserDataState extends State<ViewUserData> {
         Provider.of<PermissionsProvider>(context, listen: true);
     final notiProvider =
         Provider.of<NotificationProvider>(context, listen: false);
-    final localizations = AppLocalizations.of(context)!;
     final customColors = Theme.of(context).extension<AppColors>()!;
     const double cardMarginBottom = 10;
     Widget getSection(String title, Map<String, String> items) {

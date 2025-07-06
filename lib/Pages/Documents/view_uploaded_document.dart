@@ -59,7 +59,7 @@ class _ViewUploadedDocumentState extends State<ViewUploadedDocument> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        widget.document.name,
+                        widget.document.field_name,
                         style: TextStyle(
                           color: !uiProvider.isDarkMode
                               ? customColors.onPrimary

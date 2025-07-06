@@ -75,6 +75,14 @@ class _ContactUsPageState extends State<ContactUsPage> {
     final isAR = Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: FloatingActionButton(
+        shape: const CircleBorder(),
+        onPressed: () {
+          _openAddSheet();
+        },
+        child: const Icon(Icons.add),
+      ),
       body: Container(
         decoration: BoxDecoration(
           color: !uiProvider.isDarkMode ? colors.secondary : colors.tertiaryBG,
@@ -105,8 +113,10 @@ class _ContactUsPageState extends State<ContactUsPage> {
                             fontFamily: 'santo'),
                       ),
                       IconButton(
+                        padding: EdgeInsets.zero,
                         icon: const Icon(
                           Icons.add_circle_outline,
+                          size: 31,
                           color: Colors.white,
                         ),
                         onPressed: _openAddSheet,

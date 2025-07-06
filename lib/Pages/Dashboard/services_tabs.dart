@@ -24,10 +24,10 @@ class ServicesTabs extends StatefulWidget {
   const ServicesTabs({super.key, required this.withSearch});
 
   @override
-  State<ServicesTabs> createState() => _ServicesTabsState();
+  State<ServicesTabs> createState() => ServicesTabsState();
 }
 
-class _ServicesTabsState extends State<ServicesTabs> {
+class ServicesTabsState extends State<ServicesTabs> {
   int _selectedIndex = 0;
   bool _isLoading = true;
   List<Requests> _requests = [];
@@ -35,8 +35,8 @@ class _ServicesTabsState extends State<ServicesTabs> {
 
   late final List<String> _statuses;
   Map<String, dynamic> _searchKeys = {};
-  List<String> _transactionTypes = ['All'];
-  String _selectedTransactionType = 'All';
+  List<String> _transactionTypes = ['all'];
+  String _selectedTransactionType = 'all';
   List<Requests> _filteredRequests = [];
 
   @override
@@ -48,7 +48,7 @@ class _ServicesTabsState extends State<ServicesTabs> {
   }
 
   void _updateFilteredRequests() {
-    if (_selectedTransactionType == 'All') {
+    if (_selectedTransactionType == 'all') {
       _filteredRequests = List.from(_requests);
     } else {
       _filteredRequests = _requests
@@ -81,7 +81,7 @@ class _ServicesTabsState extends State<ServicesTabs> {
       setState(() {
         _requests = transactions;
         _transactionTypes = [
-          'All',
+          'all',
           ...transactions
               .map((t) => t.transactionType)
               .whereType<String>()
@@ -106,6 +106,17 @@ class _ServicesTabsState extends State<ServicesTabs> {
     });
     _fetchTransactions(_statuses[index], searchKeys: _searchKeys);
   }
+
+  // Helper to refresh transactions for current tab & search settings
+  Future<void> _refreshTransactions() async {
+    await _fetchTransactions(
+      _statuses[_selectedIndex],
+      searchKeys: _searchKeys,
+    );
+  }
+
+  // Expose a public method so parent widgets can trigger refresh
+  Future<void> refresh() => _refreshTransactions();
 
   @override
   Widget build(BuildContext context) {
@@ -210,6 +221,7 @@ class _ServicesTabsState extends State<ServicesTabs> {
   }
 
   Widget _buildCategoryChips(AppColors customColors) {
+    final localizations = AppLocalizations.of(context)!;
     return SizedBox(
       height: 40,
       child: ListView.builder(
@@ -222,7 +234,7 @@ class _ServicesTabsState extends State<ServicesTabs> {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4.0),
             child: ChoiceChip(
-              label: Text(type),
+              label: Text(localizations.translate(type)),
               selected: isSelected,
               onSelected: (selected) {
                 if (selected) {
@@ -254,66 +266,119 @@ class _ServicesTabsState extends State<ServicesTabs> {
 
   Widget _buildStatusTabs(
       AppLocalizations localizations, AppColors customColors) {
-    return GNav(
-      selectedIndex: _selectedIndex,
-      onTabChange: _onTabChange,
-      backgroundColor: Colors.transparent,
-      color: customColors.primaryText,
-      activeColor: customColors.secondary,
-      tabBackgroundColor: customColors.secondary.withOpacity(0.1),
-      gap: 8,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      tabs: _statuses
-          .map((status) => GButton(
-                icon: Icons.article, // Replace with appropriate icons if needed
-                text: localizations
-                    .translate(status.replaceAll(' ', '_').toLowerCase()),
-              ))
-          .toList(),
+    // Map status to specific icons and colors
+    Map<String, IconData> statusIcons = {
+      'New': PhosphorIcons.plus_circle_fill,
+      'In Progress': PhosphorIcons.hourglass_medium_fill,
+      'Done': PhosphorIcons.check_circle_fill,
+      'Cancelled': PhosphorIcons.x_circle_fill,
+    };
+
+    // Status-specific colors with higher contrast
+    Map<String, Color> statusColors = {
+      'New': Colors.blue,
+      'In Progress': Colors.amber,
+      'Done': Colors.green,
+      'Cancelled': Colors.red,
+    };
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: customColors.primaryBG.withOpacity(0.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4.0),
+        child: GNav(
+          selectedIndex: _selectedIndex,
+          onTabChange: _onTabChange,
+          backgroundColor: Colors.transparent,
+          color: customColors.primaryText,
+          tabBackgroundColor: customColors.secondaryBG,
+          gap: 8,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          activeColor: Colors.white,
+          tabBorderRadius: 10,
+          curve: Curves.easeOutExpo,
+          duration: const Duration(milliseconds: 300),
+          iconSize: 22,
+          tabMargin: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+          tabs: _statuses
+              .map((status) => GButton(
+                    icon: statusIcons[status] ?? Icons.article,
+                    text: localizations
+                        .translate(status.replaceAll(' ', '_').toLowerCase()),
+                    iconActiveColor: Colors.white,
+                    iconColor: statusColors[status] ?? customColors.primaryText,
+                    textColor: Colors.white,
+                    backgroundColor: statusColors[status]?.withOpacity(0.8) ??
+                        customColors.secondary.withOpacity(0.8),
+                    rippleColor: statusColors[status]?.withOpacity(0.2) ??
+                        customColors.secondary.withOpacity(0.2),
+                    hoverColor: statusColors[status]?.withOpacity(0.1) ??
+                        customColors.secondary.withOpacity(0.1),
+                  ))
+              .toList(),
+        ),
+      ),
     );
   }
 
   Widget _buildContent(AppLocalizations localizations, AppColors customColors) {
+    Widget inner;
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (_error.isNotEmpty) {
-      return Center(
+      inner = const Center(child: CircularProgressIndicator());
+    } else if (_error.isNotEmpty) {
+      inner = Center(
         child: Text(
           '${localizations.translate("globalError")}: $_error',
           style: TextStyle(color: customColors.danger),
           textAlign: TextAlign.center,
         ),
       );
-    }
-    if (_filteredRequests.isEmpty) {
-      return Center(
+    } else if (_filteredRequests.isEmpty) {
+      inner = Center(
         child: Text(
           localizations.translate("no_requests_found"),
           style: TextStyle(color: customColors.secondaryText, fontSize: 16),
         ),
       );
+    } else {
+      inner = ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: _filteredRequests.length,
+        padding: const EdgeInsets.only(top: 10, bottom: 10),
+        itemBuilder: (context, index) {
+          final request = _filteredRequests[index];
+          return TransactionItem(
+            request: request,
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ServiceDetailsPage(request: request),
+                ),
+              );
+            },
+          )
+              .animate(delay: Duration(milliseconds: 80 * index))
+              .fade(duration: 400.ms)
+              .slideY(begin: 0.1, curve: Curves.easeOut);
+        },
+      );
     }
-    return ListView.builder(
-      itemCount: _filteredRequests.length,
-      padding: const EdgeInsets.only(top: 10, bottom: 10),
-      itemBuilder: (context, index) {
-        final request = _filteredRequests[index];
-        return TransactionItem(
-          request: request,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ServiceDetailsPage(request: request),
-              ),
-            );
-          },
-        )
-            .animate(delay: Duration(milliseconds: 80 * index))
-            .fade(duration: 400.ms)
-            .slideY(begin: 0.1, curve: Curves.easeOut);
-      },
+
+    // Wrap with RefreshIndicator for pull-to-refresh capability
+    return RefreshIndicator(
+      onRefresh: _refreshTransactions,
+      color: customColors.secondary,
+      child: inner is ListView
+          ? inner
+          : ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              children: [SizedBox(height: 400, child: inner)],
+            ),
     );
   }
 }

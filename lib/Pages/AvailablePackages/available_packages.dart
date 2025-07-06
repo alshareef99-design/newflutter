@@ -207,7 +207,13 @@ class _AvailablePackagesState extends State<AvailablePackages> {
                                   itemBuilder:
                                       (BuildContext context, int index) {
                                     return GestureDetector(
-                                      onTap: currentPlan == null
+                                      onTap: (currentPlan == null ||
+                                              (currentPlan!
+                                                          .remainingConsultationHrs ==
+                                                      0 &&
+                                                  currentPlan!
+                                                          .remainingCasesHrs ==
+                                                      0))
                                           ? () async {
                                               await showModalBottomSheet(
                                                 context: context,
@@ -258,7 +264,7 @@ class _AvailablePackagesState extends State<AvailablePackages> {
                                                 },
                                               );
                                             }
-                                          : null, // Disable tap if user already subscribed
+                                          : null, // Disable tap if user still has remaining hours
                                       child: PlanItem(
                                         plan: allPlans[index],
                                         currentPlan: currentPlan,

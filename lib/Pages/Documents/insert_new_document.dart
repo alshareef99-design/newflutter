@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:lsc/Tunnels/other_apis.dart';
 import 'package:lsc/Widgets/file_upload.dart';
-import 'package:lsc/Widgets/text_area_without_icon.dart';
 import 'package:provider/provider.dart';
 
 import '../../Models/app_colors.dart';
@@ -23,10 +22,17 @@ class InsertNewDocument extends StatefulWidget {
 
 class _InsertNewDocumentState extends State<InsertNewDocument> {
   PlatformFile? targetFile;
+  final TextEditingController _documentTitleTextController =
+      TextEditingController();
+
+  @override
+  void dispose() {
+    _documentTitleTextController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    TextEditingController documentTitleTextController = TextEditingController();
     final uiProvider = Provider.of<UiProvider>(context);
     final userProvider =
         Provider.of<PermissionsProvider>(context, listen: true);
@@ -73,8 +79,21 @@ class _InsertNewDocumentState extends State<InsertNewDocument> {
         Expanded(
             child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: TextFieldWithoutIcon(
+                text: localizations.translate("documentName"),
+                controller: _documentTitleTextController,
+                onTextChange: (value) {
+                  setState(() {});
+                },
+              ),
+            ),
+            const SizedBox(
+              height: 20,
+            ),
             FileUpload(
-              text: "Document",
+              text: localizations.translate("document"),
               isRequired: true,
               isMultiple: false,
               onAdd: (file) {
@@ -83,18 +102,9 @@ class _InsertNewDocumentState extends State<InsertNewDocument> {
                 });
               },
             ),
-            // const SizedBox(
-            //   height: 10,
-            // ),
-            // TextFieldWithoutIcon(
-            //   text: localizations.translate("documentName"),
-            //   controller: documentTitleTextController,
-            //   onTextChange: (aa) {
-            //     setState(() {
-            //       documentTitleTextController.text = aa;
-            //     });
-            //   },
-            // ),
+            const SizedBox(
+              height: 10,
+            ),
           ],
         )),
         const SizedBox(
@@ -108,7 +118,10 @@ class _InsertNewDocumentState extends State<InsertNewDocument> {
             btnSHColor: customColors.secondarySh,
             onTap: () async {
               try {
-                await OtherApis.uploadDocuments(targetFile!);
+                await OtherApis.uploadDocuments(
+                  targetFile!,
+                  attachmentName: _documentTitleTextController.text,
+                );
                 Navigator.of(context).pop(true);
               } catch (e) {
                 Navigator.of(context).pop(e);

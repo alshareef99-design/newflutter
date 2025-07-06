@@ -31,7 +31,7 @@ class _LostPasswordStepOneState extends State<LostPasswordStepOne> {
   final TextEditingController _phoneNumberController = TextEditingController();
   String error = "";
   bool isLoading = false;
-  String verifyWith = "phone";
+  String verifyWith = "id";
 
   @override
   void initState() {
@@ -133,7 +133,7 @@ class _LostPasswordStepOneState extends State<LostPasswordStepOne> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) => LostPasswordStepTwo(
-                                  otp:a??"0",
+                                  otp: a ?? "0",
                                   verifyData: verifyData,
                                   username: verifyWith == "phone"
                                       ? _phoneNumberController.text
@@ -162,29 +162,29 @@ class _LostPasswordStepOneState extends State<LostPasswordStepOne> {
                       },
                     ),
               const SizedBox(height: 20),
-              isLoading
-                  ? SizedBox()
-                  : GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          if (verifyWith == "phone") {
-                            verifyWith = "id";
-                          } else {
-                            verifyWith = "phone";
-                          }
-                        });
-                      },
-                      child: Text(
-                        verifyWith == "phone"
-                            ? localizations.translate("usernameInstead")
-                            : localizations.translate("phoneInstead"),
-                        style: TextStyle(
-                          color: customColors.secondary.withOpacity(.7),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+              // isLoading
+              //     ? const SizedBox()
+              //     : GestureDetector(
+              //         onTap: () {
+              //           setState(() {
+              //             if (verifyWith == "phone") {
+              //               verifyWith = "id";
+              //             } else {
+              //               verifyWith = "phone";
+              //             }
+              //           });
+              //         },
+              //         child: Text(
+              //           verifyWith == "phone"
+              //               ? localizations.translate("usernameInstead")
+              //               : localizations.translate("phoneInstead"),
+              //           style: TextStyle(
+              //             color: customColors.secondary.withOpacity(.7),
+              //             fontSize: 14,
+              //             fontWeight: FontWeight.w600,
+              //           ),
+              //         ),
+              //       ),
               const SizedBox(height: 20),
               Container(
                 margin: const EdgeInsets.only(top: 50),

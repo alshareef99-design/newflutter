@@ -71,6 +71,21 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     initFire();
+    _initializeNotifications();
+  }
+
+  Future<void> _initializeNotifications() async {
+    // Initialize notifications and load counts
+    await widget.notificationService.initializeNotifications();
+
+    // Update the notification provider with the correct counts
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final notiProvider =
+            Provider.of<NotificationProvider>(context, listen: false);
+        notiProvider.loadNotifications();
+      }
+    });
   }
 
   @override
@@ -110,7 +125,7 @@ class _MyAppState extends State<MyApp> {
           ],
           home: isLoggedIn
               ? MainFragment(
-                  indexToStart: userProvider.isSubscribed ? 0 : 5,
+                  indexToStart: userProvider.isSubscribed ? 0 : 0,
                 )
               : const LoginForm(),
         );

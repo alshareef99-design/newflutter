@@ -51,7 +51,7 @@ class _CustomAlertDialogState extends State<CustomAlertDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Align(
-              alignment: AlignmentDirectional.topEnd,
+              alignment: AlignmentDirectional.center,
               child: Directionality(
                 textDirection: TextDirection.rtl,
                 child: Text(

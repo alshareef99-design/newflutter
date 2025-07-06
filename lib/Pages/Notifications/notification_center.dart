@@ -24,22 +24,32 @@ class NotificationCenter extends StatefulWidget {
 class _NotificationCenterState extends State<NotificationCenter> {
   List<Noti> notifications = [];
   bool isLoading = false;
+  late NotificationService notificationService;
 
   @override
   void initState() {
     super.initState();
+    _setupNotificationService();
+  }
+
+  Future<void> _setupNotificationService() async {
+    final databaseHelper = DatabaseHelper.instance;
+    await databaseHelper.database;
+    final notiRepository = NotiRepository(databaseHelper: databaseHelper);
+    notificationService = NotificationService(
+      notiRepository: notiRepository,
+    );
     _loadNotifications();
   }
 
   Future<void> _loadNotifications() async {
-    final databaseHelper = DatabaseHelper.instance;
-    await databaseHelper.database;
-    final notiRepository = NotiRepository(databaseHelper: databaseHelper);
-    NotificationService notificationService = NotificationService(
-      notiRepository: notiRepository,
-    );
+    setState(() {
+      isLoading = true;
+    });
+
     await notificationService.refreshNotifications();
     final loadedNotis = await notificationService.getNotifications();
+
     setState(() {
       notifications = loadedNotis;
       isLoading = false;
@@ -47,25 +57,24 @@ class _NotificationCenterState extends State<NotificationCenter> {
   }
 
   Future<void> _markAsRead(Noti noti) async {
-    final databaseHelper = DatabaseHelper.instance;
-    await databaseHelper.database;
-    final notiRepository = NotiRepository(databaseHelper: databaseHelper);
-    NotificationService notificationService = NotificationService(
-      notiRepository: notiRepository,
-    );
-    await notificationService.refreshNotifications();
-
     await notificationService.markNotificationAsRead(noti.name);
+
+    // Update local state
     setState(() {
-      noti.isRead = true;
+      final index = notifications.indexWhere((n) => n.name == noti.name);
+      if (index != -1) {
+        notifications[index].isRead = true;
+      }
     });
+
+    // Also update the notification provider
+    final notiProvider =
+        Provider.of<NotificationProvider>(context, listen: false);
+    notiProvider.decrementUnreadCount();
   }
 
   @override
   Widget build(BuildContext context) {
-    // notifications.forEach((e) {
-    //   print("${e.name} : ${e.isRead}");
-    // });
     final uiProvider = Provider.of<UiProvider>(context);
     final userProvider =
         Provider.of<PermissionsProvider>(context, listen: true);
@@ -113,20 +122,34 @@ class _NotificationCenterState extends State<NotificationCenter> {
                     color: customColors.primaryText,
                   ),
                 )
-              : ListView.builder(
-                  scrollDirection: Axis.vertical,
-                  itemCount: notifications.length,
-                  cacheExtent: 9999,
-                  padding: const EdgeInsets.all(0),
-                  itemBuilder: (BuildContext context, int index) {
-                    return GestureDetector(
-                      onTap: () async {},
-                      child: NotificationItem(
-                        item: notifications[index],
+              : notifications.isEmpty
+                  ? Center(
+                      child: Text(
+                        localizations.translate("no_notifications"),
+                        style: TextStyle(
+                          color: customColors.secondaryText,
+                          fontSize: 16,
+                        ),
                       ),
-                    );
-                  },
-                ),
+                    )
+                  : ListView.builder(
+                      scrollDirection: Axis.vertical,
+                      itemCount: notifications.length,
+                      cacheExtent: 9999,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      itemBuilder: (BuildContext context, int index) {
+                        return GestureDetector(
+                          onTap: () async {
+                            if (!notifications[index].isRead) {
+                              await _markAsRead(notifications[index]);
+                            }
+                          },
+                          child: NotificationItem(
+                            item: notifications[index],
+                          ),
+                        );
+                      },
+                    ),
         )
       ],
     );

@@ -128,6 +128,9 @@ class _ServiceFormState extends State<ServiceForm> {
     final uiProvider = Provider.of<UiProvider>(context);
     final localizations = AppLocalizations.of(context)!;
 
+    // Whether appointment (date & time) fields should be displayed
+    final bool showAppointmentFields = widget.consultingType.text != 'wrritten';
+
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Column(
@@ -183,6 +186,15 @@ class _ServiceFormState extends State<ServiceForm> {
                     DropDownItems(
                         onChange: (value) {
                           widget.consultingType.text = value;
+                          // If switching to written consultation, clear any selected appointment data
+                          if (value == 'wrritten') {
+                            widget.consultingDate.clear();
+                            widget.consultingTime.clear();
+                            setState(() {
+                              availableSlots.clear();
+                              selectedSlot = null;
+                            });
+                          }
                           setState(() {
                             widget.reCheck();
                           });
@@ -204,66 +216,68 @@ class _ServiceFormState extends State<ServiceForm> {
                                   localizations.translate("remoteConsultation"))
                         ],
                         initialValue: ""),
-                    const SizedBox(
-                      height: 10,
-                    ),
-                    Directionality(
-                      textDirection: uiProvider.isAr
-                          ? TextDirection.ltr
-                          : TextDirection.rtl,
-                      child: DatePicker(
-                        label: localizations.translate("requestedDateTime"),
-                        controller: widget.consultingDate,
+                    if (showAppointmentFields) ...[
+                      const SizedBox(
+                        height: 10,
                       ),
-                    ),
-                    const SizedBox(
-                      height: 10,
-                    ),
-                    _buildSlotsFeedback(), // UI for loading/error/results
-                    const SizedBox(
-                      height: 5,
-                    ),
-                    Wrap(
-                      spacing: 8.0,
-                      runSpacing: 8.0,
-                      children: [
-                        ...availableSlots.map(
-                          (e) => GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                selectedSlot = e;
-                                widget.consultingTime.text = e.fromTime;
-                                widget.reCheck();
-                              });
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 8, horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: selectedSlot == e
-                                    ? customColors.secondary
-                                    : customColors.tertiaryBG,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
+                      Directionality(
+                        textDirection: uiProvider.isAr
+                            ? TextDirection.ltr
+                            : TextDirection.rtl,
+                        child: DatePicker(
+                          label: localizations.translate("requestedDateTime"),
+                          controller: widget.consultingDate,
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      _buildSlotsFeedback(), // UI for loading/error/results
+                      const SizedBox(
+                        height: 5,
+                      ),
+                      Wrap(
+                        spacing: 8.0,
+                        runSpacing: 8.0,
+                        children: [
+                          ...availableSlots.map(
+                            (e) => GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  selectedSlot = e;
+                                  widget.consultingTime.text = e.fromTime;
+                                  widget.reCheck();
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 8, horizontal: 12),
+                                decoration: BoxDecoration(
                                   color: selectedSlot == e
                                       ? customColors.secondary
-                                      : customColors.primaryText,
-                                  width: 0.5,
+                                      : customColors.tertiaryBG,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: selectedSlot == e
+                                        ? customColors.secondary
+                                        : customColors.primaryText,
+                                    width: 0.5,
+                                  ),
                                 ),
-                              ),
-                              child: Text(
-                                e.fromTime,
-                                style: TextStyle(
-                                  color: selectedSlot == e
-                                      ? Colors.white
-                                      : customColors.primaryText,
+                                child: Text(
+                                  e.fromTime,
+                                  style: TextStyle(
+                                    color: selectedSlot == e
+                                        ? Colors.white
+                                        : customColors.primaryText,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        )
-                      ],
-                    )
+                          )
+                        ],
+                      )
+                    ]
                   ],
                 )
               : const SizedBox(),

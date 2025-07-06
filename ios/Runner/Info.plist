@@ -45,5 +45,13 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>We require camera access so you can take photos of documents and profile pictures within the app.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>We require microphone access so you can speak during video meetings and record audio when necessary.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We require photo-library access so you can select images and PDF files to upload as documents.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>We require permission to save images and exported documents to your photo library.</string>
 </dict>
 </plist>

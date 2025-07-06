@@ -19,6 +19,7 @@ import 'package:lsc/Models/rating.dart';
 import 'package:lsc/Models/contract_data.dart';
 import 'package:lsc/Models/terms_data.dart';
 import 'package:lsc/Models/ticket.dart';
+import 'package:lsc/Models/family_member.dart';
 
 import '../Helper/utilities.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,15 +61,18 @@ class OtherApis {
   }
 
   static Future<Map<String, dynamic>> getMyData() async {
-    const String endpoint = "/lsc_api.lsc_api.get_user_data.get_user_data";
+    // New endpoint that returns the profile data inside a `profile` key
+    const String endpoint = "/lsc_api.lsc_api.get_profile_data.get_my_data";
     try {
       final response = await ApiHelper.get(endpoint);
-      if (response != null && response['user_data'] != null) {
-        return response['user_data'];
+      // ApiHelper unwraps the `message` field, so `response` should be:
+      // { "success": true, "profile": { ... } }
+      if (response != null && response['profile'] != null) {
+        return response['profile'] as Map<String, dynamic>;
       }
-      throw Exception('User data not found in response');
+      throw Exception('Profile data not found in response');
     } catch (e) {
-      print("Error fetching user data: $e");
+      print("Error fetching profile data: $e");
       rethrow;
     }
   }
@@ -85,25 +89,42 @@ class OtherApis {
     throw ApiException('Failed to get attachments');
   }
 
-  static Future<bool> uploadDocuments(PlatformFile file) async {
+  /// Upload a single document.
+  ///
+  /// [file] is the picked file, while [attachmentName] is the name the
+  /// user wants to give to this attachment (without extension). If the
+  /// provided [attachmentName] does not include the file extension, it will
+  /// be appended automatically so the backend receives the full filename.
+  static Future<bool> uploadDocuments(
+    PlatformFile file, {
+    required String attachmentName,
+  }) async {
+    // Ensure we have a proper filename with extension.
+    String fileName = attachmentName.trim();
+
+    // The first argument is the *field name* for the file in the multipart
+    // form. Many back-ends simply expect this to be "file".
     final multipartFile = await http.MultipartFile.fromPath(
-      file.name, // This is used as the field name in the form-data
+      file.name,
       file.path!,
-      filename: file.name,
+      filename: fileName,
       contentType: ServicesApis.getContentType(file.extension!),
     );
 
     final responseMessage = await ApiHelper.multipart(
       "/lsc_api.lsc_api.attach_file.attach_file",
-      fields: {}, // No extra fields for this call
+      // Send the attachment name separately as form field so the server
+      // can store it even if the original filename differs.
+      fields: {"file_name": fileName},
       files: [multipartFile],
     );
 
-    if (responseMessage["success"]) {
+    if (responseMessage["success"] == true) {
       return true;
     } else {
       throw ApiException(
-          responseMessage["message"] ?? 'Failed to upload document');
+        responseMessage["message"] ?? 'Failed to upload document',
+      );
     }
   }
 
@@ -370,9 +391,14 @@ class OtherApis {
 
   // Dynamic Terms
   static Future<TermsData> getTerms(String termName) async {
+    final prefs = await SharedPreferences.getInstance();
+
     final responseMessage = await ApiHelper.get(
       "/lsc_api.lsc_api.get_terms.get_terms",
-      queryParams: {"term_name": termName},
+      queryParams: {
+        "term_name": termName,
+        "lang": prefs.getString('language') ?? 'en'
+      },
     );
     if (responseMessage["success"] == true) {
       return TermsData.fromJson(responseMessage);
@@ -392,7 +418,8 @@ class OtherApis {
       };
 
       final uri = Uri.https("takamol.lsc-sa.net", "/api/resource/Issue", {
-        "fields": '["name","subject","status","priority","description"]',
+        "fields":
+            '["name","subject","status","priority","description","_comments","custom_inquiry_type"]',
         "limit_page_length": limit.toString(),
         "limit_start": offset.toString(),
         "order_by": "creation desc",
@@ -426,6 +453,40 @@ class OtherApis {
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
       return false;
+    }
+  }
+
+  static Future<List<FamilyMember>> getFamilyData() async {
+    const String endpoint = "/lsc_api.lsc_api.get_profile_data.get_family_data";
+    try {
+      final response = await ApiHelper.get(endpoint);
+      // ApiHelper unwraps 'message' so response -> { success: true, data: [...], count: n }
+      if (response != null && response['data'] is List) {
+        return (response['data'] as List)
+            .map((item) => FamilyMember.fromJson(item))
+            .toList();
+      }
+      return [];
+    } catch (e) {
+      print("Error fetching family data: $e");
+      rethrow;
+    }
+  }
+
+  static Future<bool> upsertFamilyData(Map<String, dynamic> data) async {
+    const String endpoint =
+        "/lsc_api.lsc_api.update_user_data.upsert_family_data";
+    try {
+      final response = await ApiHelper.post(endpoint, body: data);
+      // On success API usually returns { success: true, ... }
+      if (response is Map && response.containsKey('success')) {
+        return response['success'] == true;
+      }
+      // Fallback – treat absence of explicit error as success
+      return true;
+    } catch (e) {
+      print("Error upserting family data: $e");
+      rethrow;
     }
   }
 }

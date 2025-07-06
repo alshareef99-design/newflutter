@@ -27,9 +27,8 @@ class NotiRepository {
 
   Future<int> getUnreadCount() async {
     final db = await databaseHelper.database;
-    final count = Sqflite.firstIntValue(
-        await db.rawQuery('SELECT COUNT(*) FROM notifications WHERE isRead = 0')
-    );
+    final count = Sqflite.firstIntValue(await db
+        .rawQuery('SELECT COUNT(*) FROM notifications WHERE isRead = 0'));
     return count ?? 0;
   }
 
@@ -42,10 +41,10 @@ class NotiRepository {
       whereArgs: [0],
     );
   }
+
   Future<List<Noti>> getAllNotis() async {
     final db = await databaseHelper.database;
     final List<Map<String, dynamic>> maps = await db.query('notifications');
-
 
     return List.generate(maps.length, (i) {
       return Noti(
@@ -56,6 +55,7 @@ class NotiRepository {
         documentType: maps[i]['documentType'],
         documentName: maps[i]['documentName'],
         creation: maps[i]['creation'],
+        isRead: maps[i]['isRead'] == 1,
       );
     });
   }
@@ -76,6 +76,7 @@ class NotiRepository {
         documentType: maps[i]['documentType'],
         documentName: maps[i]['documentName'],
         creation: maps[i]['creation'],
+        isRead: false,
       );
     });
   }
@@ -99,7 +100,23 @@ class NotiRepository {
     final db = await databaseHelper.database;
     final batch = db.batch();
 
+    // First get existing notifications to preserve read status
+    final Map<String, bool> existingReadStatus = {};
+    final List<Map<String, dynamic>> existingNotis =
+        await db.query('notifications');
+
+    for (final noti in existingNotis) {
+      existingReadStatus[noti['name'] as String] = noti['isRead'] == 1;
+    }
+
     for (final noti in notis) {
+      // If notification already exists, preserve its read status
+      final isRead = existingReadStatus.containsKey(noti.name)
+          ? existingReadStatus[noti.name]!
+              ? 1
+              : 0
+          : 0; // Default to unread for new notifications
+
       batch.insert(
         'notifications',
         {
@@ -110,7 +127,7 @@ class NotiRepository {
           'documentType': noti.documentType,
           'documentName': noti.documentName,
           'creation': noti.creation,
-          'isRead': 0,
+          'isRead': isRead,
         },
         conflictAlgorithm: ConflictAlgorithm.replace,
       );

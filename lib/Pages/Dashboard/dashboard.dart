@@ -13,6 +13,8 @@ import '../../Providers/app_localizations.dart';
 import '../../Providers/noti_provider.dart';
 import '../../Providers/ui_provider.dart';
 import '../../Providers/user_provider.dart';
+import '../../Tunnels/auth.dart';
+import '../../Models/subsription.dart';
 
 class Dashboard extends StatefulWidget {
   final AdvancedDrawerController controller;
@@ -24,6 +26,29 @@ class Dashboard extends StatefulWidget {
 }
 
 class _DashboardState extends State<Dashboard> {
+  // Key to access the state of ServicesTabs for manual refresh
+  final GlobalKey<ServicesTabsState> _servicesTabsKey =
+      GlobalKey<ServicesTabsState>();
+
+  Future<void> _handleRefresh() async {
+    // Trigger child refreshes (e.g., transactions list)
+    await _servicesTabsKey.currentState?.refresh();
+    // Refresh subscription data for statics container
+    final userProvider =
+        Provider.of<PermissionsProvider>(context, listen: false);
+    final token = userProvider.getToken ?? "";
+    if (token.isNotEmpty) {
+      try {
+        SubscriptionPlan? newPlan =
+            await Authorization.getLoggedUserSubscription(token);
+        userProvider.updateSubscription(newPlan);
+      } catch (_) {
+        // Ignore errors silently; statics will remain unchanged
+      }
+    }
+    setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
@@ -118,40 +143,60 @@ class _DashboardState extends State<Dashboard> {
               ),
             ),
             Expanded(
-              child: Container(
-                margin: const EdgeInsets.all(0),
-                padding: const EdgeInsets.only(bottom: 5, left: 0, right: 0),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: !uiProvider.isDarkMode
-                        ? [customColors.primaryBG, customColors.secondaryBG]
-                        : [customColors.primaryH, customColors.secondaryBG],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(24),
-                    topRight: Radius.circular(24),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: customColors.tertiaryText.withOpacity(.15),
-                      blurRadius: 10,
-                      offset: const Offset(0, -3),
-                    ),
-                  ],
-                ),
-                child: const Column(
+              child: RefreshIndicator(
+                onRefresh: _handleRefresh,
+                color: customColors.secondary,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
                   children: [
-                    SizedBox(height: 16),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      child: StaticsContainer(),
-                    ),
-                    SizedBox(height: 10),
-                    Expanded(
-                      child: ServicesTabs(
-                        withSearch: false,
+                    Container(
+                      margin: const EdgeInsets.all(0),
+                      padding:
+                          const EdgeInsets.only(bottom: 5, left: 0, right: 0),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: !uiProvider.isDarkMode
+                              ? [
+                                  customColors.primaryBG,
+                                  customColors.secondaryBG
+                                ]
+                              : [
+                                  customColors.primaryH,
+                                  customColors.secondaryBG
+                                ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(24),
+                          topRight: Radius.circular(24),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: customColors.tertiaryText.withOpacity(.15),
+                            blurRadius: 10,
+                            offset: const Offset(0, -3),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 16),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            child: StaticsContainer(),
+                          ),
+                          const SizedBox(height: 10),
+                          // Constrain height so inner list can scroll independently
+                          SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.65,
+                            child: ServicesTabs(
+                              key: _servicesTabsKey,
+                              withSearch: false,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

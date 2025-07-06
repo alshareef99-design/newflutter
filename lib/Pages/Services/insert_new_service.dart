@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
+import 'package:lsc/Fragments/main_fragment.dart';
 import 'package:lsc/Models/service_category.dart';
 import 'package:lsc/Models/service_category_files.dart';
 import 'package:lsc/Models/subsription.dart';
@@ -17,6 +18,8 @@ import '../../Providers/noti_provider.dart';
 import '../../Providers/ui_provider.dart';
 import '../../Providers/user_provider.dart';
 import '../../Widgets/custom_alert_dialog.dart';
+import '../AvailablePackages/available_packages.dart';
+import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
 
 class InsertNewService extends StatefulWidget {
   const InsertNewService({super.key});
@@ -98,10 +101,10 @@ class _InsertNewServiceState extends State<InsertNewService> {
     if (_subscriptionPlan == null) {
       return false;
     }
-    if (cat.catNameAr.contains("الاستشارات")) {
+    if (cat.catName.contains("الاستشارات")) {
       return _subscriptionPlan!.remainingConsultationHrs > 0;
     }
-    if (cat.catNameAr.contains("التقاضي")) {
+    if (cat.catName.contains("التقاضي")) {
       return _subscriptionPlan!.remainingCasesHrs > 0;
     }
     return true;
@@ -114,7 +117,7 @@ class _InsertNewServiceState extends State<InsertNewService> {
     if (!_hasBalanceForCategory(selectedCat)) {
       showDialog(
         context: context,
-        builder: (context) => CustomAlertDialog(
+        builder: (ctx) => CustomAlertDialog(
           title: localizations.translate("insufficient_balance"),
           description: localizations.translate("insufficient_balance_desc"),
           backColor: customColors.secondaryBG,
@@ -122,8 +125,24 @@ class _InsertNewServiceState extends State<InsertNewService> {
           confirmText: localizations.translate("browse_packages"),
           submitColor: customColors.primary,
           textColor: customColors.primaryText,
-          pop: true,
-          onConfirm: () {},
+          pop: false,
+          onConfirm: () {
+            // 1. Close the alert dialog
+            Navigator.of(ctx, rootNavigator: true).pop();
+
+            // 2. Close the bottom-sheet that hosts InsertNewService
+            Navigator.of(ctx, rootNavigator: true).pop();
+            Navigator.of(ctx, rootNavigator: true).pop();
+
+            // 3. Navigate to the Available Packages page
+            Navigator.of(ctx, rootNavigator: true).push(
+              MaterialPageRoute(
+                builder: (_) => const MainFragment(
+                  indexToStart: 7,
+                ),
+              ),
+            );
+          },
         ),
       );
       return;
@@ -182,11 +201,14 @@ class _InsertNewServiceState extends State<InsertNewService> {
         List<ServiceCategoryFiles> requiredFiles = targetForm!.fileNames
             .where((file) => file.isRequired == true)
             .toList();
+        final cType = consultingTypeController.text;
+        final bool needsAppointment = cType != 'wrritten';
         return requestNameTextController.text.isNotEmpty &&
             requestDetailsController.text.isNotEmpty &&
-            consultingDateController.text.isNotEmpty &&
-            consultingTimeController.text.isNotEmpty &&
-            consultingTypeController.text.isNotEmpty &&
+            cType.isNotEmpty &&
+            (!needsAppointment ||
+                (consultingDateController.text.isNotEmpty &&
+                    consultingTimeController.text.isNotEmpty)) &&
             areAllRequiredFilesPresent(requiredFiles, files);
       } else {
         List<ServiceCategoryFiles> requiredFiles = targetForm!.fileNames
@@ -351,7 +373,7 @@ class _InsertNewServiceState extends State<InsertNewService> {
                             return CategoryItem(
                               title: cat.name,
                               isSelected: index == selectedIndex,
-                              disabled: isDisabled,
+                              // disabled: isDisabled,
                               onTap: () => _onCategorySelected(cat, context),
                             );
                           },
@@ -427,8 +449,8 @@ class _InsertNewServiceState extends State<InsertNewService> {
                                         onConfirm: () {},
                                       ),
                                     );
-                                    Navigator.of(context)
-                                        .pop(); // Close the new service screen
+                                    // Close the new service screen and notify caller that a service was added
+                                    Navigator.of(context).pop(true);
                                   } catch (e) {
                                     // 5. Handle error
                                     if (!mounted) return;

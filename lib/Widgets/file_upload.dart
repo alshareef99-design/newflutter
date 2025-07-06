@@ -149,20 +149,20 @@ class _FileUploadState extends State<FileUpload> {
               : Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      widget.text,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: customColors.primaryText,
-                        fontSize: 14,
-                        fontFamily: uiProvider.fontFamily,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.10,
-                      ),
-                    ),
-                    const SizedBox(
-                      height: 5,
-                    ),
+                    // Text(
+                    //   widget.text,
+                    //   textAlign: TextAlign.center,
+                    //   style: TextStyle(
+                    //     color: customColors.primaryText,
+                    //     fontSize: 14,
+                    //     fontFamily: uiProvider.fontFamily,
+                    //     fontWeight: FontWeight.w600,
+                    //     letterSpacing: 0.10,
+                    //   ),
+                    // ),
+                    // const SizedBox(
+                    //   height: 5,
+                    // ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,

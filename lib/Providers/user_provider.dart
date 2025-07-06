@@ -18,8 +18,6 @@ class PermissionsProvider extends ChangeNotifier {
   Users? _currentUser;
   Users? get currentUser => _currentUser;
 
-
-
   bool? _isSubscribed;
   bool get isSubscribed => _isSubscribed ?? false;
 
@@ -34,14 +32,15 @@ class PermissionsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void loginUser(Users user,SubscriptionPlan? plan, String token,  Map<dynamic,dynamic> others) {
+  void loginUser(Users user, SubscriptionPlan? plan, String token,
+      Map<dynamic, dynamic> others) {
     _token = token;
     _currentUser = user;
-    if(plan!=null){
+    if (plan != null) {
       _currentUserPlan = plan;
       _isSubscribed = true;
-    }else{
-      _isSubscribed =false;
+    } else {
+      _isSubscribed = false;
     }
 
     notifyListeners();
@@ -58,5 +57,12 @@ class PermissionsProvider extends ChangeNotifier {
 
   bool checkIfHaveService(String item) {
     return _services.contains(item);
+  }
+
+  // Update current subscription plan and notify listeners
+  void updateSubscription(SubscriptionPlan? plan) {
+    _currentUserPlan = plan;
+    _isSubscribed = plan != null;
+    notifyListeners();
   }
 }
