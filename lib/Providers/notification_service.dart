@@ -13,9 +13,8 @@ class NotificationService {
     required NotiRepository notiRepository,
   }) : _notiRepository = notiRepository;
 
-  Future<void> initializeNotifications( ) async {
+  Future<void> initializeNotifications() async {
     try {
-
       final response = await OtherApis.getNotifications();
       await _notiRepository.insertOrUpdateNotis(response);
     } catch (e) {
