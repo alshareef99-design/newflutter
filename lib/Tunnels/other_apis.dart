@@ -489,4 +489,80 @@ class OtherApis {
       rethrow;
     }
   }
+
+  static Future<Map<String, dynamic>> getMeetingToken(String roomName,
+      {bool onlyTime = false}) async {
+    const String endpoint = "/lsc_api.lsc_api.join_meeting.join_meeting";
+    try {
+      final dynamic response = await ApiHelper.post(
+        endpoint,
+        body: {
+          "room_name": roomName,
+          "only_time": onlyTime,
+        },
+      );
+
+      // The backend usually wraps data inside a `data` or `message` object –
+      // normalise into a map we can work with.
+      Map<String, dynamic> payload = {};
+      if (response is Map<String, dynamic>) {
+        // Look for common nesting patterns.
+        if (response.containsKey('data') && response['data'] is Map) {
+          payload = Map<String, dynamic>.from(response['data']);
+        } else if (response.containsKey('message') &&
+            response['message'] is Map) {
+          payload = Map<String, dynamic>.from(response['message']);
+        } else {
+          payload = Map<String, dynamic>.from(response);
+        }
+      }
+
+      // Check if the API call was successful
+      if (payload['success'] == false) {
+        final String errorMessage =
+            payload['message'] ?? 'Failed to setup meeting room';
+        throw ApiException(errorMessage);
+      }
+
+      // Check if this is an upcoming meeting (has time_remaining)
+      if (payload['success'] == true &&
+          payload.containsKey('time_remaining') &&
+          payload.containsKey('meeting_status') &&
+          payload['meeting_status'] == 'upcoming') {
+        return {
+          'status': 'upcoming',
+          'time_remaining': payload['time_remaining'],
+          'meeting_start': payload['meeting_start'],
+          'current_time': payload['current_time'],
+          'meeting_terms': payload['meeting_terms'] ?? '',
+        };
+      }
+
+      // Extract token and LiveKit URL using several possible key names.
+      final String? token = payload['token'] ??
+          payload['access_token'] ??
+          payload['accessToken'] ??
+          payload['jwt'];
+
+      final String? roomUrl = payload['url'] ??
+          payload['room_url'] ??
+          payload['ws_url'] ??
+          payload['livekit_url'];
+
+      if (token == null || roomUrl == null) {
+        throw ApiException(
+            'Token or room URL not present in join_meeting response');
+      }
+
+      return {
+        'status': 'ready',
+        'token': token,
+        'roomUrl': roomUrl,
+      };
+    } catch (e) {
+      // Surface a readable error back to the UI.
+      if (e is ApiException) rethrow;
+      throw ApiException('Failed to fetch meeting token: $e');
+    }
+  }
 }

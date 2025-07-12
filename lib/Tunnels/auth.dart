@@ -38,7 +38,8 @@ class Authorization {
         "user": user,
         "subscription": subscription,
         "token": token,
-        "responseMessage": responseMessage
+        "responseMessage": responseMessage,
+        "server_url": urlHttpProvider('').toString(),
       };
     } else {
       throw ApiException(responseMessage["message"]);

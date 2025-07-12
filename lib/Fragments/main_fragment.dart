@@ -21,6 +21,7 @@ import 'package:lsc/Pages/Terms/dynamic_terms.dart';
 import 'package:lsc/Pages/Contact/contact_us.dart';
 import 'package:lsc/Pages/ElectronicDocs/electronic_docs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lsc/Pages/shorieh_bot_page.dart';
 
 import '../Models/app_colors.dart';
 import '../Providers/app_localizations.dart';
@@ -61,6 +62,9 @@ class _MainFragmentState extends State<MainFragment> {
   Widget build(BuildContext context) {
     List<Widget> contents = [
       Dashboard(
+        controller: _advancedDrawerController,
+      ),
+      ShoriehBotPage(
         controller: _advancedDrawerController,
       ),
       PreviousInvoices(
@@ -241,6 +245,17 @@ class _MainFragmentState extends State<MainFragment> {
                             _advancedDrawerController.hideDrawer();
                           });
                         },
+                        leading: const Icon(PhosphorIcons.chat_fill),
+                        title: Text(localizations.translate('shorieh_bot') ??
+                            'Shorieh Bot'),
+                      ),
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = 2;
+                            _advancedDrawerController.hideDrawer();
+                          });
+                        },
                         leading: const Icon(
                             PhosphorIcons.currency_circle_dollar_fill),
                         title:
@@ -249,7 +264,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 2;
+                            selectedIndex = 3;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -259,7 +274,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 3;
+                            selectedIndex = 4;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -270,7 +285,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 4;
+                            selectedIndex = 5;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -281,7 +296,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 5;
+                            selectedIndex = 6;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -291,7 +306,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 6;
+                            selectedIndex = 7;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -302,7 +317,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 7;
+                            selectedIndex = 8;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -313,7 +328,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 8;
+                            selectedIndex = 9;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -323,7 +338,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 9;
+                            selectedIndex = 10;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -333,7 +348,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 10;
+                            selectedIndex = 11;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -343,7 +358,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 11;
+                            selectedIndex = 12;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -353,7 +368,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 12;
+                            selectedIndex = 13;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -363,7 +378,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 13;
+                            selectedIndex = 14;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -373,7 +388,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 14;
+                            selectedIndex = 15;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -383,7 +398,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 15;
+                            selectedIndex = 16;
                             _advancedDrawerController.hideDrawer();
                           });
                         },
@@ -394,7 +409,7 @@ class _MainFragmentState extends State<MainFragment> {
                       ListTile(
                         onTap: () {
                           setState(() {
-                            selectedIndex = 16;
+                            selectedIndex = 17;
                             _advancedDrawerController.hideDrawer();
                           });
                         },

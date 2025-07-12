@@ -9,11 +9,8 @@ import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Tunnels/other_apis.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:provider/provider.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
-import 'livekit_call_page.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'meeting_pre_join_page.dart';
 
 class MeetingsPage extends StatefulWidget {
   final AdvancedDrawerController controller;
@@ -36,195 +33,11 @@ class _MeetingsPageState extends State<MeetingsPage> {
     return OtherApis.getMeetings();
   }
 
-  // Wrap a target URL so that the portal endpoint sets the session cookie
-  Future<String> _wrapWithRedirector(String routePath) async {
-    // routePath is like '/dashboard/rooms/8rgbl2a689'
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('token') ?? '';
-
-    return Uri.https(
-      'portal.lsc-sa.net',
-      '/api/method/lsc_api.lsc_api.plain_browser.token_to_cookies_redirector',
-      {
-        'token': token,
-        'target_url': routePath.startsWith('/')
-            ? routePath
-            : '/$routePath', // make sure it begins with '/'
-      },
-    ).toString();
-  }
-
-  void _joinMeeting(String url) async {
-    // Normalize: always point to portal domain
-    Uri initialUri = Uri.parse(url);
-    if (initialUri.host.isEmpty) {
-      initialUri = Uri.parse('https://portal.lsc-sa.net$url');
-    }
-
-    // Build login URL that redirects back after auth
-    final String loginUrl = Uri.https(
-      'portal.lsc-sa.net',
-      '/sign-in',
-      {
-        // the React app expects this query-param for post-login redirect
-        'redirect-to': initialUri.path,
-      },
-    ).toString();
-
-    final uri = initialUri;
-    String? roomUrl;
-    String? token;
-
-    if (uri.scheme.startsWith('ws')) {
-      // url itself is the room websocket; token may be in query
-      roomUrl = uri.toString();
-      token =
-          uri.queryParameters['access_token'] ?? uri.queryParameters['token'];
-    } else {
-      // if the join link encodes params
-      roomUrl = uri.queryParameters['url'] ?? uri.queryParameters['room_url'];
-      token =
-          uri.queryParameters['token'] ?? uri.queryParameters['access_token'];
-    }
-
-    // if (roomUrl != null && token != null) {
-    //   Navigator.of(context).push(
-    //     MaterialPageRoute(
-    //       builder: (_) => LiveKitCallPage(roomUrl: roomUrl!, token: token!),
-    //     ),
-    //   );
-    // } else {
-    // fallback to webview
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        final customColors = Theme.of(ctx).extension<AppColors>()!;
-        return Container(
-          height: MediaQuery.of(ctx).size.height * 0.9,
-          decoration: BoxDecoration(
-            color: customColors.primaryBG,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(24),
-              topRight: Radius.circular(24),
-            ),
-          ),
-          child: SafeArea(
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.of(ctx).pop(),
-                    ),
-                  ],
-                ),
-                Expanded(
-                  child: Builder(builder: (context) {
-                    final webController = WebViewController();
-
-                    webController
-                      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-                      ..setNavigationDelegate(
-                        NavigationDelegate(
-                          onPageStarted: (uri) {
-                            debugPrint('[WEBVIEW] 🚀 Started loading: $uri');
-                          },
-                          onProgress: (progress) {
-                            // fires 0-100. Good to know page is actually loading.
-                            debugPrint('[WEBVIEW] 📈 Progress: $progress%');
-                          },
-                          onPageFinished: (uri) async {
-                            debugPrint('[WEBVIEW] ✅ Finished loading: $uri');
-                            // If portal returned /401, push login page
-                            if (uri.endsWith('/401')) {
-                              debugPrint(
-                                  '[WEBVIEW] ⚠️  Received 401 page, loading login.');
-                              webController.loadRequest(Uri.parse(loginUrl));
-                              return;
-                            }
-                            // Inspect DOM to see if it's actually empty.
-                            try {
-                              final html = await webController
-                                      .runJavaScriptReturningResult(
-                                          "document.body.innerText.length.toString()")
-                                  as String?;
-                              debugPrint('[WEBVIEW] 📄 DOM text length: $html');
-                              if (html != null && int.tryParse(html) == 0) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text(
-                                            'Loaded page is empty – check authentication or X-Frame headers.')),
-                                  );
-                                }
-                              }
-                            } catch (e) {
-                              debugPrint('[WEBVIEW] 🧐 JS eval failed: $e');
-                            }
-                          },
-                          onNavigationRequest: (request) {
-                            debugPrint(
-                                '[WEBVIEW] ↗️  Navigating to: ${request.url}');
-                            return NavigationDecision.navigate;
-                          },
-                          onWebResourceError: (error) {
-                            debugPrint(
-                                '[WEBVIEW] 🛑 Error (code ${error.errorCode}) ${error.description}');
-                            // Optionally show a simple message in the UI so users aren't looking at a blank sheet.
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                  content: Text(
-                                      'Failed to load page: ${error.description}')),
-                            );
-                          },
-                        ),
-                      )
-                      ..loadRequest(
-                        initialUri,
-                        // headers: await _buildAuthHeaders(),
-                      );
-
-                    return WebViewWidget(controller: webController);
-                  }),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-    // }
-  }
-
-  void _showMeetingPortalAlert(String url) {
-    final localizations = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(localizations.translate('meeting_access')),
-        content: Text(localizations.translate('meeting_portal_message') ??
-            'To join this meeting, you need to access it through the web portal.'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-            },
-            child: Text(localizations.translate('cancel')),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              // Open the web portal sign-in page
-              launchUrl(Uri.parse('https://portal.lsc-sa.net/sign-in'),
-                  mode: LaunchMode.externalApplication);
-            },
-            child: Text(localizations.translate('continue')),
-          ),
-        ],
+  void _joinMeeting(Meeting meeting) {
+    // Navigate to pre-join page (following React app flow)
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MeetingPreJoinPage(meeting: meeting),
       ),
     );
   }
@@ -344,7 +157,7 @@ class _MeetingsPageState extends State<MeetingsPage> {
                         const hasJoin = true; // we always have a URL now
 
                         return GestureDetector(
-                          onTap: () => _showMeetingPortalAlert(joinUrl),
+                          onTap: () => _joinMeeting(meeting),
                           child: Container(
                             decoration: BoxDecoration(
                               gradient: getCardGradient(context),
@@ -373,14 +186,14 @@ class _MeetingsPageState extends State<MeetingsPage> {
                                       color: customColors.secondaryText,
                                     ),
                                   ),
-                                  // const SizedBox(height: 16),
-                                  // DefaultButton(
-                                  //   text:
-                                  //       localizations.translate("join_meeting"),
-                                  //   onTap: () => _joinMeeting(joinUrl),
-                                  //   btnColor: customColors.success,
-                                  //   btnSHColor: Colors.transparent,
-                                  // ),
+                                  const SizedBox(height: 16),
+                                  DefaultButton(
+                                    text:
+                                        localizations.translate("join_meeting"),
+                                    onTap: () => _joinMeeting(meeting),
+                                    btnColor: customColors.success,
+                                    btnSHColor: Colors.transparent,
+                                  ),
                                 ],
                               ),
                             ),

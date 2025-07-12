@@ -169,6 +169,10 @@ class _LoginFormState extends State<LoginForm> {
                           Map<String, dynamic> res = await Authorization.login(
                               _usernameTextController.text,
                               _passwordTextController.text);
+                          final SharedPreferences prefs =
+                              await SharedPreferences.getInstance();
+                          await prefs.setString(
+                              'server_url', res['server_url']);
                           final notificationService =
                               Provider.of<NotificationProvider>(context,
                                       listen: false)
