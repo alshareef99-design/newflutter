@@ -148,7 +148,7 @@ class _SignUpStepOneState extends State<SignUpStepOne> {
                           onRejected: (value) {
                             setState(() {
                               error = isAR
-                                  ? "تم رفض التحقق من الرقم القومي"
+                                  ? "تم رفض التحقق من الرقم الهوية"
                                   : "Nafath Verification was rejected.";
                               verificationCode = "";
                             });

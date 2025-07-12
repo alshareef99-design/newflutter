@@ -200,7 +200,7 @@
     "contactInfo": "معلومات الاتصال",
     "phoneNumber": "رقم الهاتف",
     "personalDetails": "التفاصيل الشخصية",
-    "idNumber": "الرقم الوطني السعودي",
+    "idNumber": "رقم الهوية",
     "passportNumber": "رقم جواز السفر",
     "dob": "تاريخ الميلاد",
     "doetsa": "تاريخ الدخول إلى السعودية",
@@ -376,6 +376,9 @@
   "shorieh_support": "شريح (المحامي الذكي)",
   "start_conversation": "ابدأ محادثة",
   "type_your_message": "اكتب رسالتك...",
-  "send": "إرسال"
+  "send": "إرسال",
+  "comment": "تعليق",
+  "attachment": "مرفق",
+  "tap_to_show_file": "انقر لإظهار الملف"
 }
 

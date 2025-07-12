@@ -22,9 +22,9 @@ import 'firebase_options.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // await Firebase.initializeApp(
+  //   options: DefaultFirebaseOptions.currentPlatform,
+  // );
 
   final databaseHelper = DatabaseHelper.instance;
   await databaseHelper.database;
@@ -62,15 +62,15 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   void initFire() async {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    // await Firebase.initializeApp(
+    //   options: DefaultFirebaseOptions.currentPlatform,
+    // );
   }
 
   @override
   void initState() {
     super.initState();
-    initFire();
+    // initFire();
     _initializeNotifications();
   }
 
