@@ -14,6 +14,7 @@ import 'package:lsc/Widgets/default_button.dart';
 import 'package:provider/provider.dart';
 
 import 'subscribe_signature_page.dart';
+import 'subscribe_step_two.dart';
 
 class SubscribeStepOne extends StatefulWidget {
   final Plans plan;
@@ -250,11 +251,15 @@ class _SubscribeStepOneState extends State<SubscribeStepOne> {
                     setState(() => error = "");
                     try {
                       if (!mounted) return;
+                      // Send OTP now
+                      await Authorization.sendSms({"sms_type": "verify_action"},
+                          withToken: true);
+
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                              SubscribeSignaturePage(plan: widget.plan),
+                              SubscribeStepTwo(plan: widget.plan),
                         ),
                       );
                     } catch (e) {

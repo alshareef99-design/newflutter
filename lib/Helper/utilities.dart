@@ -1,6 +1,8 @@
 import 'package:flutter/animation.dart';
 import 'package:flutter/material.dart';
 import 'package:lsc/Models/app_colors.dart';
+import 'package:lsc/Models/service_category.dart';
+import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -97,4 +99,60 @@ LinearGradient getCardGradient(BuildContext context) {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
+}
+
+/// Translates category names based on the current app language
+String translateCategoryName(BuildContext context, ServiceCategory category) {
+  final uiProvider = Provider.of<UiProvider>(context, listen: false);
+  final localizations = AppLocalizations.of(context);
+
+  // If localizations is not available, fall back to the appropriate field
+  if (localizations == null || uiProvider.isAr) {
+    return category.catName;
+  }
+
+  // Use the appropriate field based on language
+  final categoryName = category.catName;
+
+  // Handle special cases for common category names
+  if (categoryName == "أخرى" ||
+      categoryName == "اخرى" ||
+      categoryName == "Other" ||
+      categoryName == "اَخرى") {
+    return localizations.translate("other");
+  } else if (categoryName == "الاستشارات") {
+    return localizations.translate("consultations");
+  } else if (categoryName == "التقاضي") {
+    return localizations.translate("litigation");
+  } else if (categoryName == "الخدمات الإدارية") {
+    return localizations.translate("administrative_services");
+  }
+
+  // For other categories, return the appropriate language version
+  return categoryName;
+}
+
+/// Translates a category name string based on the current app language
+String translateCategoryNameString(BuildContext context, String categoryName) {
+  final uiProvider = Provider.of<UiProvider>(context, listen: false);
+  final localizations = AppLocalizations.of(context);
+
+  // If localizations is not available, return the original string
+  if (localizations == null) {
+    return categoryName;
+  }
+
+  // Handle special cases for common category names
+  if (categoryName == "أخرى") {
+    return localizations.translate("other");
+  } else if (categoryName == "الاستشارات") {
+    return localizations.translate("consultations");
+  } else if (categoryName == "التقاضي") {
+    return localizations.translate("litigation");
+  } else if (categoryName == "الخدمات الإدارية") {
+    return localizations.translate("administrative_services");
+  }
+
+  // For other categories, return the original string
+  return categoryName;
 }

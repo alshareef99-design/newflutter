@@ -17,6 +17,9 @@ import 'package:lsc/Widgets/default_button.dart' as custom_btn;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:signature/signature.dart';
+import 'package:lsc/Pages/AvailablePackages/available_packages.dart';
+import 'package:lsc/Widgets/custom_alert_dialog.dart';
+import 'package:lsc/Fragments/main_fragment.dart';
 
 class MyContractPage extends StatefulWidget {
   final AdvancedDrawerController controller;
@@ -333,7 +336,37 @@ class _MyContractPageState extends State<MyContractPage> {
                   )
                 : custom_btn.DefaultButton(
                     text: localizations.translate('signContract'),
-                    onTap: () {
+                    onTap: () async {
+                      if (subscription == null) {
+                        // User is not subscribed, show custom alert dialog
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => CustomAlertDialog(
+                            title: localizations.translate("signContract"),
+                            description: localizations
+                                .translate("you_must_subscribe_first"),
+                            backColor: customColors.secondaryBG,
+                            height: 180,
+                            confirmText:
+                                localizations.translate("browse_packages"),
+                            submitColor: customColors.primary,
+                            textColor: customColors.primaryText,
+                            pop: false,
+                            onConfirm: () {
+                              // 1. Close the alert dialog
+                              Navigator.of(ctx, rootNavigator: true).pop();
+                              // 2. Navigate to the Available Packages tab in MainFragment
+                              Navigator.of(ctx, rootNavigator: true).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      const MainFragment(indexToStart: 8),
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                        return;
+                      }
                       setState(() {
                         isSigning = true;
                       });

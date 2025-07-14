@@ -110,7 +110,7 @@ class _PowerOfAttorneyState extends State<PowerOfAttorney> {
             Expanded(
               child: Container(
                 margin: const EdgeInsets.all(0),
-                padding: const EdgeInsets.only(bottom: 5),
+                padding: const EdgeInsets.only(bottom: 5, left: 30, right: 30),
                 decoration: ShapeDecoration(
                   color: customColors.tertiaryBG,
                   shape: RoundedRectangleBorder(
@@ -139,7 +139,8 @@ class _PowerOfAttorneyState extends State<PowerOfAttorney> {
                               height: 50,
                             ),
                             Text(
-                              "قم بإصدار وكالة عبر منصة ناجز",
+                              localizations
+                                  .translate('issue_power_of_attorney'),
                               style: TextStyle(
                                 color: customColors.primaryText,
                                 fontFamily: uiProvider.fontFamily,
@@ -160,14 +161,15 @@ class _PowerOfAttorneyState extends State<PowerOfAttorney> {
                             //         ? customColors.secondary
                             //         : customColors.primaryText,
                             //     txtColor: customColors.tertiaryBG,
-                            //     title: 'بيانات الوكيل',
+                            //     title: localizations.translate('attorney_data'),
                             //   ),
                             // ),
                             const SizedBox(
                               height: 20,
                             ),
                             Text(
-                              "إليك شرح إعداد وكالة إلكترونية عبر منصة ناجز",
+                              localizations
+                                  .translate('power_of_attorney_explanation'),
                               style: TextStyle(
                                 color: customColors.primaryText,
                                 fontFamily: uiProvider.fontFamily,
@@ -186,7 +188,7 @@ class _PowerOfAttorneyState extends State<PowerOfAttorney> {
                                         "https://new.najiz.sa/applications/landing/e-services/3472d517-7cb4-4cd5-a6bc-2abc9751eea3"));
                                   },
                                   child: Text(
-                                    "هنا",
+                                    localizations.translate('here'),
                                     style: TextStyle(
                                         color: customColors.primaryText,
                                         fontFamily: uiProvider.fontFamily,
@@ -200,7 +202,7 @@ class _PowerOfAttorneyState extends State<PowerOfAttorney> {
                                   width: 3,
                                 ),
                                 Text(
-                                  "او",
+                                  localizations.translate('or'),
                                   style: TextStyle(
                                       color: customColors.primaryText,
                                       fontFamily: uiProvider.fontFamily,
@@ -218,7 +220,7 @@ class _PowerOfAttorneyState extends State<PowerOfAttorney> {
                                         "https://www.youtube.com/embed/St3KeHU4xjs?si=MGHpJupVqBbLuriQ"));
                                   },
                                   child: Text(
-                                    "يوتيوب",
+                                    localizations.translate('youtube'),
                                     style: TextStyle(
                                         color: customColors.primaryText,
                                         fontFamily: uiProvider.fontFamily,

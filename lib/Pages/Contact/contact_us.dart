@@ -262,7 +262,8 @@ class _ContactUsPageState extends State<ContactUsPage> {
           decoration:
               InputDecoration(labelText: loc.translate('customInquiryType')),
           items: ["مبيعات", "اقتراح", "شكوى", "دعم فني", "أخرى"]
-              .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+              .map((e) => DropdownMenuItem(
+                  value: e, child: Text(translateCategoryNameString(ctx, e))))
               .toList(),
           onChanged: (v) {
             setState(() => _inquiryType = v);
@@ -295,6 +296,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
     showModalBottomSheet(
         context: context,
         isScrollControlled: true,
+        useSafeArea: true,
         backgroundColor: colors.secondaryBG,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.only(
@@ -302,7 +304,8 @@ class _ContactUsPageState extends State<ContactUsPage> {
         ),
         builder: (ctx) {
           return Padding(
-            padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).padding.bottom),
+            padding:
+                EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
             child: SingleChildScrollView(
               child: _buildForm(colors, loc, ctx),
             ),

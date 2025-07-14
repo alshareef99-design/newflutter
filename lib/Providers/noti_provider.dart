@@ -34,4 +34,11 @@ class NotificationProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // Reset notifications when user logs out
+  void resetNotifications() {
+    notifications = [];
+    _unreadCount = 0;
+    notifyListeners();
+  }
 }

@@ -194,11 +194,11 @@ class _ShoriehBotPageState extends State<ShoriehBotPage> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(
-                                    Icons.chat_bubble_outline,
-                                    size: 64,
-                                    color:
-                                        customColors.secondary.withOpacity(0.5),
+                                  Image.asset(
+                                    'assets/Images/shorieh.jpeg',
+                                    width: 150, // or 300/500 as you like
+                                    height: 150,
+                                    fit: BoxFit.cover,
                                   ),
                                   const SizedBox(height: 16),
                                   Text(

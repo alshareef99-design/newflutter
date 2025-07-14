@@ -436,7 +436,13 @@ class _MainFragmentState extends State<MainFragment> {
                       ),
                       SizedBox(
                         child: ListTile(
-                          onTap: () {
+                          onTap: () async {
+                            // Reset notifications directly
+                            final notiProvider =
+                                Provider.of<NotificationProvider>(context,
+                                    listen: false);
+                            notiProvider.resetNotifications();
+
                             userProvider.logout();
                           },
                           leading: const Icon(PhosphorIcons.sign_out_fill),
@@ -472,7 +478,7 @@ class _MainFragmentState extends State<MainFragment> {
                               },
                             );
                           },
-                          leading: Stack(children: [
+                          leading: Stack(clipBehavior: Clip.none, children: [
                             Icon(
                               PhosphorIcons.bell_fill,
                               color: customColors.warning,

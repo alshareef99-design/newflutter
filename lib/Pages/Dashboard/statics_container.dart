@@ -182,13 +182,13 @@ class _StaticsContainerState extends State<StaticsContainer> {
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   _buildStatColumn(
-                    label: localizations.translate('dashRemaining'),
+                    label: localizations.translate('dashRemainingConsultation'),
                     value: remainingConsultationHrs,
                     dotColor: consultationRemainingColor,
                     labelColor: customColors.primaryText,
                   ),
                   _buildStatColumn(
-                    label: localizations.translate('dashRemaining'),
+                    label: localizations.translate('dashRemainingCases'),
                     value: remainingCasesHrs,
                     dotColor: casesRemainingColor,
                     labelColor: customColors.primaryText,

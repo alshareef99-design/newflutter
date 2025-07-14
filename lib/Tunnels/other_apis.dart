@@ -19,6 +19,7 @@ import 'package:lsc/Models/rating.dart';
 import 'package:lsc/Models/contract_data.dart';
 import 'package:lsc/Models/terms_data.dart';
 import 'package:lsc/Models/ticket.dart';
+import 'dart:developer' as developer;
 import 'package:lsc/Models/family_member.dart';
 
 import '../Helper/utilities.dart';
@@ -425,14 +426,23 @@ class OtherApis {
         "order_by": "creation desc",
       });
 
+      developer.log("Getting tickets with URI: $uri");
+      developer.log("Headers: $headers");
+
       final response = await http.get(uri, headers: headers);
+      developer.log("Response status code: ${response.statusCode}");
+      developer.log("Response body: ${response.body}");
+
       final decoded = jsonDecode(response.body);
       if (response.statusCode == 200 && decoded['data'] != null) {
         final List<dynamic> list = decoded['data'];
+        developer.log("Found ${list.length} tickets");
         return list.map((e) => Ticket.fromJson(e)).toList();
       }
+      developer.log("No tickets found or invalid response");
       return [];
     } catch (e) {
+      developer.log("Error getting tickets: $e");
       return [];
     }
   }

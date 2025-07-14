@@ -131,194 +131,203 @@ class _ServiceFormState extends State<ServiceForm> {
     // Whether appointment (date & time) fields should be displayed
     final bool showAppointmentFields = widget.consultingType.text != 'wrritten';
 
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        children: [
-          widget.item.notes != null
-              ? DottedBorder(
-                  color: customColors.primaryText,
-                  padding: const EdgeInsets.all(10),
-                  dashPattern: const [10, 5],
-                  radius: const Radius.circular(4),
-                  strokeWidth: .5,
-                  child: Text(
-                    widget.item.notes!,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: customColors.primaryText,
-                      fontFamily: uiProvider.fontFamily,
-                      fontSize: 14,
+    return Container(
+      color: Colors.transparent,
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+          children: [
+            widget.item.notes != null
+                ? DottedBorder(
+                    color: customColors.primaryText,
+                    padding: const EdgeInsets.all(10),
+                    dashPattern: const [10, 5],
+                    radius: const Radius.circular(4),
+                    strokeWidth: .5,
+                    child: Text(
+                      widget.item.notes!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: customColors.primaryText,
+                        fontFamily: uiProvider.fontFamily,
+                        fontSize: 14,
+                      ),
                     ),
-                  ),
-                )
-              : const SizedBox(),
-          const SizedBox(
-            height: 15,
-          ),
-          TextFieldWithoutIcon(
-            text: localizations.translate("requestName"),
-            controller: widget.requestName,
-            onTextChange: (aa) {
-              setState(() {
-                widget.reCheck();
-              });
-            },
-          ),
-          const SizedBox(
-            height: 10,
-          ),
-          TextAreaWithoutIcon(
-            text: localizations.translate("requestDetails"),
-            controller: widget.requestDetails,
-            onTextChange: (aa) {
-              setState(() {
-                widget.reCheck();
-              });
-            },
-          ),
-          const SizedBox(
-            height: 10,
-          ),
-          widget.isConsulting
-              ? Column(
-                  children: [
-                    DropDownItems(
-                        onChange: (value) {
-                          widget.consultingType.text = value;
-                          // If switching to written consultation, clear any selected appointment data
-                          if (value == 'wrritten') {
-                            widget.consultingDate.clear();
-                            widget.consultingTime.clear();
+                  )
+                : const SizedBox(),
+            const SizedBox(
+              height: 15,
+            ),
+            TextFieldWithoutIcon(
+              text: localizations.translate("requestName"),
+              controller: widget.requestName,
+              onTextChange: (aa) {
+                setState(() {
+                  widget.reCheck();
+                });
+              },
+            ),
+            const SizedBox(
+              height: 10,
+            ),
+            TextAreaWithoutIcon(
+              text: localizations.translate("requestDetails"),
+              controller: widget.requestDetails,
+              onTextChange: (aa) {
+                setState(() {
+                  widget.reCheck();
+                });
+              },
+            ),
+            const SizedBox(
+              height: 10,
+            ),
+            widget.isConsulting
+                ? Column(
+                    children: [
+                      DropDownItems(
+                          onChange: (value) {
+                            widget.consultingType.text = value;
+                            // If switching to written consultation, clear any selected appointment data
+                            if (value == 'wrritten') {
+                              widget.consultingDate.clear();
+                              widget.consultingTime.clear();
+                              setState(() {
+                                availableSlots.clear();
+                                selectedSlot = null;
+                              });
+                            }
                             setState(() {
-                              availableSlots.clear();
-                              selectedSlot = null;
+                              widget.reCheck();
                             });
-                          }
-                          setState(() {
-                            widget.reCheck();
-                          });
-                        },
-                        onSave: () {},
-                        title: localizations.translate("consultationType"),
-                        items: [
-                          DropDownItem(
-                              id: "wrritten",
-                              name:
-                                  localizations.translate("emailConsultation")),
-                          DropDownItem(
-                              id: "person",
-                              name: localizations
-                                  .translate("inPersonConsultation")),
-                          DropDownItem(
-                              id: "remote",
-                              name:
-                                  localizations.translate("remoteConsultation"))
-                        ],
-                        initialValue: ""),
-                    if (showAppointmentFields) ...[
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Directionality(
-                        textDirection: uiProvider.isAr
-                            ? TextDirection.ltr
-                            : TextDirection.rtl,
-                        child: DatePicker(
-                          label: localizations.translate("requestedDateTime"),
-                          controller: widget.consultingDate,
+                          },
+                          onSave: () {},
+                          title: localizations.translate("consultationType"),
+                          items: [
+                            DropDownItem(
+                                id: "wrritten",
+                                name: localizations
+                                    .translate("emailConsultation")),
+                            DropDownItem(
+                                id: "person",
+                                name: localizations
+                                    .translate("inPersonConsultation")),
+                            DropDownItem(
+                                id: "remote",
+                                name: localizations
+                                    .translate("remoteConsultation"))
+                          ],
+                          initialValue: ""),
+                      if (showAppointmentFields) ...[
+                        const SizedBox(
+                          height: 10,
                         ),
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      _buildSlotsFeedback(), // UI for loading/error/results
-                      const SizedBox(
-                        height: 5,
-                      ),
-                      Wrap(
-                        spacing: 8.0,
-                        runSpacing: 8.0,
-                        children: [
-                          ...availableSlots.map(
-                            (e) => GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  selectedSlot = e;
-                                  widget.consultingTime.text = e.fromTime;
-                                  widget.reCheck();
-                                });
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 8, horizontal: 12),
-                                decoration: BoxDecoration(
-                                  color: selectedSlot == e
-                                      ? customColors.secondary
-                                      : customColors.tertiaryBG,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
+                        Directionality(
+                          textDirection: uiProvider.isAr
+                              ? TextDirection.ltr
+                              : TextDirection.rtl,
+                          child: DatePicker(
+                            firstDate: DateTime.now(),
+                            lastDate:
+                                DateTime.now().add(const Duration(days: 60)),
+                            label: localizations.translate("requestedDateTime"),
+                            controller: widget.consultingDate,
+                          ),
+                        ),
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        _buildSlotsFeedback(), // UI for loading/error/results
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Wrap(
+                          spacing: 8.0,
+                          runSpacing: 8.0,
+                          children: [
+                            ...availableSlots.map(
+                              (e) => GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    selectedSlot = e;
+                                    widget.consultingTime.text = e.fromTime;
+                                    widget.reCheck();
+                                  });
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 8, horizontal: 12),
+                                  decoration: BoxDecoration(
                                     color: selectedSlot == e
                                         ? customColors.secondary
-                                        : customColors.primaryText,
-                                    width: 0.5,
+                                        : customColors.tertiaryBG,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: selectedSlot == e
+                                          ? customColors.secondary
+                                          : customColors.primaryText,
+                                      width: 0.5,
+                                    ),
                                   ),
-                                ),
-                                child: Text(
-                                  e.fromTime,
-                                  style: TextStyle(
-                                    color: selectedSlot == e
-                                        ? Colors.white
-                                        : customColors.primaryText,
+                                  child: Text(
+                                    e.fromTime,
+                                    style: TextStyle(
+                                      color: selectedSlot == e
+                                          ? Colors.white
+                                          : customColors.primaryText,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          )
-                        ],
-                      )
-                    ]
-                  ],
-                )
-              : const SizedBox(),
-          Wrap(
-            spacing: 15,
-            children: [
-              ...widget.item.fileNames.map(
-                (ele) => Padding(
-                  padding: const EdgeInsets.only(top: 15),
-                  child: FileUpload(
-                    text: ele.fileName,
-                    isRequired: ele.isRequired,
-                    isMultiple: ele.isMultiple,
-                    onAdd: (file) {
-                      ServiceCategoryFiles newFile = ServiceCategoryFiles(
-                          fileName: ele.fileName,
-                          isRequired: ele.isRequired,
-                          isMultiple: ele.isMultiple,
-                          file: file);
-                      int existingIndex = widget.files.indexWhere(
-                          (file) => file.fileName == newFile.fileName);
+                            )
+                          ],
+                        )
+                      ]
+                    ],
+                  )
+                : const SizedBox(),
+            Wrap(
+              spacing: 15,
+              children: [
+                ...widget.item.fileNames.map(
+                  (ele) => Padding(
+                    padding: const EdgeInsets.only(top: 15),
+                    child: FileUpload(
+                      text: ele.fileName,
+                      isRequired: ele.isRequired,
+                      isMultiple: ele.isMultiple,
+                      onAdd: (file) {
+                        ServiceCategoryFiles newFile = ServiceCategoryFiles(
+                            fileName: ele.fileName,
+                            isRequired: ele.isRequired,
+                            isMultiple: ele.isMultiple,
+                            file: file);
+                        int existingIndex = widget.files.indexWhere(
+                            (file) => file.fileName == newFile.fileName);
 
-                      if (existingIndex != -1) {
+                        if (existingIndex != -1) {
+                          setState(() {
+                            widget.files[existingIndex] = newFile;
+                          });
+                        } else {
+                          setState(() {
+                            widget.files.add(newFile);
+                          });
+                        }
                         setState(() {
-                          widget.files[existingIndex] = newFile;
+                          widget.reCheck();
                         });
-                      } else {
-                        setState(() {
-                          widget.files.add(newFile);
-                        });
-                      }
-                      setState(() {
-                        widget.reCheck();
-                      });
-                    },
+                      },
+                    ),
                   ),
-                ),
-              )
-            ],
-          )
-        ],
+                )
+              ],
+            ),
+            const SizedBox(
+              height: 390,
+            ),
+          ],
+        ),
       ),
     );
   }

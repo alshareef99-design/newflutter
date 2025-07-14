@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/ui_provider.dart';
@@ -36,23 +37,26 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
     DropDownItem(id: 'Mother', name: 'أم'),
   ];
 
-  final List<DropDownItem> _nationalityOptions = [
-    DropDownItem(id: 'Saudi', name: 'سعودي'),
-    DropDownItem(id: 'Egyptian', name: 'مصري'),
-    DropDownItem(id: 'Indian', name: 'هندي'),
-    DropDownItem(id: 'Pakistani', name: 'باكستاني'),
-    DropDownItem(id: 'Bangladeshi', name: 'بنغلاديشي'),
-    DropDownItem(id: 'Filipino', name: 'فلبيني'),
-    DropDownItem(id: 'Indonesian', name: 'إندونيسي'),
-    DropDownItem(id: 'Jordanian', name: 'أردني'),
-    DropDownItem(id: 'Lebanese', name: 'لبناني'),
-    DropDownItem(id: 'Moroccan', name: 'مغربي'),
-    DropDownItem(id: 'Sudanese', name: 'سوداني'),
-    DropDownItem(id: 'Syrian', name: 'سوري'),
-    DropDownItem(id: 'Tunisian', name: 'تونسي'),
-    DropDownItem(id: 'Yemeni', name: 'يمني'),
-    DropDownItem(id: 'Other', name: 'أخرى'),
-  ];
+  List<DropDownItem> get _nationalityOptions {
+    return [
+      DropDownItem(id: 'Saudi', name: 'سعودي'),
+      DropDownItem(id: 'Egyptian', name: 'مصري'),
+      DropDownItem(id: 'Indian', name: 'هندي'),
+      DropDownItem(id: 'Pakistani', name: 'باكستاني'),
+      DropDownItem(id: 'Bangladeshi', name: 'بنغلاديشي'),
+      DropDownItem(id: 'Filipino', name: 'فلبيني'),
+      DropDownItem(id: 'Indonesian', name: 'إندونيسي'),
+      DropDownItem(id: 'Jordanian', name: 'أردني'),
+      DropDownItem(id: 'Lebanese', name: 'لبناني'),
+      DropDownItem(id: 'Moroccan', name: 'مغربي'),
+      DropDownItem(id: 'Sudanese', name: 'سوداني'),
+      DropDownItem(id: 'Syrian', name: 'سوري'),
+      DropDownItem(id: 'Tunisian', name: 'تونسي'),
+      DropDownItem(id: 'Yemeni', name: 'يمني'),
+      DropDownItem(
+          id: 'Other', name: translateCategoryNameString(context, 'أخرى')),
+    ];
+  }
 
   Future<void> _pickDate() async {
     final DateTime? picked = await showDatePicker(
@@ -155,6 +159,8 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                 ),
                 const SizedBox(height: 10),
                 DatePicker(
+                    firstDate: DateTime(1900, 1, 1),
+                    lastDate: DateTime.now(),
                     controller: _dobController,
                     label: localizations.translate('dateOfBirth')),
                 const SizedBox(height: 10),

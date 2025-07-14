@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 import 'package:lsc/Helper/api_helper.dart';
 import 'package:lsc/Helper/utilities.dart';
@@ -167,6 +168,15 @@ class Authorization {
     String token = prefs.getString("token")!;
     var url = urlHttpProvider(
         "/lsc_api.lsc_api.subscription_plan.create_subscription");
+
+    // Log request data
+    developer.log("=== CREATE_SUBSCRIPTION REQUEST ===");
+    developer.log("URL: $url");
+    developer.log(
+        "Token: ${token.substring(0, 10)}..."); // Log first 10 chars for security
+    developer.log("Request Body: ${jsonEncode({"data": fields})}");
+    developer.log("=====================================");
+
     var request = await http.post(
       url,
       headers: {
@@ -175,15 +185,22 @@ class Authorization {
       },
       body: jsonEncode({"data": fields}),
     );
+
+    // Log response data
+    developer.log("=== CREATE_SUBSCRIPTION RESPONSE ===");
+    developer.log("Status Code: ${request.statusCode}");
+    developer.log("Response Body: ${request.body}");
+    developer.log("=====================================");
+
     Map<dynamic, dynamic> response = jsonDecode(request.body);
     Map<String, dynamic> responseMessage =
         Map<String, dynamic>.from(response["message"] ?? {});
 
-    // Success criteria: status == "success" AND `success` flag true (if provided)
-    final bool apiIndicatesSuccess = responseMessage["status"] == "success" &&
-        (responseMessage.containsKey("success")
-            ? responseMessage["success"] == true
-            : true);
+    // Success criteria – some endpoints return `{ status:"success", ... }`,
+    // others only return `{ success:true, ... }`. Accept either variant.
+    final bool apiIndicatesSuccess = (responseMessage["status"] != null &&
+            responseMessage["status"].toString().toLowerCase() == "success") ||
+        (responseMessage["success"] == true);
 
     if (apiIndicatesSuccess) {
       final Map<String, dynamic>? data = responseMessage["data"];

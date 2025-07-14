@@ -14,7 +14,7 @@ import '../Providers/app_localizations.dart';
 import '../Providers/ui_provider.dart';
 
 class FileUpload extends StatefulWidget {
-  final String text;
+  final String? text;
   final Function(PlatformFile file) onAdd;
   final bool isRequired;
   final bool isMultiple;
@@ -80,14 +80,14 @@ class _FileUploadState extends State<FileUpload> {
         builder: (ctx) => SafeArea(
           child: Wrap(
             children: [
-              ListTile(
-                leading: const Icon(Icons.photo_library),
-                title: Text(localizations.translate("Gallery")),
-                onTap: () async {
-                  Navigator.of(ctx).pop();
-                  await _pickFromGallery();
-                },
-              ),
+              // ListTile(
+              //   leading: const Icon(Icons.photo_library),
+              //   title: Text(localizations.translate("Gallery")),
+              //   onTap: () async {
+              //     Navigator.of(ctx).pop();
+              //     await _pickFromGallery();
+              //   },
+              // ),
               ListTile(
                 leading: const Icon(Icons.folder_open),
                 title: Text(localizations.translate("Files")),
@@ -149,20 +149,22 @@ class _FileUploadState extends State<FileUpload> {
               : Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Text(
-                    //   widget.text,
-                    //   textAlign: TextAlign.center,
-                    //   style: TextStyle(
-                    //     color: customColors.primaryText,
-                    //     fontSize: 14,
-                    //     fontFamily: uiProvider.fontFamily,
-                    //     fontWeight: FontWeight.w600,
-                    //     letterSpacing: 0.10,
-                    //   ),
-                    // ),
-                    // const SizedBox(
-                    //   height: 5,
-                    // ),
+                    if (widget.text != null) ...[
+                      Text(
+                        widget.text!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: customColors.primaryText,
+                          fontSize: 14,
+                          fontFamily: uiProvider.fontFamily,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.10,
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 5,
+                      ),
+                    ],
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,

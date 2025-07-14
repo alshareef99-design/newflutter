@@ -67,6 +67,16 @@ class _LostPasswordStepOneState extends State<LostPasswordStepOne> {
               const SizedBox(
                 height: 40,
               ),
+              Align(
+                alignment: isAR ? Alignment.centerRight : Alignment.centerLeft,
+                child: IconButton(
+                  icon: Icon(
+                    !isAR ? Icons.arrow_forward : Icons.arrow_back,
+                    color: customColors.secondary,
+                  ),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
               Container(
                 width: 135,
                 height: 135,

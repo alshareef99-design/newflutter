@@ -11,9 +11,9 @@ import '../Providers/ui_provider.dart';
 
 class ViewFile extends StatefulWidget {
   final PlatformFile target;
-  final String text;
+  final String? text;
 
-  const ViewFile({super.key, required this.target, required this.text});
+  const ViewFile({super.key, required this.target, this.text});
 
   @override
   State<ViewFile> createState() => _ViewFileState();
@@ -27,17 +27,19 @@ class _ViewFileState extends State<ViewFile> {
     final localizations = AppLocalizations.of(context)!;
     return Column(
       children: [
-        Text(
-          widget.text,
-          style: TextStyle(
-            color: customColors.primaryText,
-            fontSize: 10,
-            overflow: TextOverflow.ellipsis,
+        if (widget.text != null) ...[
+          Text(
+            widget.text!,
+            style: TextStyle(
+              color: customColors.primaryText,
+              fontSize: 10,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-        ),
-        const SizedBox(
-          height: 5,
-        ),
+          const SizedBox(
+            height: 5,
+          ),
+        ],
         widget.target.extension! == "jpg"
             ? Image.file(
                 File(widget.target.path!),

@@ -3,6 +3,7 @@ import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:lsc/Models/service_category.dart';
 import 'package:provider/provider.dart';
 
+import '../../Helper/utilities.dart';
 import '../../Models/app_colors.dart';
 import '../../Providers/ui_provider.dart';
 
@@ -11,6 +12,7 @@ class CategoryItem extends StatefulWidget {
   final String title;
   final bool disabled;
   final VoidCallback onTap;
+  final ServiceCategory? category; // Add optional category parameter
 
   const CategoryItem({
     super.key,
@@ -18,6 +20,7 @@ class CategoryItem extends StatefulWidget {
     required this.title,
     required this.onTap,
     this.disabled = false,
+    this.category, // Add this parameter
   });
 
   @override
@@ -26,11 +29,17 @@ class CategoryItem extends StatefulWidget {
 
 class _CategoryItemState extends State<CategoryItem> {
   IconData getIcon(String name) {
+    // Handle both Arabic and English category names
     switch (name) {
       case 'الاستشارات':
+      case 'Consultations':
         return Icons.record_voice_over;
       case 'التقاضي':
+      case 'Litigation':
         return Icons.gavel;
+      case 'أخرى':
+      case 'Other':
+        return PhosphorIcons.dots_three_outline;
       // Add more cases here for other top-level categories if they have specific icons
     }
     return PhosphorIcons.file_text_fill; // A generic default icon
@@ -78,7 +87,9 @@ class _CategoryItemState extends State<CategoryItem> {
                 ),
                 Expanded(
                   child: Text(
-                    widget.title,
+                    widget.category != null
+                        ? translateCategoryName(context, widget.category!)
+                        : translateCategoryNameString(context, widget.title),
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.fade,
                     style: TextStyle(

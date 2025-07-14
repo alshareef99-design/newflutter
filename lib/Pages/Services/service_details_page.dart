@@ -612,34 +612,34 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
       builder: (ctx) => SafeArea(
         child: Wrap(
           children: [
-            ListTile(
-              leading: const Icon(Icons.photo_library),
-              title: Text(localizations.translate("Gallery")),
-              onTap: () async {
-                Navigator.of(ctx).pop();
-                try {
-                  final XFile? picked =
-                      await _imagePicker.pickImage(source: ImageSource.gallery);
-                  if (picked == null) return;
+            // ListTile(
+            //   leading: const Icon(Icons.photo_library),
+            //   title: Text(localizations.translate("Gallery")),
+            //   onTap: () async {
+            //     Navigator.of(ctx).pop();
+            //     try {
+            //       final XFile? picked =
+            //           await _imagePicker.pickImage(source: ImageSource.gallery);
+            //       if (picked == null) return;
 
-                  final bytes = await picked.readAsBytes();
-                  final file = PlatformFile(
-                    name: p.basename(picked.path),
-                    path: picked.path,
-                    bytes: bytes,
-                    size: bytes.length,
-                  );
+            //       final bytes = await picked.readAsBytes();
+            //       final file = PlatformFile(
+            //         name: p.basename(picked.path),
+            //         path: picked.path,
+            //         bytes: bytes,
+            //         size: bytes.length,
+            //       );
 
-                  setState(() {
-                    _attachedFile = file;
-                  });
-                } catch (e) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("Gallery error: $e")),
-                  );
-                }
-              },
-            ),
+            //       setState(() {
+            //         _attachedFile = file;
+            //       });
+            //     } catch (e) {
+            //       ScaffoldMessenger.of(context).showSnackBar(
+            //         SnackBar(content: Text("Gallery error: $e")),
+            //       );
+            //     }
+            //   },
+            // ),
             ListTile(
               leading: const Icon(Icons.folder_open),
               title: Text(localizations.translate("Files")),

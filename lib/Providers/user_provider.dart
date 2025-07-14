@@ -1,5 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:lsc/Models/subsription.dart';
+import 'package:lsc/Helper/database_helper.dart';
+import 'package:lsc/Helper/noti_repository.dart';
+import 'package:lsc/Providers/noti_provider.dart';
+import 'package:provider/provider.dart';
 
 import '../Models/users.dart';
 import '../Models/menu_items.dart';
@@ -46,8 +50,28 @@ class PermissionsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void logout() {
+  void logout() async {
     _currentUser = null;
+
+    // Clear notifications when logging out
+    final databaseHelper = DatabaseHelper.instance;
+    final notiRepository = NotiRepository(databaseHelper: databaseHelper);
+    await notiRepository.clearAllNotis();
+
+    // Reset notification provider state if available in context
+    BuildContext? context =
+        WidgetsBinding.instance.focusManager.primaryFocus?.context;
+    if (context != null) {
+      try {
+        final notiProvider =
+            Provider.of<NotificationProvider>(context, listen: false);
+        notiProvider.resetNotifications();
+      } catch (e) {
+        // Provider might not be available in this context
+        print('Could not reset notification provider: $e');
+      }
+    }
+
     notifyListeners();
   }
 

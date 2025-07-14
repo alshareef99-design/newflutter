@@ -8,8 +8,15 @@ import '../Providers/ui_provider.dart';
 class DatePicker extends StatefulWidget {
   final TextEditingController controller;
   final String label;
+  final DateTime? firstDate;
+  final DateTime? lastDate;
 
-  const DatePicker({super.key, required this.controller, required this.label});
+  const DatePicker(
+      {super.key,
+      required this.controller,
+      required this.label,
+      this.firstDate,
+      this.lastDate});
 
   @override
   _DatePicker createState() => _DatePicker();
@@ -22,8 +29,8 @@ class _DatePicker extends State<DatePicker> {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: selectedDate,
-      firstDate: DateTime(2015, 8),
-      lastDate: DateTime(2101),
+      firstDate: widget.firstDate ?? DateTime(2015, 8),
+      lastDate: widget.lastDate ?? DateTime(2101),
       builder: (context, child) {
         final theme = Theme.of(context);
         final customColors = theme.extension<AppColors>()!;
@@ -35,7 +42,8 @@ class _DatePicker extends State<DatePicker> {
               surface: customColors.tertiaryBG,
               onSurface: customColors.primaryText,
             ),
-            dialogBackgroundColor: customColors.secondaryBG,
+            dialogTheme:
+                DialogThemeData(backgroundColor: customColors.secondaryBG),
           ),
           child: child!,
         );
