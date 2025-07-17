@@ -258,7 +258,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          value: _inquiryType,
+          value: _inquiryType, 
           decoration:
                InputDecoration(labelText: loc.translate('customInquiryType')),
           items: [ "اضافة استشارة(اذكر عدد الاستشارات المطلوبة)", "مبيعات", "اقتراح", "شكوى", "دعم فني", "أخرى"]
