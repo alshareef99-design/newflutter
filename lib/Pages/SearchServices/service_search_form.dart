@@ -130,11 +130,11 @@ class _ServiceSearchFormState extends State<ServiceSearchForm> {
                           id: "Litigation",
                           name: localizations.translate("Litigation"),
                         ),
-                        DropDownItem(
-                          id: "Administrative services",
-                          name: localizations
-                              .translate("Administrative services"),
-                        )
+                        // DropDownItem(
+                        //   id: "Administrative services",
+                        //   name: localizations
+                        //       .translate("Administrative services"),
+                        // )
                       ],
                       initialValue: widget.formSate?["types"] != null &&
                               widget.formSate["types"].length > 0

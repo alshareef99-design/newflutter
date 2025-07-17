@@ -119,6 +119,16 @@ class _LostPasswordStepThreeState extends State<LostPasswordStepThree> {
                   ),
                   const SizedBox(height: 15),
                   Text(
+                    localizations.translate('pswdmessage'),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontFamily: uiProvider.fontFamily,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.red,
+                    ),
+                  ),
+
+                  Text(
                     error,
                     style: TextStyle(color: customColors.primary, fontSize: 18),
                   ),

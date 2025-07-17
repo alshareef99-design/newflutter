@@ -24,6 +24,7 @@
     "confirmPassword": "confirm Password",
   "printInvoice":"Print",
     "lastStep":"Final Step",
+    "pswdmessage": "Password must be 8+ characters with uppercase, lowercase, number, and special character !@#$%^&*",
     "sign": "Sign",
     "prev": "Previous",
     "next": "Next",

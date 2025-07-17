@@ -52,10 +52,10 @@ class _ViewUserDataState extends State<ViewUserData> {
     };
 
     Map<String, String> idInfo = {
-      "iqamaNumber": widget.callBackValue['custom_id_number']?.toString() ??
-          widget.callBackValue['iqamaNumber']?.toString() ??
-          widget.callBackValue['PersonId']?.toString() ??
-          '',
+      // "iqamaNumber": widget.callBackValue['custom_id_number']?.toString() ??
+      //     widget.callBackValue['iqamaNumber']?.toString() ??
+      //     widget.callBackValue['PersonId']?.toString() ??
+      //     '',
       "issuePlace": widget.callBackValue['iqamaIssuePlaceDesc'] ??
           widget.callBackValue['idIssuePlace'] ??
           '',
