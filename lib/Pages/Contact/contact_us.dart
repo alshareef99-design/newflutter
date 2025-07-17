@@ -260,8 +260,8 @@ class _ContactUsPageState extends State<ContactUsPage> {
         DropdownButtonFormField<String>(
           value: _inquiryType,
           decoration:
-              InputDecoration(labelText: loc.translate('customInquiryType')),
-          items: ["مبيعات", "اقتراح", "شكوى", "دعم فني", "أخرى"]
+               InputDecoration(labelText: loc.translate('customInquiryType')),
+          items: [ "اضافة استشارة(اذكر عدد الاستشارات المطلوبة)", "مبيعات", "اقتراح", "شكوى", "دعم فني", "أخرى"]
               .map((e) => DropdownMenuItem(
                   value: e, child: Text(translateCategoryNameString(ctx, e))))
               .toList(),
