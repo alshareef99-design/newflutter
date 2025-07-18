@@ -22,73 +22,112 @@ class ViewUserData extends StatefulWidget {
 }
 
 class _ViewUserDataState extends State<ViewUserData> {
+  // Helper function to get the first available value from a list of keys
+  String getFirstAvailableValue(List<String> keys) {
+    for (var key in keys) {
+      var value = widget.callBackValue[key];
+      if (value != null &&
+          value.toString().isNotEmpty &&
+          value.toString() != '-') {
+        return value.toString();
+      }
+    }
+    return '';
+  }
+
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
 
     Map<String, String> userData = {
-      "fullName": (widget.callBackValue['full_name'] ??
-              [
-                widget.callBackValue['first_name'],
-                widget.callBackValue['middle_name'],
-                widget.callBackValue['last_name']
-              ]
-                  .where((part) => part != null && part.toString().isNotEmpty)
-                  .join(' '))
-          .toString(),
-      "nationalId": widget.callBackValue['username'] ??
-          widget.callBackValue['custom_id_number'] ??
-          '',
-      "englishName": [
-        widget.callBackValue['englishFirstName'],
-        widget.callBackValue['englishSecondName'],
-        widget.callBackValue['englishThirdName'],
-        widget.callBackValue['englishLastName']
-      ].where((part) => part != null && part.toString().isNotEmpty).join(' '),
-      "gender": localizations.translate(widget.callBackValue['gender'] ?? ''),
-      "nationality": widget.callBackValue['custom_nationality'] ??
-          widget.callBackValue['nationality'] ??
-          '',
+      "fullName": [
+        getFirstAvailableValue(['first_name', 'firstName']),
+        getFirstAvailableValue(['middle_name', 'secondName']),
+        getFirstAvailableValue(['last_name', 'lastName'])
+      ].where((part) => part.toString().isNotEmpty).join(' '),
+      "nationalId": getFirstAvailableValue([
+        'username',
+        'custom_id_number',
+        'iqamaNumber',
+        'PersonId',
+      ]),
+      "englishName": getFirstAvailableValue([
+                'fullname_en',
+              ]) !=
+              ''
+          ? getFirstAvailableValue([
+              'fullname_en',
+              'englishFirstName',
+              'englishSecondName',
+              'englishThirdName',
+              'englishLastName',
+            ])
+          : [
+              getFirstAvailableValue(['englishFirstName']),
+              getFirstAvailableValue(['englishSecondName']),
+              getFirstAvailableValue(['englishThirdName']),
+              getFirstAvailableValue(['englishLastName'])
+            ].where((part) => part.toString().isNotEmpty).join(' '),
+      "gender": localizations.translate(getFirstAvailableValue(['gender'])),
+      "nationality": getFirstAvailableValue([
+        'custom_nationality',
+        'nationality',
+        'nationalityDesc',
+      ]),
     };
 
     Map<String, String> idInfo = {
-      // "iqamaNumber": widget.callBackValue['custom_id_number']?.toString() ??
-      //     widget.callBackValue['iqamaNumber']?.toString() ??
-      //     widget.callBackValue['PersonId']?.toString() ??
-      //     '',
-      "issuePlace": widget.callBackValue['iqamaIssuePlaceDesc'] ??
-          widget.callBackValue['idIssuePlace'] ??
-          '',
-      "issueDateG": widget.callBackValue['iqamaIssueDateG'] ??
-          widget.callBackValue['idIssueDateG'] ??
-          '',
-      "expiryDateG": widget.callBackValue['iqamaExpiryDateG'] ??
-          widget.callBackValue['idExpiryDateG'] ??
-          '',
-      "issueDateH": widget.callBackValue['iqamaIssueDateH'] ??
-          widget.callBackValue['idIssueDate'] ??
-          '',
-      "expiryDateH": widget.callBackValue['iqamaExpiryDateH'] ??
-          widget.callBackValue['idExpiryDate'] ??
-          '',
+      // "iqamaNumber": getFirstAvailableValue([
+      //   'custom_id_number', 'iqamaNumber', 'PersonId',
+      // ]),
+      "issuePlace": getFirstAvailableValue([
+        'iqamaIssuePlaceDesc',
+        'idIssuePlace',
+        'iqamaIssuePlaceCode',
+      ]),
+      "issueDateG": getFirstAvailableValue([
+        'iqamaIssueDateG',
+        'idIssueDateG',
+      ]),
+      "expiryDateG": getFirstAvailableValue([
+        'iqamaExpiryDateG',
+        'idExpiryDateG',
+      ]),
+      "issueDateH": getFirstAvailableValue([
+        'iqamaIssueDateH',
+        'idIssueDate',
+      ]),
+      "expiryDateH": getFirstAvailableValue([
+        'iqamaExpiryDateH',
+        'idExpiryDate',
+      ]),
     };
 
     Map<String, String> birthInfo = {
-      "birthDateG": widget.callBackValue['birth_date'] ??
-          widget.callBackValue['dateOfBirthG'] ??
-          '',
-      "birthDateH": widget.callBackValue['dateOfBirthH'] ?? '',
+      "birthDateG": getFirstAvailableValue([
+        'birth_date',
+        'dateOfBirthG',
+      ]),
+      "birthDateH": getFirstAvailableValue([
+        'dateOfBirthH',
+      ]),
     };
 
     Map<String, String> contactInfo = {
-      "phone": widget.callBackValue['phone'] ??
-          widget.callBackValue['mobile_no'] ??
-          '',
-      "email": widget.callBackValue['email'] ?? '',
-      "address": widget.callBackValue['location'] ??
-          widget.callBackValue['address'] ??
-          '',
-      "postalCode": widget.callBackValue['postalCode'] ?? '',
+      "phone": getFirstAvailableValue([
+        'phone',
+        'mobile_no',
+      ]),
+      "email": getFirstAvailableValue([
+        'email',
+      ]),
+      "address": getFirstAvailableValue([
+        'location',
+        'address',
+      ]),
+      "postalCode": getFirstAvailableValue([
+        'postalCode',
+      ]),
     };
     final uiProvider = Provider.of<UiProvider>(context);
     final userProvider =

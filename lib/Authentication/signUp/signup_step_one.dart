@@ -70,7 +70,7 @@ class _SignUpStepOneState extends State<SignUpStepOne> {
   @override
   void initState() {
     super.initState();
-    _nationalIDTextController.text = "2179073586";
+    // _nationalIDTextController.text = "2179073586";
   }
 
   resetForm() {

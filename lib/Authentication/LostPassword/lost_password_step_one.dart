@@ -36,8 +36,8 @@ class _LostPasswordStepOneState extends State<LostPasswordStepOne> {
   @override
   void initState() {
     super.initState();
-    _usernameTextController.text = "2179073586";
-    _phoneNumberController.text = "2179073586";
+    // _usernameTextController.text = "2179073586";
+    // _phoneNumberController.text = "2179073586";
   }
 
   @override
