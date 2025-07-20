@@ -207,7 +207,6 @@ class _SignupStepThreeState extends State<SignupStepThree> {
                       color: Colors.red,
                     ),
                   ),
-
                   Text(
                     error,
                     style: TextStyle(color: customColors.primary, fontSize: 18),
@@ -254,10 +253,15 @@ class _SignupStepThreeState extends State<SignupStepThree> {
                                     );
                                   },
                                 );
-                                Navigator.of(context).pushReplacement(
+                                // Navigator.of(context).pushReplacement(
+                                //   MaterialPageRoute(
+                                //     builder: (context) => const LoginForm(),
+                                //   ),
+                                // );
+                                Navigator.of(context).pushAndRemoveUntil(
                                   MaterialPageRoute(
-                                    builder: (context) => const LoginForm(),
-                                  ),
+                                      builder: (context) => const LoginForm()),
+                                  (Route<dynamic> route) => false,
                                 );
                               } catch (ex) {
                                 await showDialog(

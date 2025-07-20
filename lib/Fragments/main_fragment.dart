@@ -22,6 +22,7 @@ import 'package:lsc/Pages/Contact/contact_us.dart';
 import 'package:lsc/Pages/ElectronicDocs/electronic_docs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lsc/Pages/shorieh_bot_page.dart';
+import 'package:lsc/Authentication/login_form.dart';
 
 import '../Models/app_colors.dart';
 import '../Providers/app_localizations.dart';
@@ -444,6 +445,13 @@ class _MainFragmentState extends State<MainFragment> {
                             notiProvider.resetNotifications();
 
                             userProvider.logout();
+
+                            // Navigate to login screen and clear the stack
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                  builder: (_) => const LoginForm()),
+                              (Route<dynamic> route) => false,
+                            );
                           },
                           leading: const Icon(PhosphorIcons.sign_out_fill),
                           title: Text(localizations.translate('sign-out')),

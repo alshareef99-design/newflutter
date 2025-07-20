@@ -13,6 +13,7 @@ import 'package:lsc/Widgets/ui_setting_changer.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../Fragments/main_fragment.dart';
 import '../Models/app_colors.dart';
 import '../Providers/app_localizations.dart';
 import '../Providers/noti_provider.dart';
@@ -179,11 +180,23 @@ class _LoginFormState extends State<LoginForm> {
                                       listen: false)
                                   .notificationService;
                           await notificationService.initializeNotifications();
+                          setState(() {
+                            isLoading = false;
+                          });
                           userProvider.loginUser(
                               res["user"],
                               res["subscription"],
                               res["token"],
                               res["responseMessage"]);
+
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (_) => MainFragment(
+                                indexToStart: userProvider.isSubscribed ? 0 : 0,
+                              ),
+                            ),
+                            (route) => false,
+                          );
                         } catch (ex) {
                           setState(
                             () {
