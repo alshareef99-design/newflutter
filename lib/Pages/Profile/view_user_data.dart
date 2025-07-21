@@ -39,6 +39,13 @@ class _ViewUserDataState extends State<ViewUserData> {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
 
+    // Helper to remove empty fields
+    Map<String, String> filterEmptyFields(Map<String, String> input) {
+      return Map.fromEntries(
+        input.entries.where((e) => e.value.trim().isNotEmpty),
+      );
+    }
+
     Map<String, String> userData = {
       "fullName": [
         getFirstAvailableValue(['first_name', 'firstName']),
@@ -52,22 +59,22 @@ class _ViewUserDataState extends State<ViewUserData> {
         'PersonId',
       ]),
       "englishName": getFirstAvailableValue([
-                'fullname_en',
-              ]) !=
-              ''
+        'fullname_en',
+      ]) !=
+          ''
           ? getFirstAvailableValue([
-              'fullname_en',
-              'englishFirstName',
-              'englishSecondName',
-              'englishThirdName',
-              'englishLastName',
-            ])
+        'fullname_en',
+        'englishFirstName',
+        'englishSecondName',
+        'englishThirdName',
+        'englishLastName',
+      ])
           : [
-              getFirstAvailableValue(['englishFirstName']),
-              getFirstAvailableValue(['englishSecondName']),
-              getFirstAvailableValue(['englishThirdName']),
-              getFirstAvailableValue(['englishLastName'])
-            ].where((part) => part.toString().isNotEmpty).join(' '),
+        getFirstAvailableValue(['englishFirstName']),
+        getFirstAvailableValue(['englishSecondName']),
+        getFirstAvailableValue(['englishThirdName']),
+        getFirstAvailableValue(['englishLastName'])
+      ].where((part) => part.toString().isNotEmpty).join(' '),
       "gender": localizations.translate(getFirstAvailableValue(['gender'])),
       "nationality": getFirstAvailableValue([
         'custom_nationality',
@@ -75,6 +82,7 @@ class _ViewUserDataState extends State<ViewUserData> {
         'nationalityDesc',
       ]),
     };
+    userData = filterEmptyFields(userData);
 
     Map<String, String> idInfo = {
       // "iqamaNumber": getFirstAvailableValue([
@@ -102,6 +110,7 @@ class _ViewUserDataState extends State<ViewUserData> {
         'idExpiryDate',
       ]),
     };
+    idInfo = filterEmptyFields(idInfo);
 
     Map<String, String> birthInfo = {
       "birthDateG": getFirstAvailableValue([
@@ -112,6 +121,7 @@ class _ViewUserDataState extends State<ViewUserData> {
         'dateOfBirthH',
       ]),
     };
+    birthInfo = filterEmptyFields(birthInfo);
 
     Map<String, String> contactInfo = {
       "phone": getFirstAvailableValue([
@@ -129,11 +139,12 @@ class _ViewUserDataState extends State<ViewUserData> {
         'postalCode',
       ]),
     };
+    contactInfo = filterEmptyFields(contactInfo);
     final uiProvider = Provider.of<UiProvider>(context);
     final userProvider =
-        Provider.of<PermissionsProvider>(context, listen: true);
+    Provider.of<PermissionsProvider>(context, listen: true);
     final notiProvider =
-        Provider.of<NotificationProvider>(context, listen: false);
+    Provider.of<NotificationProvider>(context, listen: false);
     final customColors = Theme.of(context).extension<AppColors>()!;
     const double cardMarginBottom = 10;
     Widget getSection(String title, Map<String, String> items) {
@@ -169,7 +180,7 @@ class _ViewUserDataState extends State<ViewUserData> {
                 height: cardMarginBottom,
               ),
               ...items.entries.map(
-                (entry) => Container(
+                    (entry) => Container(
                   padding: const EdgeInsets.all(8),
                   margin: const EdgeInsets.only(bottom: cardMarginBottom),
                   child: TextFieldViewOnly(
@@ -186,22 +197,26 @@ class _ViewUserDataState extends State<ViewUserData> {
 
     return Column(
       children: [
-        getSection("personalInfo", userData)
-            .animate(delay: const Duration(milliseconds: 80))
-            .fade(duration: 400.ms)
-            .slideY(begin: 0.1, curve: Curves.easeOut),
-        getSection("idInfo", idInfo)
-            .animate(delay: const Duration(milliseconds: 160))
-            .fade(duration: 400.ms)
-            .slideY(begin: 0.1, curve: Curves.easeOut),
-        getSection("birthInfo", birthInfo)
-            .animate(delay: const Duration(milliseconds: 240))
-            .fade(duration: 400.ms)
-            .slideY(begin: 0.1, curve: Curves.easeOut),
-        getSection("contactInfo", contactInfo)
-            .animate(delay: const Duration(milliseconds: 240))
-            .fade(duration: 400.ms)
-            .slideY(begin: 0.1, curve: Curves.easeOut),
+        if (userData.isNotEmpty)
+          getSection("personalInfo", userData)
+              .animate(delay: const Duration(milliseconds: 80))
+              .fade(duration: 400.ms)
+              .slideY(begin: 0.1, curve: Curves.easeOut),
+        if (idInfo.isNotEmpty)
+          getSection("idInfo", idInfo)
+              .animate(delay: const Duration(milliseconds: 160))
+              .fade(duration: 400.ms)
+              .slideY(begin: 0.1, curve: Curves.easeOut),
+        if (birthInfo.isNotEmpty)
+          getSection("birthInfo", birthInfo)
+              .animate(delay: const Duration(milliseconds: 240))
+              .fade(duration: 400.ms)
+              .slideY(begin: 0.1, curve: Curves.easeOut),
+        if (contactInfo.isNotEmpty)
+          getSection("contactInfo", contactInfo)
+              .animate(delay: const Duration(milliseconds: 240))
+              .fade(duration: 400.ms)
+              .slideY(begin: 0.1, curve: Curves.easeOut),
       ],
     );
   }

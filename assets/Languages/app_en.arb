@@ -223,7 +223,7 @@
   "fullName": "Full Name",
   "englishName": "English Name",
   "iqamaNumber": "Residence Number" ,
-
+  "no_notifications": "No notifications found",
   "phone": "Phone",
   "address": "Address",
   "postalCode": "Postal Code",
