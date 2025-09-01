@@ -2,17 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
+import 'package:lsc/Models/drop_down_item.dart';
 import 'package:lsc/Models/ticket.dart';
 import 'package:lsc/Pages/Contact/ticket_details.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Tunnels/other_apis.dart';
+import 'package:lsc/Widgets/custom_app_bar.dart';
+import 'package:lsc/Widgets/drop_down_items.dart';
+import 'package:lsc/Widgets/global_container.dart';
+import 'package:lsc/Widgets/text_field_without_icon.dart';
 import 'package:provider/provider.dart';
 import 'package:lsc/Widgets/default_button.dart' as custom_btn;
 
 class ContactUsPage extends StatefulWidget {
-  final AdvancedDrawerController controller;
-  const ContactUsPage({super.key, required this.controller});
+  final AdvancedDrawerController? controller;
+  const ContactUsPage({super.key,  this.controller});
 
   @override
   State<ContactUsPage> createState() => _ContactUsPageState();
@@ -75,7 +80,8 @@ class _ContactUsPageState extends State<ContactUsPage> {
     final isAR = Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      appBar: CustomAppBar(title: 'contact-us'.tr,),
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       floatingActionButton: FloatingActionButton(
         shape: const CircleBorder(),
         onPressed: () {
@@ -83,86 +89,31 @@ class _ContactUsPageState extends State<ContactUsPage> {
         },
         child: const Icon(Icons.add),
       ),
-      body: Container(
-        decoration: BoxDecoration(
-          color: !uiProvider.isDarkMode ? colors.secondary : colors.tertiaryBG,
-        ),
-        child: Column(
-          children: [
-            Directionality(
-              textDirection: isAR ? TextDirection.ltr : TextDirection.rtl,
-              child: Container(
-                padding: const EdgeInsets.only(
-                    left: 15, right: 15, top: 50, bottom: 15),
-                child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      IconButton(
-                        icon: const Icon(
-                          Icons.menu,
-                          color: Colors.white,
-                        ),
-                        onPressed: () => widget.controller.showDrawer(),
-                      ),
-                      Text(
-                        loc.translate('contact-us'),
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'santo'),
-                      ),
-                      IconButton(
-                        padding: EdgeInsets.zero,
-                        icon: const Icon(
-                          Icons.add_circle_outline,
-                          size: 31,
-                          color: Colors.white,
-                        ),
-                        onPressed: _openAddSheet,
-                      )
-                    ]),
+      body: GlobalContainer(
+
+        child: loading
+            ? Center(
+                child: CircularProgressIndicator(
+                    color: colors.primaryText))
+            : Column(
+                children: [
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: tickets.isEmpty
+                        ? Center(
+                            child: Text(loc.translate('noData'),
+                                style: TextStyle(
+                                    color: colors.primaryText)))
+                        : ListView.builder(
+                            itemCount: tickets.length,
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 16),
+                            itemBuilder: (c, i) =>
+                                _ticketCard(tickets[i], colors, loc),
+                          ),
+                  )
+                ],
               ),
-            ),
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.only(bottom: 5, right: 16, left: 16),
-                decoration: ShapeDecoration(
-                  color: colors.primaryH,
-                  shape: const RoundedRectangleBorder(
-                    side: BorderSide(width: .5, color: Color(0xFF344054)),
-                    borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(15),
-                        topRight: Radius.circular(15)),
-                  ),
-                ),
-                child: loading
-                    ? Center(
-                        child: CircularProgressIndicator(
-                            color: colors.primaryText))
-                    : Column(
-                        children: [
-                          const SizedBox(height: 10),
-                          Expanded(
-                            child: tickets.isEmpty
-                                ? Center(
-                                    child: Text(loc.translate('noData'),
-                                        style: TextStyle(
-                                            color: colors.primaryText)))
-                                : ListView.builder(
-                                    itemCount: tickets.length,
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 16),
-                                    itemBuilder: (c, i) =>
-                                        _ticketCard(tickets[i], colors, loc),
-                                  ),
-                          )
-                        ],
-                      ),
-              ),
-            )
-          ],
-        ),
       ),
     );
   }
@@ -179,11 +130,12 @@ class _ContactUsPageState extends State<ContactUsPage> {
         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
+          color: Colors.white,
           gradient: getCardGradient(context),
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: colors.primarySh.withOpacity(.1),
+              color: colors.tertiaryBG.withOpacity(.1),
               blurRadius: 6,
               offset: const Offset(0, 3),
             ),
@@ -235,46 +187,42 @@ class _ContactUsPageState extends State<ContactUsPage> {
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        //    color: colors.tertiaryBG,
+          color: Colors.white,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(children: [
-        TextField(
+        TextFieldWithoutIcon(
           controller: _subjectController,
-          decoration:
-              InputDecoration(labelText: loc.translate('ticketSubject')),
+          text: 'ticketSubject'.tr, onTextChange: (){},
+/*          decoration:
+              InputDecoration(labelText: loc.translate('ticketSubject')),*/
         ),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
-          value: _priority,
-          decoration:
-              InputDecoration(labelText: loc.translate('ticketPriority')),
-          items: ["مستوى عالي", "متوسط", "منخفض"]
-              .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-              .toList(),
-          onChanged: (v) {
+        DropDownItems(
+          initialValue: _priority??'',
+          title:'ticketPriority'.tr ,
+          items: ["مستوى عالي", "متوسط", "منخفض"].map((e) => DropDownItem(name: e,data: e, id: e)).toList(),
+          onChange: (v) {
             setState(() => _priority = v);
-          },
+          }, onSave: (v){},
         ),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
-          value: _inquiryType, 
-          decoration:
-               InputDecoration(labelText: loc.translate('customInquiryType')),
-          items: [ "اضافة استشارة(اذكر عدد الاستشارات المطلوبة)", "مبيعات", "اقتراح", "شكوى", "دعم فني", "أخرى"]
-              .map((e) => DropdownMenuItem(
-                  value: e, child: Text(translateCategoryNameString(ctx, e))))
-              .toList(),
-          onChanged: (v) {
+        DropDownItems(
+          initialValue: _inquiryType??'',
+          title:'customInquiryType'.tr ,
+          items:  [ "اضافة استشارة(اذكر عدد الاستشارات المطلوبة)", "مبيعات", "اقتراح", "شكوى", "دعم فني", "أخرى"].map((e) => DropDownItem(name: e,data: e, id: e)).toList(),
+          onChange: (v) {
             setState(() => _inquiryType = v);
-          },
+          }, onSave: (v){},
         ),
+
         const SizedBox(height: 8),
-        TextField(
+
+        TextFieldWithoutIcon(
           controller: _descController,
-          maxLines: 4,
-          decoration:
-              InputDecoration(labelText: loc.translate('ticketDescription')),
+          text: 'ticketDescription'.tr,
+          minLines: 4, onTextChange: (v){},
+
         ),
         const SizedBox(height: 10),
         custom_btn.DefaultButton(

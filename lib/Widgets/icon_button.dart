@@ -38,48 +38,35 @@ class _DefaultButtonWithIconState extends State<DefaultButtonWithIcon> {
     final uiProvider = Provider.of<UiProvider>(context);
     return Directionality(
       textDirection: uiProvider.isAr ? TextDirection.rtl : TextDirection.ltr,
-      child: Container(
-        width: MediaQuery.of(context).size.width,
-        height: 50,
-        margin: widget.margin,
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: widget.btnSHColor,
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-              spreadRadius: 0,
-            )
-          ],
+      child: ElevatedButton.icon(
+        onPressed: () => widget.onTap(),
+        icon: Icon(
+          widget.icon,
+          color: widget.iconColor,
         ),
-        child: ElevatedButton.icon(
-          onPressed: () => widget.onTap(),
-          icon: Icon(
-            widget.icon,
-            color: widget.iconColor,
-          ),
-          style: ButtonStyle(
-            shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-              RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+        style: ButtonStyle(minimumSize: WidgetStateProperty.all<Size>(
+         Size(double.infinity, 52)
+        ),
+          shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
-            shadowColor:
-                WidgetStateProperty.all(widget.btnSHColor.withOpacity(.5)),
-            backgroundColor: WidgetStateProperty.resolveWith((states) =>
-                states.contains(WidgetState.pressed)
-                    ? widget.btnColor
-                    : widget.btnColor),
           ),
-          label: Text(
-            widget.text,
-            style: TextStyle(
-              fontFamily: uiProvider.fontFamily,
-              color: widget.textColor,
-              fontWeight: FontWeight.bold,
-              fontSize: widget.textSize,
-              overflow: TextOverflow.ellipsis,
-            ),
+          shadowColor:
+              WidgetStateProperty.all(widget.btnSHColor.withOpacity(.5)),
+          backgroundColor: WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.pressed)
+                  ? widget.btnColor
+                  : widget.btnColor),
+        ),
+        label: Text(
+          widget.text,
+          style: TextStyle(
+            fontFamily: uiProvider.fontFamily,
+            color: widget.textColor,
+            fontWeight: FontWeight.bold,
+            fontSize: widget.textSize,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ),

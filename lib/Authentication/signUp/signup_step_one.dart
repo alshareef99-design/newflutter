@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lsc/Authentication/login_form.dart';
 import 'package:lsc/Authentication/signUp/signup_step_two.dart';
 import 'package:lsc/Pages/Profile/view_user_data.dart';
+import 'package:lsc/Widgets/background_auth.dart';
 import 'package:lsc/Widgets/count_down_timer.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:lsc/Widgets/text_field_without_icon.dart';
@@ -89,175 +90,171 @@ class _SignUpStepOneState extends State<SignUpStepOne> {
     return Scaffold(
       backgroundColor: customColors.tertiaryBG,
       resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          reverse: true,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 30,
+      body: BackgroundAuth(child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(
+            height: 30,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          Container(
+            width: 135,
+            height: 135,
+            margin: const EdgeInsets.only(
+              bottom: 30,
+            ),
+            padding: const EdgeInsets.all(10),
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+            ),
+            child: Image.asset('assets/Images/logo_mini.png'),
+          ),
+          verificationCode != ""
+              ? Column(
             children: [
+              Text(
+                localizations.translate('verification_code'),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: customColors.primaryText,
+                ),
+              ),
+              const SizedBox(
+                height: 15,
+              ),
+              Text(
+                verificationCode,
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w600,
+                  color: customColors.secondary,
+                ),
+              ),
+              const SizedBox(
+                height: 15,
+              ),
+              CountdownTimer(
+                minutes: 2,
+                startTime: timerStartTime,
+                completeText:
+                localizations.translate('verification_complete'),
+                recallID: request_id,
+                onTimeEnded: resetForm,
+                onRejected: (value) {
+                  setState(() {
+                    error = isAR
+                        ? "تم رفض التحقق من الرقم الهوية"
+                        : "Nafath Verification was rejected.";
+                    verificationCode = "";
+                  });
+                },
+                onCallback: (value) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => SignupStepTwo(
+                            callBackValue: value,
+                            RequestID: request_id),
+                      ),
+                    );
+                  });
+                },
+              ),
+              const SizedBox(height: 60),
+            ],
+          )
+              : Column(
+            children: [
+              Text(
+                localizations.translate('Signup'),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: customColors.primaryText,
+                ),
+              ),
               const SizedBox(
                 height: 30,
               ),
-              Container(
-                width: 135,
-                height: 135,
-                margin: const EdgeInsets.only(
-                  bottom: 30,
-                ),
-                padding: const EdgeInsets.all(10),
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                ),
-                child: Image.asset('assets/Images/logo_mini.png'),
+              TextFieldWithoutIcon(
+                text: localizations.translate('idNumber'),
+                controller: _nationalIDTextController,
+                onTextChange: (value) {},
               ),
-              verificationCode != ""
-                  ? Column(
-                      children: [
-                        Text(
-                          localizations.translate('verification_code'),
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                            color: customColors.primaryText,
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 15,
-                        ),
-                        Text(
-                          verificationCode,
-                          style: TextStyle(
-                            fontSize: 36,
-                            fontWeight: FontWeight.w600,
-                            color: customColors.secondary,
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 15,
-                        ),
-                        CountdownTimer(
-                          minutes: 2,
-                          startTime: timerStartTime,
-                          completeText:
-                              localizations.translate('verification_complete'),
-                          recallID: request_id,
-                          onTimeEnded: resetForm,
-                          onRejected: (value) {
-                            setState(() {
-                              error = isAR
-                                  ? "تم رفض التحقق من الرقم الهوية"
-                                  : "Nafath Verification was rejected.";
-                              verificationCode = "";
-                            });
-                          },
-                          onCallback: (value) {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => SignupStepTwo(
-                                      callBackValue: value,
-                                      RequestID: request_id),
-                                ),
-                              );
-                            });
-                          },
-                        ),
-                        const SizedBox(height: 60),
-                      ],
-                    )
-                  : Column(
-                      children: [
-                        Text(
-                          localizations.translate('Signup'),
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                            color: customColors.primaryText,
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 30,
-                        ),
-                        TextFieldWithoutIcon(
-                          text: localizations.translate('idNumber'),
-                          controller: _nationalIDTextController,
-                          onTextChange: (value) {},
-                        ),
-                        const SizedBox(height: 15),
-                        Text(
-                          error,
-                          style: TextStyle(
-                            color: customColors.danger,
-                          ),
-                        ),
-                        const SizedBox(height: 15),
-                        isLoading
-                            ? CircularProgressIndicator(
-                                color: customColors.secondary)
-                            : DefaultButton(
-                                text: localizations.translate('Verify'),
-                                btnColor: customColors.secondary,
-                                btnSHColor: customColors.secondaryH,
-                                onTap: () async {
-                                  setState(() {
-                                    isLoading = true;
-                                    error = "";
-                                  });
-                                  final SharedPreferences prefs =
-                                      await SharedPreferences.getInstance();
-                                  try {
-                                    Map<String, dynamic> res =
-                                        await Authorization.verify(
-                                            _nationalIDTextController.text);
-                                    await prefs.setString(
-                                        "request_id", res["request_id"]);
-                                    await prefs.setString("verificationCode",
-                                        res["verification_code"]);
-                                    setState(
-                                      () {
-                                        isLoading = false;
-                                        timerStartTime = DateTime.now();
-                                        verificationCode =
-                                            res["verification_code"];
-                                        request_id = res["request_id"];
-                                      },
-                                    );
-                                  } catch (ex) {
-                                    if (ex.toString().contains("Nafath API")) {
-                                      setState(
-                                        () {
-                                          isLoading = false;
-                                          timerStartTime = DateTime.now();
-                                          verificationCode = prefs
-                                              .getString("verificationCode")!;
-                                          request_id =
-                                              prefs.getString("request_id")!;
-                                        },
-                                      );
-                                    } else {
-                                      setState(
-                                        () {
-                                          error = ex.toString();
-                                          isLoading = false;
-                                        },
-                                      );
-                                    }
-                                  }
-                                },
-                              ),
-                      ],
-                    ),
-              const SizedBox(height: 20),
-              GestureDetector(
-                onTap: () {
-                  Navigator.of(context).pushReplacement(MaterialPageRoute(
-                      builder: (context) => const LoginForm()));
+              const SizedBox(height: 15),
+              Text(
+                error,
+                style: TextStyle(
+                  color: customColors.danger,
+                ),
+              ),
+              const SizedBox(height: 15),
+              isLoading
+                  ? CircularProgressIndicator(
+                  color: customColors.secondary)
+                  : DefaultButton(
+                text: localizations.translate('Verify'),
+                btnColor: customColors.secondary,
+                btnSHColor: customColors.secondaryH,
+                onTap: () async {
+                  setState(() {
+                    isLoading = true;
+                    error = "";
+                  });
+                  final SharedPreferences prefs =
+                  await SharedPreferences.getInstance();
+                  try {
+                    Map<String, dynamic> res =
+                    await Authorization.verify(
+                        _nationalIDTextController.text);
+                    await prefs.setString(
+                        "request_id", res["request_id"]);
+                    await prefs.setString("verificationCode",
+                        res["verification_code"]);
+                    setState(
+                          () {
+                        isLoading = false;
+                        timerStartTime = DateTime.now();
+                        verificationCode =
+                        res["verification_code"];
+                        request_id = res["request_id"];
+                      },
+                    );
+                  } catch (ex) {
+                    if (ex.toString().contains("Nafath API")) {
+                      setState(
+                            () {
+                          isLoading = false;
+                          timerStartTime = DateTime.now();
+                          verificationCode = prefs
+                              .getString("verificationCode")!;
+                          request_id =
+                          prefs.getString("request_id")!;
+                        },
+                      );
+                    } else {
+                      setState(
+                            () {
+                          error = ex.toString();
+                          isLoading = false;
+                        },
+                      );
+                    }
+                  }
                 },
-                child: Text(
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          GestureDetector(
+            onTap: () {
+              Navigator.of(context).pushReplacement(MaterialPageRoute(
+                  builder: (context) => const LoginForm()));
+            },
+            child: Row(
+              children: [
+                Text(
                   localizations.translate("HaveAcc"),
                   style: TextStyle(
                     color: customColors.secondaryText,
@@ -265,15 +262,23 @@ class _SignUpStepOneState extends State<SignUpStepOne> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
-              Container(
-                margin: const EdgeInsets.only(top: 50),
-                child: const UiSettingChanger(),
-              )
-            ],
+                Text(
+                  localizations.translate("signInBtn"),
+                  style: TextStyle(
+                    color: customColors.primary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+          Container(
+            margin: const EdgeInsets.only(top: 50),
+            child: const UiSettingChanger(),
+          )
+        ],
+      ))
     );
   }
 }

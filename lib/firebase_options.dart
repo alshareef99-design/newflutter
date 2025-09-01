@@ -40,19 +40,19 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyADRUIQ0K1-6Q0CxnaNPVD84VvCv9jV_dQ',
-    appId: '1:616905889028:android:51389f72290ff2635b6c51',
-    messagingSenderId: '616905889028',
-    projectId: 'lsc-musanadah',
-    storageBucket: 'lsc-musanadah.firebasestorage.app',
-  );
+      apiKey: 'AIzaSyCe6ztYXu6Xe5istUD46U9JjOT4GojYNH4',
+      appId: '1:524003725039:android:91526bfef971112887951a',
+      messagingSenderId: '524003725039',
+      projectId: 'com.naif.lsc',
+      storageBucket: 'lsc-app-925ac.firebasestorage.app',
+      );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDSzq2LuLshur7U_H23-bGJgYCfBBA-MqQ',
-    appId: '1:616905889028:ios:667e9f22431259215b6c51',
-    messagingSenderId: '616905889028',
-    projectId: 'lsc-musanadah',
-    storageBucket: 'lsc-musanadah.firebasestorage.app',
-    iosBundleId: 'com.saleh.app',
-  );
+      apiKey: 'AIzaSyA1aAdIgunaS8oy7mAeX_HfOy_MzI9ZMiY',
+      appId: '1:524003725039:ios:f1de6ec7f7473ee587951a',
+      messagingSenderId: '524003725039',
+      projectId: 'lsc-app-925ac',
+      storageBucket: 'lsc-app-925ac.firebasestorage.app',
+      iosBundleId: 'com.naif.lsc',
+      );
 }

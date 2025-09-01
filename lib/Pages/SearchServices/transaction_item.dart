@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Models/requests.dart';
+import 'package:lsc/Pages/Services/service_details_page.dart';
 import 'package:lsc/Providers/app_localizations.dart';
+import 'package:lsc/Widgets/icon_view.dart';
 
 class TransactionItem extends StatelessWidget {
   final Requests request;
@@ -35,7 +38,8 @@ class TransactionItem extends StatelessWidget {
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            gradient: getCardGradient(context),
+            color: Colors.white,
+            //  gradient: getCardGradient(context),
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
@@ -45,15 +49,25 @@ class TransactionItem extends StatelessWidget {
               ),
             ],
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(18.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          padding: const EdgeInsets.all(18.0).copyWith(bottom: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IntrinsicHeight(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    Container(
+                      width: 6,
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          color: customColors.primary),
+                    ),
+                    SizedBox(
+                      width: 10,
+                    ),
                     Expanded(
+                      flex: 10,
                       child: Text(
                         request.title ?? localizations.translate("no_title"),
                         style: TextStyle(
@@ -67,92 +81,154 @@ class TransactionItem extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: statusColor,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        request.status ?? 'Unknown',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                    Expanded(
+                      flex: 5,
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: BoxDecoration(
+                          color: statusColor.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          request.status ?? 'Unknown',
+                          style: TextStyle(
+                            color: statusColor,
+                            fontSize: 18,
+                            height: 1,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  '${localizations.translate("request_id")}: ${request.name}',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: customColors.secondaryText,
+              ),
+              const SizedBox(height: 10),
+              Divider(
+                color: customColors.primaryBG,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child:
+                            buildViewData(Icons.person_outlined, request.name)),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${localizations.translate("created_on")}: $creationDate',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: customColors.secondaryText,
-                  ),
-                ),
-
-                // Display customCategoryPath if available
-                if (request.customCategoryPath != null &&
-                    request.customCategoryPath!.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: customColors.secondary.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: customColors.secondary.withOpacity(0.3) ??
-                            Colors.grey,
-                        width: 0.5,
-                      ),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: buildViewData(
+                          Icons.calendar_month_outlined, creationDate,
+                          color: customColors.primary),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.folder_outlined,
-                              size: 14,
+                  ),
+                  TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                ServiceDetailsPage(request: request),
+                          ),
+                        );
+                      },
+                      child: Text(localizations.translate("viewDetails"),
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: customColors.secondary)))
+                ],
+              ),
+
+              /*   const SizedBox(height: 4),
+              Text(
+                '${localizations.translate("created_on")}: $creationDate',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: customColors.secondaryText,
+                ),
+              ),
+
+              // Display customCategoryPath if available
+              if (request.customCategoryPath != null &&
+                  request.customCategoryPath!.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: customColors.secondary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: customColors.secondary.withOpacity(0.3) ??
+                          Colors.grey,
+                      width: 0.5,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.folder_outlined,
+                            size: 14,
+                            color: customColors.secondary,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            localizations.translate("category_path"),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
                               color: customColors.secondary,
                             ),
-                            const SizedBox(width: 6),
-                            Text(
-                              localizations.translate("category_path"),
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: customColors.secondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        _buildCategoryPathWidget(
-                          request.customCategoryPath!,
-                          customColors,
-                        ),
-                      ],
-                    ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      _buildCategoryPathWidget(
+                        request.customCategoryPath!,
+                        customColors,
+                      ),
+                    ],
                   ),
-                ],
-              ],
-            ),
+                ),
+              ],*/
+            ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget buildViewData(icon, title, {Color? color}) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconView(
+          icon: icon,
+          color: color,
+        ),
+        const SizedBox(
+          width: 5,
+        ),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 14,
+                // color: customColors.secondaryText,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

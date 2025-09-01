@@ -42,7 +42,7 @@ class _StatusItemState extends State<StatusItem> {
         style: const TextStyle(
           color: Colors.black,
           fontSize: 14,
-          fontFamily: 'santo',
+          
           fontWeight: FontWeight.w600,
           letterSpacing: 0.50,
         ),

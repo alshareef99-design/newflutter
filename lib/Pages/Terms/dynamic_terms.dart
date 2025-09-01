@@ -6,16 +6,18 @@ import 'package:lsc/Models/terms_data.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Tunnels/other_apis.dart';
+import 'package:lsc/Widgets/custom_app_bar.dart';
+import 'package:lsc/Widgets/global_container.dart';
 import 'package:provider/provider.dart';
 
 class DynamicTermsPage extends StatefulWidget {
-  final AdvancedDrawerController controller;
+  final AdvancedDrawerController? controller;
   final String termName;
   final String titleKey; // key for localization title to show in app bar
 
   const DynamicTermsPage(
       {super.key,
-      required this.controller,
+       this.controller,
       required this.termName,
       required this.titleKey});
 
@@ -63,51 +65,11 @@ class _DynamicTermsPageState extends State<DynamicTermsPage> {
     }
 
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          color: !uiProvider.isDarkMode
-              ? customColors.secondary
-              : customColors.tertiaryBG,
-        ),
+      appBar: CustomAppBar(title: localizations.translate(widget.titleKey),),
+      body: GlobalContainer(
+
         child: Column(
           children: [
-            Directionality(
-              textDirection: isAR ? TextDirection.ltr : TextDirection.rtl,
-              child: Container(
-                padding: const EdgeInsets.only(
-                    left: 15, right: 15, top: 50, bottom: 15),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                      onPressed: () => widget.controller.showDrawer(),
-                      icon: ValueListenableBuilder<AdvancedDrawerValue>(
-                        valueListenable: widget.controller,
-                        builder: (_, value, __) {
-                          return AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 250),
-                            child: Icon(
-                              value.visible ? Icons.clear : Icons.menu,
-                              key: ValueKey<bool>(value.visible),
-                              color: Colors.white,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    Text(
-                      localizations.translate(widget.titleKey),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontFamily: 'santo',
-                        fontWeight: FontWeight.w600,
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            ),
             Expanded(
               child: Container(
                 padding: const EdgeInsets.all(16),

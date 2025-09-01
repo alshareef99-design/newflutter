@@ -47,10 +47,12 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color secondarySh;
   final Color success;
   final Color successSh;
+  final Color hintPrimary;
+  final Color backgroundF ;
 
 
-
-  const AppColors({
+  const AppColors( {
+    required this.hintPrimary,
     required this.danger,
     required this.warning,
     required this.success,
@@ -73,6 +75,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.secondaryText,
     required this.tertiaryText,
     required this.onPrimary,
+    required this.backgroundF,
 
   });
 

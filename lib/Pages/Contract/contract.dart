@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
 import 'package:flutter_html/flutter_html.dart';
+import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Models/contract_data.dart';
 import 'package:lsc/Models/subsription.dart';
@@ -13,7 +14,9 @@ import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Providers/user_provider.dart';
 import 'package:lsc/Tunnels/auth.dart';
 import 'package:lsc/Tunnels/other_apis.dart';
+import 'package:lsc/Widgets/custom_app_bar.dart';
 import 'package:lsc/Widgets/default_button.dart' as custom_btn;
+import 'package:lsc/Widgets/global_container.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:signature/signature.dart';
@@ -22,8 +25,8 @@ import 'package:lsc/Widgets/custom_alert_dialog.dart';
 import 'package:lsc/Fragments/main_fragment.dart';
 
 class MyContractPage extends StatefulWidget {
-  final AdvancedDrawerController controller;
-  const MyContractPage({super.key, required this.controller});
+  final AdvancedDrawerController? controller;
+  const MyContractPage({super.key,  this.controller});
 
   @override
   State<MyContractPage> createState() => _MyContractPageState();
@@ -109,81 +112,10 @@ class _MyContractPageState extends State<MyContractPage> {
     }
 
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          color: !uiProvider.isDarkMode
-              ? customColors.secondary
-              : customColors.tertiaryBG,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Directionality(
-              textDirection: isAR ? TextDirection.ltr : TextDirection.rtl,
-              child: Container(
-                padding: const EdgeInsets.only(
-                    left: 15, right: 15, top: 50, bottom: 15),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        widget.controller.showDrawer();
-                      },
-                      icon: ValueListenableBuilder<AdvancedDrawerValue>(
-                        valueListenable: widget.controller,
-                        builder: (_, value, __) {
-                          return AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 250),
-                            child: Semantics(
-                              label: 'Menu',
-                              onTapHint: 'expand drawer',
-                              child: Icon(
-                                value.visible ? Icons.clear : Icons.menu,
-                                key: ValueKey<bool>(value.visible),
-                                color: Colors.white,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        localizations.translate('my-contract'),
-                        textAlign: TextAlign.right,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
-                          fontFamily: 'santo',
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.all(0),
-                padding: const EdgeInsets.only(bottom: 5, right: 16, left: 16),
-                decoration: ShapeDecoration(
-                  color: customColors.primaryH,
-                  shape: const RoundedRectangleBorder(
-                    side: BorderSide(width: 0.50, color: Color(0xFF344054)),
-                    borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(15),
-                        topRight: Radius.circular(15)),
-                  ),
-                ),
-                child: _buildBody(context, customColors, localizations,
-                    userProvider, uiProvider),
-              ),
-            ),
-          ],
-        ),
+      appBar: CustomAppBar(title: 'my-contract'.tr,),
+      body: GlobalContainer(
+        child: _buildBody(context, customColors, localizations,
+            userProvider, uiProvider),
       ),
     );
   }
@@ -230,6 +162,7 @@ class _MyContractPageState extends State<MyContractPage> {
     }
 
     return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(horizontal: 15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -2,9 +2,13 @@ import 'dart:io';
 
 import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lsc/Helper/utilities.dart';
+import 'package:lsc/Widgets/MyContainer.dart';
+import 'package:lsc/Widgets/svg_view.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 import 'package:lsc/Widgets/view_file.dart';
@@ -133,24 +137,26 @@ class _FileUploadState extends State<FileUpload> {
       );
     }
 
-    return GestureDetector(
+    return MyContainer(
       onTap: pickImage,
-      child: DottedBorder(
-        color: customColors.primaryText,
-        padding: const EdgeInsets.all(5),
-        dashPattern: const [10, 5],
-        radius: const Radius.circular(4),
-        strokeWidth: .5,
-        child: SizedBox(
-          width: 148,
-          height: 145,
-          child: _imageFile != null
-              ? ViewFile(target: _imageFile!, text: widget.text)
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (widget.text != null) ...[
-                      Text(
+      decoration: BoxDecoration(
+        gradient: getCardGradient(context),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: customColors.hintPrimary)
+      ),
+      child: SizedBox(
+        width: 148,
+        height: 145,
+        child: _imageFile != null
+            ? ViewFile(target: _imageFile!, text: widget.text)
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SvgView('document-upload'),
+                  if (widget.text != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Text(
                         widget.text!,
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -161,37 +167,37 @@ class _FileUploadState extends State<FileUpload> {
                           letterSpacing: 0.10,
                         ),
                       ),
-                      const SizedBox(
-                        height: 5,
-                      ),
-                    ],
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        widget.isRequired
-                            ? const Icon(
-                                Icons.star,
-                                color: Colors.red,
-                                size: 10,
-                              )
-                            : const SizedBox(),
-                        Text(
-                          localizations.translate("documentupload"),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: customColors.primaryText.withOpacity(.6),
-                            fontSize: 14,
-                            fontFamily: uiProvider.fontFamily,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.10,
-                          ),
-                        ),
-                      ],
+                    ),
+                    const SizedBox(
+                      height: 5,
                     ),
                   ],
-                ),
-        ),
+               /*   Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      widget.isRequired
+                          ? const Icon(
+                              Icons.star,
+                              color: Colors.red,
+                              size: 10,
+                            )
+                          : const SizedBox(),
+                      Text(
+                        localizations.translate("documentupload"),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: customColors.primaryText.withOpacity(.6),
+                          fontSize: 14,
+                          fontFamily: uiProvider.fontFamily,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 0.10,
+                        ),
+                      ),
+                    ],
+                  ),*/
+                ],
+              ),
       ),
     );
   }

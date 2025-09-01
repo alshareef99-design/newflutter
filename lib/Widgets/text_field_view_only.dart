@@ -7,13 +7,13 @@ import '../Models/app_colors.dart';
 import '../Providers/ui_provider.dart';
 
 class TextFieldViewOnly extends StatefulWidget {
-  final String text;
+  final String? text;
   final String value;
   final double height;
 
   const TextFieldViewOnly({
     super.key,
-    required this.text,
+     this.text,
     required this.value,
     this.height = 48,
   });
@@ -48,25 +48,32 @@ class _TextFieldViewOnlyState extends State<TextFieldViewOnly> {
             fontFamily: uiProvider.fontFamily,
           ),
           filled: true,
-          fillColor: customColors.primaryH.withOpacity(.7),
+          fillColor: customColors.backgroundF,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14.0),
             borderSide: BorderSide(
-              color: customColors.primaryText,
+              color: customColors.hintPrimary,
               width: 1.0,
             ),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14.0),
             borderSide: BorderSide(
-              color: customColors.primaryText,
+              color: customColors.hintPrimary,
+              width: 1.0,
+            ),
+          ),
+          disabledBorder:OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14.0),
+            borderSide: BorderSide(
+              color: customColors.hintPrimary,
               width: 1.0,
             ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14.0),
             borderSide: BorderSide(
-              color: customColors.primaryText,
+              color: customColors.hintPrimary,
               width: 1.0,
             ),
           ),

@@ -9,10 +9,12 @@ class DefaultButton extends StatefulWidget {
   final Function onTap;
   final Color btnColor;
   final Color btnSHColor;
+  final Color? textColor;
   final double paddingBottom;
   final double textSize;
   final double btnHeight;
   final bool isEnabled;
+  final bool isExpanded;
 
   const DefaultButton({
     super.key,
@@ -21,9 +23,10 @@ class DefaultButton extends StatefulWidget {
     required this.btnColor,
     required this.btnSHColor,
     this.isEnabled = true,
-    this.textSize = 14,
+    this.isExpanded = true,
+    this.textSize = 18,
     this.btnHeight = 50,
-    this.paddingBottom = 5,
+    this.paddingBottom = 5,  this.textColor,
   });
 
   @override
@@ -35,7 +38,7 @@ class _DefaultButtonState extends State<DefaultButton> {
   Widget build(BuildContext context) {
     final uiProvider = Provider.of<UiProvider>(context);
     return Container(
-      width: MediaQuery.of(context).size.width,
+      width:widget.isExpanded?  MediaQuery.of(context).size.width:null,
       height: widget.btnHeight,
       margin:
           EdgeInsets.fromLTRB(0, widget.paddingBottom, 0, widget.paddingBottom),
@@ -54,7 +57,7 @@ class _DefaultButtonState extends State<DefaultButton> {
         style: ButtonStyle(
           shape: WidgetStateProperty.all<RoundedRectangleBorder>(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
           ),
           shadowColor: WidgetStateProperty.all(widget.btnColor.withOpacity(.5)),
@@ -68,7 +71,7 @@ class _DefaultButtonState extends State<DefaultButton> {
           widget.text,
           style: TextStyle(
             fontFamily: uiProvider.fontFamily,
-            color: Colors.white,
+            color:widget.textColor?? Colors.white,
             fontWeight: FontWeight.bold,
             fontSize: widget.textSize,
           ),

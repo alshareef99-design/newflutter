@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:lsc/Widgets/drop_down_items.dart';
+import 'package:lsc/Widgets/svg_view.dart';
 import 'package:lsc/Widgets/text_field_without_icon.dart';
 import 'package:provider/provider.dart';
 
@@ -56,7 +58,7 @@ class _ServiceSearchFormState extends State<ServiceSearchForm> {
       child: SingleChildScrollView(
         child: Container(
           decoration: ShapeDecoration(
-            color: customColors.tertiaryBG,
+            color: Colors.white,
             shape: RoundedRectangleBorder(
               side: const BorderSide(width: 0.50, color: Color(0x14344054)),
               borderRadius: BorderRadius.circular(21),
@@ -69,12 +71,18 @@ class _ServiceSearchFormState extends State<ServiceSearchForm> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  Center(child: Container(width: 60,height: 5,decoration: BoxDecoration(
+                    color: customColors.hintPrimary,
+                    borderRadius: BorderRadius.circular(10)
+                  ),)),
+                  const SizedBox(height: 10,),
                   Directionality(
                     textDirection:
                         uiProvider.isAr ? TextDirection.rtl : TextDirection.ltr,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        SizedBox(width: 40,),
                         Text(
                           localizations.translate("search"),
                           textAlign: TextAlign.right,
@@ -89,10 +97,7 @@ class _ServiceSearchFormState extends State<ServiceSearchForm> {
                           onTap: () {
                             Navigator.pop(context, widget.formSate);
                           },
-                          child: Icon(
-                            PhosphorIcons.x,
-                            color: customColors.primaryText,
-                          ),
+                          child: const SvgView('close'),
                         ),
                       ],
                     ),
@@ -188,17 +193,17 @@ class _ServiceSearchFormState extends State<ServiceSearchForm> {
                 ],
               ),
               DefaultButton(
-                text: localizations.translate("search"),
+                text: localizations.translate("apply"),
                 onTap: handleSubmit,
                 btnColor: customColors.secondary,
                 btnSHColor: customColors.secondaryH,
               ),
-              DefaultButton(
+           /*   DefaultButton(
                 text: localizations.translate("cancel"),
                 onTap: cancleSearch,
                 btnColor: customColors.primary,
                 btnSHColor: customColors.primarySh,
-              ),
+              ),*/
             ],
           ),
         ),

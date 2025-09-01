@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:intl/intl.dart' as formats;
+import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/paid_invoices.dart';
 import 'package:lsc/Widgets/icon_button.dart';
+import 'package:lsc/Widgets/icon_view.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -37,16 +39,8 @@ class _PaidInvoiceItemState extends State<PaidInvoiceItem> {
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: !uiProvider.isDarkMode
-                ? [customColors.secondaryBG, customColors.tertiaryBG]
-                : [
-                    customColors.primaryText.withOpacity(.9),
-                    customColors.primaryText.withOpacity(.7)
-                  ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: getCardGradient(context) ,
+          border: Border.all(color: customColors.hintPrimary),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
@@ -57,28 +51,75 @@ class _PaidInvoiceItemState extends State<PaidInvoiceItem> {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(18.0),
+          padding: const EdgeInsets.all(15.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  if(widget.invoice.item=='الذهبية'||widget.invoice.item=='gold')
+                  Image.asset('assets/Images/image_sub.png',height: 66,)
+                  else Image.asset('assets/Images/silver_icon.png',height: 66,),
+                  SizedBox(width: 10,),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.invoice.item,
+                        style: TextStyle(
+                          color: !uiProvider.isDarkMode
+                              ? customColors.primary
+                              : customColors.tertiaryBG,
+                          fontFamily: uiProvider.fontFamily,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        "${widget.invoice.total.toString()} ${widget.invoice.currency}",
+                        style: TextStyle(
+                          color: !uiProvider.isDarkMode
+                              ? customColors.secondaryText
+                              : customColors.tertiaryBG.withOpacity(.8),
+                          fontFamily: uiProvider.fontFamily,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 20,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+
+              Divider(color: OldLightMode.hintPrimary,),
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Flexible(
-                    child: Text(
-                      widget.invoice.item,
-                      style: TextStyle(
-                        color: !uiProvider.isDarkMode
-                            ? customColors.primaryText
-                            : customColors.tertiaryBG,
-                        fontFamily: uiProvider.fontFamily,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 20,
-                        overflow: TextOverflow.ellipsis,
+
+
+                  Row(
+                    children: [
+                      IconView(icon:Icons.calendar_month_outlined,color: customColors.primary,),
+                      const SizedBox(width: 5,),
+                      Text(
+                        formats.DateFormat(
+                                'dd-MMM-yyyy', uiProvider.isAr ? 'ar' : 'en')
+                            .format(
+                                DateTime.parse(widget.invoice.creation.toString())),
+                        style: TextStyle(
+                          color: !uiProvider.isDarkMode
+                              ? customColors.secondaryText
+                              : customColors.tertiaryBG.withOpacity(.8),
+                          fontFamily: uiProvider.fontFamily,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
                   SizedBox(
                     width: 120,
                     child: DefaultButtonWithIcon(
@@ -96,38 +137,8 @@ class _PaidInvoiceItemState extends State<PaidInvoiceItem> {
                           ? customColors.secondary.withOpacity(.8)
                           : customColors.tertiaryBG.withOpacity(.8),
                       icon: PhosphorIcons.printer,
+                      textSize: 18,
                       margin: const EdgeInsets.all(0),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "${widget.invoice.total.toString()} ${widget.invoice.currency}",
-                    style: TextStyle(
-                      color: !uiProvider.isDarkMode
-                          ? customColors.secondaryText
-                          : customColors.tertiaryBG.withOpacity(.8),
-                      fontFamily: uiProvider.fontFamily,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 18,
-                    ),
-                  ),
-                  Text(
-                    formats.DateFormat(
-                            'dd-MMM-yyyy', uiProvider.isAr ? 'ar' : 'en')
-                        .format(
-                            DateTime.parse(widget.invoice.creation.toString())),
-                    style: TextStyle(
-                      color: !uiProvider.isDarkMode
-                          ? customColors.secondaryText
-                          : customColors.tertiaryBG.withOpacity(.8),
-                      fontFamily: uiProvider.fontFamily,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 18,
                     ),
                   ),
                 ],

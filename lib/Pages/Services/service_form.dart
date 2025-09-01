@@ -136,6 +136,7 @@ class _ServiceFormState extends State<ServiceForm> {
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             widget.item.notes != null
                 ? DottedBorder(
@@ -158,8 +159,17 @@ class _ServiceFormState extends State<ServiceForm> {
             const SizedBox(
               height: 15,
             ),
+            Text(
+              localizations.translate("requestName"),
+              style: TextStyle(
+                color: customColors.primaryText,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 5,),
             TextFieldWithoutIcon(
-              text: localizations.translate("requestName"),
+              hint: localizations.translate("requestName"),
               controller: widget.requestName,
               onTextChange: (aa) {
                 setState(() {
@@ -170,8 +180,17 @@ class _ServiceFormState extends State<ServiceForm> {
             const SizedBox(
               height: 10,
             ),
+            Text(
+              localizations.translate("requestDetails"),
+              style: TextStyle(
+                color: customColors.primaryText,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 5,),
             TextAreaWithoutIcon(
-              text: localizations.translate("requestDetails"),
+              hint: localizations.translate("requestDetails"),
               controller: widget.requestDetails,
               onTextChange: (aa) {
                 setState(() {
@@ -183,8 +202,18 @@ class _ServiceFormState extends State<ServiceForm> {
               height: 10,
             ),
             widget.isConsulting
-                ? Column(
+                ? Column(crossAxisAlignment: CrossAxisAlignment.start,
+
                     children: [
+                      Text(
+                        localizations.translate("consultationType"),
+                        style: TextStyle(
+                          color: customColors.primaryText,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(height: 5,),
                       DropDownItems(
                           onChange: (value) {
                             widget.consultingType.text = value;
@@ -222,6 +251,15 @@ class _ServiceFormState extends State<ServiceForm> {
                         const SizedBox(
                           height: 10,
                         ),
+                        Text(
+                          localizations.translate("requestedDateTime"),
+                          style: TextStyle(
+                            color: customColors.primaryText,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 5,),
                         Directionality(
                           textDirection: uiProvider.isAr
                               ? TextDirection.ltr
@@ -230,7 +268,7 @@ class _ServiceFormState extends State<ServiceForm> {
                             firstDate: DateTime.now(),
                             lastDate:
                                 DateTime.now().add(const Duration(days: 60)),
-                            label: localizations.translate("requestedDateTime"),
+                            hint: localizations.translate("requestedDateTime"),
                             controller: widget.consultingDate,
                           ),
                         ),
@@ -241,6 +279,7 @@ class _ServiceFormState extends State<ServiceForm> {
                         const SizedBox(
                           height: 5,
                         ),
+
                         Wrap(
                           spacing: 8.0,
                           runSpacing: 8.0,
@@ -286,39 +325,50 @@ class _ServiceFormState extends State<ServiceForm> {
                     ],
                   )
                 : const SizedBox(),
-            Wrap(
-              spacing: 15,
+            SizedBox(height: 10,),
+            Text(
+              localizations.translate("attachFiles"),
+              style: TextStyle(
+                color: customColors.primaryText,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 10,),
+            GridView.count(
+             physics: NeverScrollableScrollPhysics(),
+              shrinkWrap: true,
+              crossAxisSpacing: 5,
+              mainAxisSpacing: 5,
+              crossAxisCount: 3,childAspectRatio: 0.9,
               children: [
                 ...widget.item.fileNames.map(
-                  (ele) => Padding(
-                    padding: const EdgeInsets.only(top: 15),
-                    child: FileUpload(
-                      text: ele.fileName,
-                      isRequired: ele.isRequired,
-                      isMultiple: ele.isMultiple,
-                      onAdd: (file) {
-                        ServiceCategoryFiles newFile = ServiceCategoryFiles(
-                            fileName: ele.fileName,
-                            isRequired: ele.isRequired,
-                            isMultiple: ele.isMultiple,
-                            file: file);
-                        int existingIndex = widget.files.indexWhere(
-                            (file) => file.fileName == newFile.fileName);
+                  (ele) => FileUpload(
+                    text: ele.fileName,
+                    isRequired: ele.isRequired,
+                    isMultiple: ele.isMultiple,
+                    onAdd: (file) {
+                      ServiceCategoryFiles newFile = ServiceCategoryFiles(
+                          fileName: ele.fileName,
+                          isRequired: ele.isRequired,
+                          isMultiple: ele.isMultiple,
+                          file: file);
+                      int existingIndex = widget.files.indexWhere(
+                          (file) => file.fileName == newFile.fileName);
 
-                        if (existingIndex != -1) {
-                          setState(() {
-                            widget.files[existingIndex] = newFile;
-                          });
-                        } else {
-                          setState(() {
-                            widget.files.add(newFile);
-                          });
-                        }
+                      if (existingIndex != -1) {
                         setState(() {
-                          widget.reCheck();
+                          widget.files[existingIndex] = newFile;
                         });
-                      },
-                    ),
+                      } else {
+                        setState(() {
+                          widget.files.add(newFile);
+                        });
+                      }
+                      setState(() {
+                        widget.reCheck();
+                      });
+                    },
                   ),
                 )
               ],

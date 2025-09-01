@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
+import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Models/noti.dart';
 import 'package:lsc/Providers/app_localizations.dart';
@@ -44,7 +45,8 @@ class _NotificationItemState extends State<NotificationItem> {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
       decoration: BoxDecoration(
-        gradient: getNotificationGradient(),
+        color: OldLightMode.itemBackgroundG1Opac,
+       // gradient: getNotificationGradient(),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(

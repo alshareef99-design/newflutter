@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
+import 'package:lsc/Constants/colors_schema.dart';
+import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Pages/SearchServices/service_search_form.dart';
-import 'package:lsc/Pages/Services/insert_new_service.dart';
+import 'package:lsc/Pages/Services/insert_new_service2.dart';
 import 'package:lsc/Pages/SearchServices/transaction_item.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:lsc/Widgets/icon_button.dart';
+import 'package:lsc/Widgets/unsubsicribe_view.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -20,8 +23,10 @@ import 'package:lsc/Pages/Services/service_details_page.dart';
 
 class ServicesTabs extends StatefulWidget {
   final bool withSearch;
+  final bool withTabs;
 
-  const ServicesTabs({super.key, required this.withSearch});
+  const ServicesTabs(
+      {super.key, required this.withSearch, this.withTabs = false});
 
   @override
   State<ServicesTabs> createState() => ServicesTabsState();
@@ -125,29 +130,88 @@ class ServicesTabsState extends State<ServicesTabs> {
         Provider.of<PermissionsProvider>(context, listen: true);
     final localizations = AppLocalizations.of(context)!;
     final customColors = Theme.of(context).extension<AppColors>()!;
-
-    return Padding(
+    if (!widget.withTabs) return _buildContent(localizations, customColors);
+    return Container(
+      height: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Action Buttons (New Service / Search)
-          _buildActionButtons(
-              context, localizations, customColors, userProvider),
-          const SizedBox(height: 2),
-          _buildCategoryChips(customColors),
-          const SizedBox(
-            height: 16,
-          ),
-          // Status Tabs
-          _buildStatusTabs(localizations, customColors),
-          const SizedBox(height: 10),
-          // Content (List, Loading, or Error)
-          Expanded(
-            child: _buildContent(localizations, customColors),
-          ),
-        ],
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: !uiProvider.isDarkMode
+              ? [
+                  OldLightMode.newprimaryBG,
+                  OldLightMode.newprimaryBG,
+                  customColors.primaryH,
+                  // customColors.primaryH
+                ]
+              : [customColors.primaryH, customColors.secondaryBG],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
       ),
+      child: !userProvider.isSubscribed
+          ? UnsubscribeView()
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 10),
+                _buildStatusTabs(localizations, customColors),
+                const SizedBox(height: 10),
+                OrderSearchBar(
+                  onTap: () async {
+                    final searchResult = await showModalBottomSheet(
+                      context: context,
+                      useRootNavigator: true,
+                      isScrollControlled: true,
+                      builder: (_) => ServiceSearchForm(
+                        formSate: _searchKeys,
+                      ),
+                    );
+                    if (searchResult != null && searchResult is Map) {
+                      _searchKeys = Map<String, dynamic>.from(searchResult);
+                      _fetchTransactions(
+                        _statuses[_selectedIndex],
+                        searchKeys: _searchKeys,
+                      );
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+                if (userProvider.isSubscribed)
+                  DefaultButtonWithIcon(
+                    btnColor: customColors.secondary,
+                    btnSHColor: customColors.secondarySh,
+                    icon: PhosphorIcons.plus,
+                    textColor: Colors.white,
+                    text: localizations.translate("newServiceBtn"),
+                    onTap: () async {
+                      To(InsertNewService());
+                      /*  final result = await showModalBottomSheet(
+                  context: context,
+                  useRootNavigator: true,
+                  isScrollControlled: true,
+                  backgroundColor: customColors.secondaryBG,
+                  builder: (_) => SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.85,
+                    child: const InsertNewService(),
+                  ),
+                );
+                // Refresh list if a new service was possibly created
+                if (result != null) {
+                  _fetchTransactions(_statuses[_selectedIndex]);
+                }*/
+                    },
+                  ),
+                // _buildActionButtons(context, localizations, customColors, userProvider),
+                /*    const SizedBox(height: 2),
+          _buildCategoryChips(customColors),*/
+                /* const SizedBox(
+            height: 16,
+          ),*/
+                Expanded(
+                  child: _buildContent(localizations, customColors),
+                ),
+              ],
+            ),
     );
   }
 
@@ -267,59 +331,85 @@ class ServicesTabsState extends State<ServicesTabs> {
   Widget _buildStatusTabs(
       AppLocalizations localizations, AppColors customColors) {
     // Map status to specific icons and colors
-    Map<String, IconData> statusIcons = {
+/*    Map<String, IconData> statusIcons = {
       'New': PhosphorIcons.plus_circle_fill,
       'In Progress': PhosphorIcons.hourglass_medium_fill,
       'Done': PhosphorIcons.check_circle_fill,
       'Cancelled': PhosphorIcons.x_circle_fill,
-    };
+    };*/
 
     // Status-specific colors with higher contrast
-    Map<String, Color> statusColors = {
-      'New': Colors.blue,
-      'In Progress': Colors.amber,
-      'Done': Colors.green,
-      'Cancelled': Colors.red,
-    };
 
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: customColors.primaryBG.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(16),
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(4.0),
-        child: GNav(
-          selectedIndex: _selectedIndex,
-          onTabChange: _onTabChange,
-          backgroundColor: Colors.transparent,
-          color: customColors.primaryText,
-          tabBackgroundColor: customColors.secondaryBG,
-          gap: 8,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          activeColor: Colors.white,
-          tabBorderRadius: 10,
-          curve: Curves.easeOutExpo,
-          duration: const Duration(milliseconds: 300),
-          iconSize: 22,
-          tabMargin: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-          tabs: _statuses
-              .map((status) => GButton(
-                    icon: statusIcons[status] ?? Icons.article,
-                    text: localizations
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+      child: Row(
+        children: _statuses.asMap().entries.map((entry) {
+          final index = entry.key;
+          final status = entry.value;
+          final isSelected = index == _selectedIndex;
+
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => _onTabChange(index),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 3.0),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: isSelected
+                      ? customColors.secondary.withOpacity(0.15)
+                      : Colors.white,
+                  border: Border.all(
+                    color: isSelected
+                        ? customColors.secondary
+                        : Colors.grey.shade300,
+                    width: 1.5,
+                  ),
+                  /*    boxShadow: isSelected
+                      ? [
+                          BoxShadow(
+                            color:
+                                ( customColors.secondary)
+                                    .withOpacity(0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,*/
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    localizations
                         .translate(status.replaceAll(' ', '_').toLowerCase()),
-                    iconActiveColor: Colors.white,
-                    iconColor: statusColors[status] ?? customColors.primaryText,
-                    textColor: Colors.white,
-                    backgroundColor: statusColors[status]?.withOpacity(0.8) ??
-                        customColors.secondary.withOpacity(0.8),
-                    rippleColor: statusColors[status]?.withOpacity(0.2) ??
-                        customColors.secondary.withOpacity(0.2),
-                    hoverColor: statusColors[status]?.withOpacity(0.1) ??
-                        customColors.secondary.withOpacity(0.1),
-                  ))
-              .toList(),
-        ),
+                    style: TextStyle(
+                      color: isSelected
+                          ? customColors.secondary
+                          : customColors.primaryText,
+                      fontSize: 13,
+                      fontWeight:
+                          isSelected ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }
@@ -345,7 +435,10 @@ class ServicesTabsState extends State<ServicesTabs> {
       );
     } else {
       inner = ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
+        physics: widget.withTabs
+            ? AlwaysScrollableScrollPhysics()
+            : const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
         itemCount: _filteredRequests.length,
         padding: const EdgeInsets.only(top: 10, bottom: 10),
         itemBuilder: (context, index) {
@@ -375,10 +468,74 @@ class ServicesTabsState extends State<ServicesTabs> {
       child: inner is ListView
           ? inner
           : ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
+              physics: widget.withTabs
+                  ? const AlwaysScrollableScrollPhysics()
+                  : const NeverScrollableScrollPhysics(),
+              shrinkWrap: true,
               padding: EdgeInsets.zero,
               children: [SizedBox(height: 400, child: inner)],
             ),
+    );
+  }
+}
+
+class OrderSearchBar extends StatelessWidget {
+  final VoidCallback onTap;
+  const OrderSearchBar({super.key, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: IgnorePointer(
+        ignoring: true,
+        child: Row(
+          children: [
+            // زر الفلترة
+
+            // حقل البحث
+            Expanded(
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: "searchByRequestNumber".tr,
+                  fillColor: Colors.white,
+                  filled: true,
+                  hintStyle: TextStyle(
+                    color: customColors.tertiaryText,
+                    fontSize: 16,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16), // ✅ الكورنر
+                    borderSide: BorderSide.none, // ✅ بدون خط
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: IconButton(
+                icon: const Icon(Icons.tune, color: Colors.blue),
+                onPressed: () {},
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

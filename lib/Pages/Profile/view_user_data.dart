@@ -153,7 +153,7 @@ class _ViewUserDataState extends State<ViewUserData> {
         padding: const EdgeInsets.all(16),
         child: Container(
           decoration: BoxDecoration(
-            gradient: getCardGradient(context),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
@@ -163,33 +163,44 @@ class _ViewUserDataState extends State<ViewUserData> {
               ),
             ],
           ),
-          child: Column(
-            children: [
-              const SizedBox(
-                height: 20,
-              ),
-              Text(
-                localizations.translate(title),
-                style: TextStyle(
-                  color: customColors.primaryText,
-                  fontFamily: uiProvider.fontFamily,
-                  fontSize: 22,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15),
+            child: Column(
+               crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(
+                  height: 20,
                 ),
-              ),
-              const SizedBox(
-                height: cardMarginBottom,
-              ),
-              ...items.entries.map(
-                    (entry) => Container(
-                  padding: const EdgeInsets.all(8),
-                  margin: const EdgeInsets.only(bottom: cardMarginBottom),
-                  child: TextFieldViewOnly(
-                    text: localizations.translate(entry.key),
-                    value: entry.value,
+                Text(
+                  localizations.translate(title),
+                  style: TextStyle(
+                    color: customColors.primaryText,
+                    fontFamily: uiProvider.fontFamily,
+                    fontSize: 22,
                   ),
                 ),
-              )
-            ],
+                const SizedBox(
+                  height: cardMarginBottom,
+                ),
+                ...items.entries.map(
+                      (entry) => Container(
+                    padding: const EdgeInsets.all(8),
+                    margin: const EdgeInsets.only(bottom: cardMarginBottom),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(localizations.translate(entry.key),style: TextStyle(fontSize: 16,fontWeight: FontWeight.w700),),
+                        SizedBox(height: 8,),
+                        TextFieldViewOnly(
+                         // text: localizations.translate(entry.key),
+                          value: entry.value,
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              ],
+            ),
           ),
         ),
       );

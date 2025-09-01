@@ -7,7 +7,7 @@ import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:lsc/Widgets/meeting_countdown_timer.dart';
-import 'livekit_call_page.dart';
+import 'meeting_page.dart';
 import 'package:lsc/Tunnels/other_apis.dart';
 
 class MeetingPreJoinPage extends StatefulWidget {
@@ -92,7 +92,7 @@ class _MeetingPreJoinPageState extends State<MeetingPreJoinPage> {
 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => LiveKitCallPage(
+          builder: (_) => MeetingPage(
             roomUrl: roomUrl,
             token: token,
           ),

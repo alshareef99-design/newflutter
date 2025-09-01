@@ -9,6 +9,8 @@ import 'package:lsc/Providers/noti_provider.dart';
 import 'package:lsc/Providers/notification_service.dart';
 import 'package:lsc/Providers/user_provider.dart';
 import 'package:lsc/Tunnels/other_apis.dart';
+import 'package:lsc/Widgets/custom_app_bar.dart';
+import 'package:lsc/Widgets/global_container.dart';
 import 'package:provider/provider.dart';
 
 import '../../Helper/noti_repository.dart';
@@ -82,76 +84,42 @@ class _NotificationCenterState extends State<NotificationCenter> {
         Provider.of<NotificationProvider>(context, listen: false);
     final localizations = AppLocalizations.of(context)!;
     final customColors = Theme.of(context).extension<AppColors>()!;
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(20),
-          child: Directionality(
-            textDirection:
-                uiProvider.isAr ? TextDirection.rtl : TextDirection.ltr,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  localizations.translate("notifications"),
-                  style: TextStyle(
-                    color: customColors.primaryText,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(
-                  child: GestureDetector(
-                    onTap: () {
-                      Navigator.of(context).pop();
-                    },
-                    child: Icon(
-                      PhosphorIcons.x_bold,
-                      color: customColors.primaryText,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+    return Scaffold(
+      appBar: CustomAppBar(title: localizations.translate("notifications"),),
+      body: GlobalContainer(child: isLoading
+          ? Center(
+        child: CircularProgressIndicator(
+          color: customColors.primaryText,
+        ),
+      )
+          : notifications.isEmpty
+          ? Center(
+        child: Text(
+          localizations.translate("no_notifications"),
+          style: TextStyle(
+            color: customColors.secondaryText,
+            fontSize: 16,
           ),
         ),
-        Expanded(
-          child: isLoading
-              ? Center(
-                  child: CircularProgressIndicator(
-                    color: customColors.primaryText,
-                  ),
-                )
-              : notifications.isEmpty
-                  ? Center(
-                      child: Text(
-                        localizations.translate("no_notifications"),
-                        style: TextStyle(
-                          color: customColors.secondaryText,
-                          fontSize: 16,
-                        ),
-                      ),
-                    )
-                  : ListView.builder(
-                      scrollDirection: Axis.vertical,
-                      itemCount: notifications.length,
-                      cacheExtent: 9999,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      itemBuilder: (BuildContext context, int index) {
-                        return GestureDetector(
-                          onTap: () async {
-                            if (!notifications[index].isRead) {
-                              await _markAsRead(notifications[index]);
-                            }
-                          },
-                          child: NotificationItem(
-                            item: notifications[index],
-                          ),
-                        );
-                      },
-                    ),
-        )
-      ],
+      )
+          : ListView.builder(
+        scrollDirection: Axis.vertical,
+        itemCount: notifications.length,
+        cacheExtent: 9999,
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        itemBuilder: (BuildContext context, int index) {
+          return GestureDetector(
+            onTap: () async {
+              if (!notifications[index].isRead) {
+                await _markAsRead(notifications[index]);
+              }
+            },
+            child: NotificationItem(
+              item: notifications[index],
+            ),
+          );
+        },
+      ),)
     );
   }
 }

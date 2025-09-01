@@ -1,9 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:lsc/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class UiProvider extends ChangeNotifier {
-  Locale _locale = const Locale('ar');
+  Locale? _locale ;
 
-  Locale get locale => _locale;
+  Locale? get locale => _locale;
+  bool get isLangSet => prefs.containsKey('language');
+
+
+  UiProvider(){
+    if(prefs.containsKey('language')){
+      _locale =Locale( prefs.getString('language')!);
+      notifyListeners();
+    };
+  }
 
   ThemeMode _themeMode = ThemeMode.light;
 
@@ -23,5 +34,8 @@ class UiProvider extends ChangeNotifier {
   void changeLanguage(Locale newLocale) {
     _locale = newLocale;
     notifyListeners();
+    Future.delayed(const Duration(milliseconds: 150),() {
+      notifyListeners();
+    },);
   }
 }

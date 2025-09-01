@@ -1,0 +1,2 @@
+C:/Users/moha-/Desktop/bbb/lsc-flutter/android/app/.cxx/Debug/4c5b3w2t/x86_64/CMakeFiles/edit_cache.dir
+C:/Users/moha-/Desktop/bbb/lsc-flutter/android/app/.cxx/Debug/4c5b3w2t/x86_64/CMakeFiles/rebuild_cache.dir

@@ -8,13 +8,14 @@ import '../Providers/ui_provider.dart';
 class PasswordTextField extends StatefulWidget {
   final TextEditingController controller;
   final Function onTextChange;
-  final String text;
+  final String? text;
+  final String? hint;
 
   const PasswordTextField(
       {super.key,
       required this.controller,
       required this.onTextChange,
-      required this.text});
+       this.text, this.hint});
 
   @override
   State<PasswordTextField> createState() => _PasswordTextFieldState();
@@ -53,6 +54,7 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
             },
           ),
           labelText: widget.text,
+          hintText: widget.hint,
           labelStyle: TextStyle(
             color: customColors.primaryText,
             fontWeight: FontWeight.w400,
@@ -64,19 +66,22 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
             fontFamily: uiProvider.fontFamily,
           ),
           filled: true,
-          fillColor: customColors.tertiaryBG,
+          fillColor: customColors.backgroundF,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14.0),
+          ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(15.0),
-            borderSide:   BorderSide(
+            borderRadius: BorderRadius.circular(14.0),
+            borderSide: BorderSide(
+              color: customColors.hintPrimary,
               width: 1.0,
-              color: customColors.tertiaryText,
             ),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(15.0),
-            borderSide:   BorderSide(
+            borderRadius: BorderRadius.circular(14.0),
+            borderSide: BorderSide(
+              color: customColors.hintPrimary,
               width: 1.0,
-              color: customColors.tertiaryText,
             ),
           ),
         ),

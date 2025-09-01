@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../Models/app_colors.dart';
 
-const lightTheme = AppColors(
+AppColors get lightTheme => const AppColors(
   danger: LightMode.danger,
   warning: LightMode.warning,
   success: LightMode.success,
@@ -20,9 +20,11 @@ const lightTheme = AppColors(
   secondaryText: LightMode.secondaryText,
   tertiaryText: LightMode.tertiaryText,
   onPrimary: LightMode.onPrimary,
+  hintPrimary: OldLightMode.hintPrimary,
+    backgroundF: LightMode.backgroundF
 );
 
-const darkTheme = AppColors(
+ AppColors get darkTheme => const AppColors(
   danger: DarkMode.danger,
   warning: DarkMode.warning,
   success: DarkMode.success,
@@ -40,6 +42,7 @@ const darkTheme = AppColors(
   secondaryText: DarkMode.secondaryText,
   tertiaryText: DarkMode.tertiaryText,
   onPrimary: DarkMode.onPrimary,
+  hintPrimary: OldLightMode.hintPrimary,backgroundF: LightMode.backgroundF
 );
 
 const Color LogosColor = Color.fromRGBO(92, 123, 185, 1);
@@ -53,16 +56,19 @@ class OldLightMode {
   static const Color primary = Color(0xFF991C20);
   static const Color primarySh = Color(0x1A991C20);
   static const Color secondary = Color(0xFF5978BB);
-  static const Color secondarySh = Color(0x1A5978BB);
+  static const Color secondarySh = Color(0x285A78BB);
   static const Color info = Color(0xFF1976D2);
   static const Color infoSh = Color(0x1A1976D2);
+  static const Color hintPrimary = Color(0xffD3D8E5);
 
   static const Color primaryBG = Color(0xFFFFFFFF);
+  static const Color newprimaryBG = Color(0xFFDCE6F6);
   static const Color secondaryBG = Color(0xFFF5F5F5);
   static const Color tertiaryBG = Color(0xFFFFFFFF);
   static const Color navBar = Color(0xCCFFFFFF);
+  static const Color tabBar = Color(0xCCF7F7F7);
 
-  static const Color primaryH = LogosColor;
+  static const Color primaryH = Color(0xFFF5F5F5);
   static const Color secondaryH = Color(0xFFF5F5F5);
 
   static const Color primaryText = Color(0xFF333333);
@@ -76,10 +82,16 @@ class OldLightMode {
 
   static const Color icon = Color(0xFFFFFFFF);
   static const Color activeIcon = Color(0xFF991C20);
+  static const Color backgroudIcon = Color(0xFFF5E9E9);
 
   static const Color tabHeaderColor = Color(0xFF5978BB);
   static const Color tabRowsColor = Color(0xFFF5F5F5);
   static const Color tabFooterColor = Color(0xFFE0E0E0);
+  static const Color itemBackgroundG1 = Color(0xFF5977BB);
+  static const Color itemBackgroundG2= Color(0xFFA7B4FF);
+
+  static  Color itemBackgroundG1Opac = Color.lerp(itemBackgroundG1, Colors.white, 0.9)!;
+  static  Color itemBackgroundG2Opac= Color.lerp(itemBackgroundG2, Colors.white, 0.9)!;
 }
 
 class DarkMode {
@@ -113,20 +125,21 @@ class DarkMode {
 class LightMode {
   // Alerts (unchanged)
   static const Color danger = Color(0xFFF44336);
-  static const Color warning = Color(0xFFFFC107);
+  static const Color warning = Color(0xFFEB9500);
 
   // Success (slightly adjusted for light mode)
   static const Color success = Color(0xFF388E3C);
   static const Color successSh = Color(0x1A388E3C);
+  static const Color backgroundF = Color(0xFFF9FAFB);
 
   // Primary & Secondary (unchanged, but shades adjusted)
   static const Color primary = Color(0xFFC7282D);
   static const Color primarySh = Color(0x1AC7282D);
-  static const Color secondary = Color(0xFF6F8FD8);
+  static const Color secondary = Color(0xFF5A78BB);
   static const Color secondarySh = Color(0x1A6F8FD8);
 
   // Backgrounds (Light theme)
-  static const Color primaryBG = Color(0xFFFFFFFF); // Pure white
+  static const Color primaryBG = Color(0xFFDCE6F6); // Pure white
   // static const Color secondaryBG =
   //     Color(0xFFF5F5F5); // Light gray (e.g., for cards)
   // static const Color tertiaryBG =
@@ -145,8 +158,7 @@ class LightMode {
   static const Color primaryText = Color(0xFF212121); // Near-black
   static const Color secondaryText = Color(0xFF757575); // Medium gray
   static const Color tertiaryText = Color(0xFF9E9E9E); // Lighter gray
-  static const Color onPrimary =
-      Color(0xFF212121); // White (for text on primary color)
+  static const Color onPrimary = Color(0xFF212121); // White (for text on primary color)
 
   // Icons
   static const Color icon =

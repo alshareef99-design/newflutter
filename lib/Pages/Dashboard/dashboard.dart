@@ -2,10 +2,16 @@ import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:lsc/Constants/colors_schema.dart';
+import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/requests.dart';
+import 'package:lsc/Pages/AvailablePackages/available_packages.dart';
 import 'package:lsc/Pages/Dashboard/services_tabs.dart';
 import 'package:lsc/Pages/Dashboard/statics_container.dart';
+import 'package:lsc/Pages/Services/insert_new_service2.dart';
 import 'package:lsc/Tunnels/services_apis.dart';
+import 'package:lsc/Widgets/MyContainer.dart';
+import 'package:lsc/Widgets/default_button.dart';
+import 'package:lsc/Widgets/svg_view.dart';
 import 'package:provider/provider.dart';
 
 import '../../Models/app_colors.dart';
@@ -65,19 +71,59 @@ class _DashboardState extends State<Dashboard> {
     final customColors = Theme.of(context).extension<AppColors>()!;
 
     return Scaffold(
+      appBar: AppBar(
+        leading: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Image.asset(
+            'assets/Images/logo_mini.png',
+            height: 30,
+            width: 30,
+          ),
+        ),
+        centerTitle: true,
+        title: Text(
+          '${localizations.translate('dashWelcome')},${userProvider.currentUser!.fullName!}',
+          textAlign: TextAlign.right,
+          style: const TextStyle(
+            color: Colors.black,
+            fontSize: 18,
+            //
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        actions: [],
+      ),
       body: Container(
         decoration: BoxDecoration(
-          color: !uiProvider.isDarkMode
+          /*  color: !uiProvider.isDarkMode
               ? customColors.secondary
-              : customColors.tertiaryBG,
+              : customColors.tertiaryBG,*/
+          gradient: LinearGradient(
+            colors: !uiProvider.isDarkMode
+                ? [
+                    OldLightMode.newprimaryBG,
+                    OldLightMode.newprimaryBG,
+                    customColors.primaryH,
+                    // customColors.primaryH
+                  ]
+                : [customColors.primaryH, customColors.secondaryBG],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: customColors.tertiaryText.withOpacity(.15),
+              blurRadius: 10,
+              offset: const Offset(0, -3),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Directionality(
-              textDirection:
-                  uiProvider.isAr ? TextDirection.ltr : TextDirection.rtl,
+            /*      Directionality(
+              textDirection: uiProvider.isAr ? TextDirection.ltr : TextDirection.rtl,
               child: Container(
                 padding: const EdgeInsets.only(
                     left: 15, right: 15, top: 50, bottom: 15),
@@ -106,106 +152,328 @@ class _DashboardState extends State<Dashboard> {
                         },
                       ),
                     ),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            localizations.translate('dashWelcome'),
-                            textAlign: TextAlign.right,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontFamily: 'santo',
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            userProvider.currentUser!.fullName!,
-                            textAlign: TextAlign.right,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 32,
-                              fontFamily: 'santo',
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+
                   ],
                 ),
               ),
-            ),
+            ),*/
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _handleRefresh,
                 color: customColors.secondary,
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.zero,
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.all(0),
-                      padding:
-                          const EdgeInsets.only(bottom: 5, left: 0, right: 0),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: !uiProvider.isDarkMode
-                              ? [
-                                  customColors.primaryBG,
-                                  customColors.secondaryBG
-                                ]
-                              : [
-                                  customColors.primaryH,
-                                  customColors.secondaryBG
-                                ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(24),
-                          topRight: Radius.circular(24),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: customColors.tertiaryText.withOpacity(.15),
-                            blurRadius: 10,
-                            offset: const Offset(0, -3),
-                          ),
-                        ],
+                child: userProvider.isSubscribed
+                    ? BuildContent()
+                    : SingleChildScrollView(
+                        child: BuildContent(),
                       ),
-                      child: Column(
-                        children: [
-                          const SizedBox(height: 16),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
-                            child: StaticsContainer(),
-                          ),
-                          const SizedBox(height: 10),
-                          // Constrain height so inner list can scroll independently
-                          SizedBox(
-                            height: MediaQuery.of(context).size.height * 0.65,
-                            child: ServicesTabs(
-                              key: _servicesTabsKey,
-                              withSearch: false,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
               ),
             )
           ],
         ),
       ),
+    );
+  }
+
+  BuildContent() {
+    return Column(
+      children: [
+        if (!userL.isSubscribed) ...[
+          const SizedBox(height: 16),
+          Container(
+            clipBehavior: Clip.hardEdge,
+            margin: EdgeInsets.symmetric(horizontal: 15),
+            width: double.infinity,
+            decoration: BoxDecoration(
+                image: DecorationImage(
+                    image: AssetImage(
+                      'assets/Images/background_home.png',
+                    ),
+                    fit: BoxFit.fill)),
+            child: Stack(
+              children: [
+                Align(
+                  child: Transform(
+                      transform: Matrix4.translationValues(10, 10, 0),
+                      child: Image.asset(
+                        'assets/Images/logo_home.png',
+                      )),
+                  alignment: AlignmentDirectional.centerEnd,
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    spacing: 20,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'easyProfessionalLegalServicesAndSafe'.tr,
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold),
+                      ),
+                      MyContainer(
+                        onTap: () {
+                          To(AvailablePackages());
+                        },
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(50),
+                            color: Colors.white),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'tryNow'.tr,
+                              style: TextStyle(
+                                  color: customColors.secondary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 18),
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              color: customColors.secondary,
+                              size: 14,
+                            ),
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: EdgeInsets.all(15),
+            clipBehavior: Clip.hardEdge,
+            margin: EdgeInsets.symmetric(horizontal: 15),
+            width: double.infinity,
+            decoration: BoxDecoration(
+                color: OldLightMode.itemBackgroundG1Opac,
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(color: customColors.hintPrimary)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Image.asset('assets/Images/image_home_2.png'),
+                SizedBox(
+                  width: 10,
+                ),
+                Expanded(
+                  child: Column(
+                    spacing: 10,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'requestToConsult'.tr,
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        'requestToConsultMessage'.tr,
+                        style: TextStyle(fontSize: 14),
+                      ),
+                      MyContainer(
+                        onTap: () {
+                          To(AvailablePackages());
+                        },
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(50),
+                            color: customColors.secondary),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'consultNow'.tr,
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16),
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              color: Colors.white,
+                              size: 14,
+                            ),
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 16),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: StaticsContainer(),
+        ),
+        if (userL.isSubscribed)
+          Expanded(
+            child: buildList(),
+          )
+        else
+          buildList(),
+      ],
+    );
+  }
+
+  buildList() {
+    return ListView(
+      physics: userL.isSubscribed
+          ? AlwaysScrollableScrollPhysics()
+          : NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      children: [
+        Column(
+          children: [
+            Container(
+              padding: EdgeInsets.symmetric(vertical: 20, horizontal: 15),
+              decoration: BoxDecoration(
+                //gradient: getCardGradient(context),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: customColors.tertiaryText.withOpacity(.25),
+                    blurRadius: 12,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("startByRequestingYourLegalService".tr,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                      )),
+                  const SizedBox(
+                    height: 15,
+                  ),
+                  GridView.count(
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 0,
+                    mainAxisSpacing: 0,
+                    childAspectRatio: 0.90,
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    children: [
+                      _buildServiceCard(
+                        icon: 'ContractConsultation', //ContractConsultation.svg
+                        title: 'contractConsulting'.tr,
+                        onTap: () {
+                          To(const InsertNewService());
+                        },
+                      ),
+                      _buildServiceCard(
+                        icon: 'LitigationServices', //LitigationServices.svg
+                        title: 'fieldServices'.tr,
+                        onTap: () {
+                          To(const InsertNewService());
+                        },
+                      ),
+                      _buildServiceCard(
+                        icon: 'LegalConsultation',
+                        title: 'legalConsultations'.tr, //LegalConsultation.svg
+                        onTap: () {
+                          To(const InsertNewService());
+                        },
+                      ),
+                      _buildServiceCard(
+                        icon: 'AppointmentBooking',
+                        title: 'datesReservation'.tr, //AppointmentBooking.svg
+                        onTap: () {
+                          To(const InsertNewService());
+                        },
+                      ),
+                      _buildServiceCard(
+                        icon: 'AppealandCassation',
+                        title: 'appealAndCassation'.tr, //AppealandCassation.svg
+                        onTap: () {
+                          To(const InsertNewService());
+                        },
+                      ),
+                      _buildServiceCard(
+                        icon: 'FilingLawsuits',
+                        title: 'fileTheSuits'.tr, //FilingLawsuits.svg
+                        onTap: () {
+                          To(const InsertNewService());
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            // Constrain height so inner list can scroll independently
+            ServicesTabs(
+              key: _servicesTabsKey,
+              withSearch: false,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildServiceCard({
+    required String icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    final lineHeight = (14) * ( 1.2);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Expanded(
+          child: MyContainer(
+            onTap: onTap,
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+                color: const Color(0xFFF8E6E6), // Light pink background
+                shape: BoxShape.circle),
+            child: Center(
+              child: SvgView(
+                icon,
+                size: 50,
+                color: const Color(0xFF8B4513), // Brown icon color
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 5),
+        SizedBox(
+          height: lineHeight*2.2,
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.clip,
+            style: const TextStyle(
+              fontSize: 14,height: 1.2,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,9 +1,12 @@
 import 'package:flutter/animation.dart';
 import 'package:flutter/material.dart';
+import 'package:lsc/Constants/colors_schema.dart';
+import 'package:lsc/Helper/NavigationService.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Models/service_category.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/ui_provider.dart';
+import 'package:lsc/Providers/user_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -91,7 +94,7 @@ LinearGradient getCardGradient(BuildContext context) {
   final uiProvider = Provider.of<UiProvider>(context);
   return LinearGradient(
     colors: !uiProvider.isDarkMode
-        ? [customColors.secondaryBG, customColors.tertiaryBG]
+        ? [OldLightMode.itemBackgroundG1Opac, OldLightMode.itemBackgroundG2Opac]
         : [
             customColors.secondaryBG.withOpacity(.25),
             customColors.secondaryBG.withOpacity(.15)
@@ -155,4 +158,21 @@ String translateCategoryNameString(BuildContext context, String categoryName) {
 
   // For other categories, return the original string
   return categoryName;
+}
+Future To( Widget widget)  {
+  return  Navigator.of(kContext).push(MaterialPageRoute(builder: (BuildContext context) => widget));
+}
+Future toRemoveAll( Widget widget) async {
+  Navigator.pushAndRemoveUntil(NavigationService.navigatorKey.currentContext!, MaterialPageRoute(builder: (context) => widget), (_) => false);
+  //return await Navigator.of(context).push(MaterialPageRoute(builder: (BuildContext context) => widget));
+}
+AppColors get customColors => Theme.of(kContext).extension<AppColors>()!;
+UiProvider get uiProvider => Provider.of<UiProvider>(kContext,listen: false) ;
+UiProvider get uiProviderL => Provider.of<UiProvider>(kContext,) ;
+PermissionsProvider get user => Provider.of<PermissionsProvider>(kContext, listen: false);
+PermissionsProvider get userL => Provider.of<PermissionsProvider>(kContext,);
+
+
+extension Trans on String?{
+  String get tr =>  AppLocalizations.of(kContext)?.translate(this??'')??'' ;
 }

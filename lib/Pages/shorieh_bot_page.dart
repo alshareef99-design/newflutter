@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Providers/app_localizations.dart';
+import 'package:lsc/Widgets/custom_app_bar.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:lsc/Helper/api_helper.dart';
+import 'package:lsc/Widgets/global_container.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
 import 'package:lsc/Providers/ui_provider.dart';
@@ -122,286 +125,222 @@ class _ShoriehBotPageState extends State<ShoriehBotPage> {
     final bool isAR = uiProvider.isAr;
 
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          color: !uiProvider.isDarkMode
-              ? customColors.secondary
-              : customColors.tertiaryBG,
-        ),
+      appBar: CustomAppBar(
+        title: 'shorieh_support'.tr,
+      ),
+      body: GlobalContainer(
         child: Column(
           children: [
-            Directionality(
-              textDirection: isAR ? TextDirection.ltr : TextDirection.rtl,
-              child: Container(
-                padding: const EdgeInsets.only(
-                    left: 15, right: 15, top: 50, bottom: 15),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    if (widget.controller != null)
-                      IconButton(
-                        onPressed: () => widget.controller!.showDrawer(),
-                        icon: ValueListenableBuilder<AdvancedDrawerValue>(
-                          valueListenable: widget.controller!,
-                          builder: (_, value, __) {
-                            return AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 250),
-                              child: Icon(
-                                value.visible ? Icons.clear : Icons.menu,
-                                key: ValueKey<bool>(value.visible),
-                                color: Colors.white,
-                              ),
-                            );
-                          },
-                        ),
-                      )
-                    else
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: Icon(
-                          isAR ? Icons.arrow_forward : Icons.arrow_back,
-                          color: Colors.white,
-                        ),
-                      ),
-                    Text(
-                      localizations.translate('shorieh_support') ??
-                          'Shorieh Support',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontFamily: 'santo',
-                        fontWeight: FontWeight.w600,
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            ),
             Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: customColors.primaryH,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(15),
-                    topRight: Radius.circular(15),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: _messages.isEmpty
-                          ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    'assets/Images/shorieh.jpeg',
-                                    width: 150, // or 300/500 as you like
-                                    height: 150,
-                                    fit: BoxFit.cover,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    localizations.translate(
-                                                'start_conversation') !=
-                                            'start_conversation'
-                                        ? localizations
-                                            .translate('start_conversation')
-                                        : 'Start a conversation',
-                                    style: TextStyle(
-                                      color: customColors.secondaryText,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : ListView.builder(
-                              controller: _scrollController,
-                              padding: const EdgeInsets.all(16),
-                              itemCount: _messages.length,
-                              itemBuilder: (context, index) {
-                                final msg = _messages[index];
-                                final isUser = msg['sender'] == 'user';
-                                return Align(
-                                  alignment: isUser
-                                      ? (isRTL
-                                          ? Alignment.centerRight
-                                          : Alignment.centerRight)
-                                      : (isRTL
-                                          ? Alignment.centerLeft
-                                          : Alignment.centerLeft),
-                                  child: Container(
-                                    constraints: BoxConstraints(
-                                      maxWidth:
-                                          MediaQuery.of(context).size.width *
-                                              0.75,
-                                    ),
-                                    margin: EdgeInsets.only(
-                                      top: 8,
-                                      bottom: 8,
-                                      left: isUser
-                                          ? (isRTL ? 0 : 48)
-                                          : (isRTL ? 48 : 0),
-                                      right: isUser
-                                          ? (isRTL ? 48 : 0)
-                                          : (isRTL ? 0 : 48),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 12),
-                                    decoration: BoxDecoration(
-                                      color: isUser
-                                          ? customColors.secondary
-                                          : Colors.white,
-                                      borderRadius: BorderRadius.circular(16),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.05),
-                                          blurRadius: 5,
-                                          offset: const Offset(0, 2),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Text(
-                                      msg['text'] ?? '',
-                                      style: TextStyle(
-                                        color: isUser
-                                            ? Colors.white
-                                            : customColors.primaryText,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
-                    if (_error != null)
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(8.0),
-                        color: Colors.red.withOpacity(0.1),
-                        child: Text(
-                          _error!,
-                          style: const TextStyle(color: Colors.red),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    Container(
-                      color: customColors.primaryH,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
-                      margin: EdgeInsets.only(
-                          bottom: MediaQuery.of(context).padding.bottom),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+              child: _messages.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Expanded(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(24),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.05),
-                                    blurRadius: 5,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: TextField(
-                                controller: _controller,
-                                enabled: !_isLoading,
-                                decoration: InputDecoration(
-                                  hintText: localizations
-                                              .translate('type_your_message') !=
-                                          'type_your_message'
-                                      ? localizations
-                                          .translate('type_your_message')
-                                      : 'Type your message...',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(24),
-                                    borderSide: BorderSide(
-                                      color: customColors.secondaryText
-                                          .withOpacity(0.2),
-                                    ),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(24),
-                                    borderSide: BorderSide(
-                                      color: customColors.secondaryText
-                                          .withOpacity(0.2),
-                                    ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(24),
-                                    borderSide: BorderSide(
-                                      color: customColors.secondary,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 12,
-                                  ),
-                                  isDense: true,
-                                  suffixIcon: _isLoading
-                                      ? Container(
-                                          width: 24,
-                                          height: 24,
-                                          margin: const EdgeInsets.all(12),
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                              customColors.secondary,
-                                            ),
-                                          ),
-                                        )
-                                      : null,
-                                ),
-                                onSubmitted: (val) {
-                                  if (val.trim().isNotEmpty && !_isLoading) {
-                                    _sendMessage(val.trim());
-                                  }
-                                },
-                                maxLines: 1,
-                                textInputAction: TextInputAction.send,
-                              ),
-                            ),
+                          Image.asset(
+                            'assets/Images/shorieh.jpeg',
+                            width: 150, // or 300/500 as you like
+                            height: 150,
+                            fit: BoxFit.cover,
                           ),
-                          const SizedBox(width: 8),
-                          SizedBox(
-                            height: 48,
-                            width: 48,
-                            child: Material(
-                              color: customColors.secondary,
-                              borderRadius: BorderRadius.circular(16),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(16),
-                                onTap: _isLoading
-                                    ? null
-                                    : () {
-                                        final text = _controller.text.trim();
-                                        if (text.isNotEmpty) {
-                                          _sendMessage(text);
-                                        }
-                                      },
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.send,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
+                          const SizedBox(height: 16),
+                          Text(
+                            localizations.translate(
+                                        'start_conversation') !=
+                                    'start_conversation'
+                                ? localizations
+                                    .translate('start_conversation')
+                                : 'Start a conversation',
+                            style: TextStyle(
+                              color: customColors.secondaryText,
+                              fontSize: 16,
                             ),
                           ),
                         ],
                       ),
+                    )
+                  : ListView.builder(
+                      controller: _scrollController,
+                      padding: const EdgeInsets.all(16),
+                      itemCount: _messages.length,
+                      itemBuilder: (context, index) {
+                        final msg = _messages[index];
+                        final isUser = msg['sender'] == 'user';
+                        return Align(
+                          alignment: isUser
+                              ? (isRTL
+                                  ? Alignment.centerRight
+                                  : Alignment.centerRight)
+                              : (isRTL
+                                  ? Alignment.centerLeft
+                                  : Alignment.centerLeft),
+                          child: Container(
+                            constraints: BoxConstraints(
+                              maxWidth:
+                                  MediaQuery.of(context).size.width *
+                                      0.75,
+                            ),
+                            margin: EdgeInsets.only(
+                              top: 8,
+                              bottom: 8,
+                              left: isUser
+                                  ? (isRTL ? 0 : 48)
+                                  : (isRTL ? 48 : 0),
+                              right: isUser
+                                  ? (isRTL ? 48 : 0)
+                                  : (isRTL ? 0 : 48),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: isUser
+                                  ? customColors.secondary
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 5,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              msg['text'] ?? '',
+                              style: TextStyle(
+                                color: isUser
+                                    ? Colors.white
+                                    : customColors.primaryText,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  ],
+            ),
+            if (_error != null)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(8.0),
+                color: Colors.red.withOpacity(0.1),
+                child: Text(
+                  _error!,
+                  style: const TextStyle(color: Colors.red),
+                  textAlign: TextAlign.center,
                 ),
+              ),
+            Container(
+              color: customColors.primaryH,
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 12, vertical: 12),
+              margin: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).padding.bottom),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 5,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: TextField(
+                        controller: _controller,
+                        enabled: !_isLoading,
+                        decoration: InputDecoration(
+                          hintText: localizations
+                                      .translate('type_your_message') !=
+                                  'type_your_message'
+                              ? localizations
+                                  .translate('type_your_message')
+                              : 'Type your message...',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: customColors.secondaryText
+                                  .withOpacity(0.2),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: customColors.secondaryText
+                                  .withOpacity(0.2),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: customColors.secondary,
+                              width: 1.5,
+                            ),
+                          ),
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          isDense: true,
+                          suffixIcon: _isLoading
+                              ? Container(
+                                  width: 24,
+                                  height: 24,
+                                  margin: const EdgeInsets.all(12),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor:
+                                        AlwaysStoppedAnimation<Color>(
+                                      customColors.secondary,
+                                    ),
+                                  ),
+                                )
+                              : null,
+                        ),
+                        onSubmitted: (val) {
+                          if (val.trim().isNotEmpty && !_isLoading) {
+                            _sendMessage(val.trim());
+                          }
+                        },
+                        maxLines: 1,
+                        textInputAction: TextInputAction.send,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    height: 48,
+                    width: 48,
+                    child: Material(
+                      color: customColors.secondary,
+                      borderRadius: BorderRadius.circular(16),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: _isLoading
+                            ? null
+                            : () {
+                                final text = _controller.text.trim();
+                                if (text.isNotEmpty) {
+                                  _sendMessage(text);
+                                }
+                              },
+                        child: const Center(
+                          child: Icon(
+                            Icons.send,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

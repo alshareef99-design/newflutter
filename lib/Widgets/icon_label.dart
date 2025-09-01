@@ -58,7 +58,7 @@ class _IconLabelState extends State<IconLabel> {
                   color:
                   uiProvider.isDarkMode ? widget.color : customColors.secondary,
                   fontSize: widget.textSize,
-                  fontFamily: 'santo',
+                  
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.10,
                 ),

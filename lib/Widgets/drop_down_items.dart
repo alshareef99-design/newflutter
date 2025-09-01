@@ -82,16 +82,16 @@ class _DropDownState extends State<DropDown> {
         isExpanded: true,
         isDense: true,
         buttonStyleData: ButtonStyleData(
-          height: 50,
+          height: 52,
           width: 160,
           padding: const EdgeInsets.only(left: 14, right: 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: customColors.tertiaryText,
+              color: customColors.hintPrimary,
               width: 1.0,
             ),
-            color: customColors.tertiaryBG,
+            color: customColors.backgroundF,
           ),
         ),
         decoration: InputDecoration(
@@ -120,9 +120,9 @@ class _DropDownState extends State<DropDown> {
             widget.title,
             style: TextStyle(
               color: customColors.primaryText,
-              fontSize: 12,
+              fontSize: 14,
               fontFamily: uiProvider.fontFamily,
-              fontWeight: FontWeight.bold,
+
               letterSpacing: 0.50,
             ),
           ),
@@ -136,6 +136,7 @@ class _DropDownState extends State<DropDown> {
                 item.name,
                 style: TextStyle(
                   fontSize: 14,
+                  fontWeight: FontWeight.bold,
                   color: customColors.primaryText,
                   fontFamily: uiProvider.fontFamily,
                 ),
@@ -165,7 +166,7 @@ class _DropDownState extends State<DropDown> {
         ),
         dropdownStyleData: DropdownStyleData(
           decoration: BoxDecoration(
-            color: customColors.tertiaryBG,
+            color: customColors.backgroundF,
             borderRadius: BorderRadius.circular(15),
           ),
         ),

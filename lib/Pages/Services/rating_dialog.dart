@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Models/rating.dart';
 import 'package:lsc/Providers/app_localizations.dart';
@@ -52,7 +53,9 @@ class _RatingDialogState extends State<RatingDialog> {
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
+       insetPadding: EdgeInsets.symmetric(horizontal: 20),
       child: Container(
+        width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
@@ -81,178 +84,191 @@ class _RatingDialogState extends State<RatingDialog> {
             final items = snapshot.data ?? [];
 
             return SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      color: customColors.primary.withOpacity(0.1),
-                      shape: BoxShape.circle,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: OldLightMode.itemBackgroundG1Opac,
+                  borderRadius: BorderRadius.circular(15)
+                ),
+                padding: EdgeInsets.all(15),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                           /*       Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: customColors.primary.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.star_rounded,
+                        color: customColors.primary,
+                        size: 32,
+                      ),
                     ),
-                    child: Icon(
-                      Icons.star_rounded,
-                      color: customColors.primary,
-                      size: 32,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    localizations.translate('rate-service'),
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    localizations.translate('rate-service-description'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: customColors.secondaryText,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  ...items.map((item) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            localizations.translate(item.ratingItem) ??
-                                item.ratingItem.replaceAll('_', ' '),
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        RatingBar.builder(
-                          initialRating: item.rating,
-                          minRating: 1,
-                          direction: Axis.horizontal,
-                          allowHalfRating: true,
-                          itemCount: 5,
-                          itemSize: 32,
-                          unratedColor: Colors.grey.withOpacity(0.3),
-                          glow: false,
-                          itemBuilder: (context, _) => Icon(
-                            Icons.star_rounded,
-                            color: customColors.warning,
-                          ),
-                          onRatingUpdate: (rating) {
-                            setState(() {
-                              item.rating = rating;
-                            });
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: customColors.tertiaryBG,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: customColors.secondaryBG,
-                              width: 1,
-                            ),
-                          ),
-                          child: TextField(
-                            controller: _commentControllers[item.ratingItem],
-                            decoration: InputDecoration(
-                              hintText: localizations
-                                  .translate('add-comment-optional'),
-                              hintStyle: TextStyle(
-                                color:
-                                    customColors.secondaryText.withOpacity(0.6),
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide.none,
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                            ),
-                            maxLines: 3,
-                            textCapitalization: TextCapitalization.sentences,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                      ],
-                    );
-                  }),
-                  if (_errorMessage != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8.0),
+                    const SizedBox(height: 16),
+                    Text(
+                      localizations.translate('rate-service'),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),*/
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        _errorMessage!,
+                        localizations.translate('rate-service-description'),
+                        textAlign: TextAlign.start,
                         style: TextStyle(
-                          color: customColors.danger,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 22,
                         ),
                       ),
                     ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: _isSubmitting
-                              ? null
-                              : () => Navigator.of(context).pop(),
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            side: BorderSide(color: customColors.secondaryBG),
-                          ),
-                          child: Text(
-                            localizations.translate('cancel'),
-                            style: TextStyle(
-                              color: customColors.primaryText,
-                              fontWeight: FontWeight.w500,
+                    const SizedBox(height: 24),
+                    ...items.map((item) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              localizations.translate(item.ratingItem) ??
+                                  item.ratingItem.replaceAll('_', ' '),
+                              style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 18),
                             ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed:
-                              _isSubmitting ? null : () => _submitRating(items),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: customColors.secondary,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                          const SizedBox(height: 8),
+                          RatingBar.builder(
+                            initialRating: item.rating,
+                            minRating: 1,
+                            direction: Axis.horizontal,
+                            allowHalfRating: true,
+                            itemCount: 5,
+                            itemSize: 32,
+                            unratedColor: Colors.grey.withOpacity(0.3),
+                            glow: false,
+                            itemBuilder: (context, _) => Icon(
+                              Icons.star_rounded,
+                              color: customColors.warning,
                             ),
+                            onRatingUpdate: (rating) {
+                              setState(() {
+                                item.rating = rating;
+                              });
+                            },
                           ),
-                          child: _isSubmitting
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(
-                                  localizations.translate('submit'),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                          const SizedBox(height: 8),
+                          Container(
+                            decoration: BoxDecoration(
+                              color:Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: customColors.secondaryBG,
+                                width: 1,
+                              ),
+                            ),
+                            child: TextField(
+                              controller: _commentControllers[item.ratingItem],
+                              decoration: InputDecoration(
+                                hintText: localizations
+                                    .translate('add-comment-optional'),
+
+                                hintStyle: TextStyle(
+                                  color:
+                                      customColors.secondaryText.withOpacity(0.6),
                                 ),
+
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: BorderSide.none,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                              ),
+                              maxLines: 1,
+                              textCapitalization: TextCapitalization.sentences,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                        ],
+                      );
+                    }),
+                    if (_errorMessage != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8.0),
+                        child: Text(
+                          _errorMessage!,
+                          style: TextStyle(
+                            color: customColors.danger,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                ],
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: _isSubmitting
+                                ? null
+                                : () => Navigator.of(context).pop(),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              side: BorderSide(color: customColors.secondaryBG),
+                            ),
+                            child: Text(
+                              localizations.translate('cancel'),
+                              style: TextStyle(
+                                color: customColors.primaryText,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed:
+                                _isSubmitting ? null : () => _submitRating(items),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: customColors.secondary,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: _isSubmitting
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(
+                                    localizations.translate('submit'),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             );
           },

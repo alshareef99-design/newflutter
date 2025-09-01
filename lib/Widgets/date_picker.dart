@@ -7,14 +7,16 @@ import '../Providers/ui_provider.dart';
 
 class DatePicker extends StatefulWidget {
   final TextEditingController controller;
-  final String label;
+  final String? label;
+  final String? hint;
   final DateTime? firstDate;
   final DateTime? lastDate;
 
   const DatePicker(
       {super.key,
       required this.controller,
-      required this.label,
+       this.label,
+       this.hint,
       this.firstDate,
       this.lastDate});
 
@@ -74,6 +76,7 @@ class _DatePicker extends State<DatePicker> {
         textAlign: TextAlign.right,
         decoration: InputDecoration(
           labelText: widget.label,
+          hintText: widget.hint,
           labelStyle: TextStyle(
               fontFamily: uiProvider.fontFamily,
               color: customColors.primaryText),
@@ -82,21 +85,21 @@ class _DatePicker extends State<DatePicker> {
             fontFamily: uiProvider.fontFamily,
           ),
           filled: true,
-          fillColor: customColors.tertiaryBG,
+          fillColor: customColors.backgroundF,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14.0),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14.0),
             borderSide: BorderSide(
-              color: customColors.tertiaryText,
+              color: customColors.hintPrimary,
               width: 1.0,
             ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14.0),
             borderSide: BorderSide(
-              color: customColors.tertiaryText,
+              color: customColors.hintPrimary,
               width: 1.0,
             ),
           ),

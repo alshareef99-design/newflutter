@@ -7,7 +7,8 @@ import '../Models/app_colors.dart';
 import '../Providers/ui_provider.dart';
 
 class TextAreaWithoutIcon extends StatefulWidget {
-  final String text;
+  final String? text;
+  final String? hint;
   final TextEditingController controller;
   final Function onTextChange;
 
@@ -15,10 +16,10 @@ class TextAreaWithoutIcon extends StatefulWidget {
 
   const TextAreaWithoutIcon({
     super.key,
-    required this.text,
+     this.text,
     required this.controller,
     required this.onTextChange,
-    this.isEnabled = true,
+    this.isEnabled = true,  this.hint,
   });
 
   @override
@@ -43,6 +44,7 @@ class _TextAreaWithoutIconState extends State<TextAreaWithoutIcon> {
         onChanged: (value) => widget.onTextChange(value),
         decoration: InputDecoration(
           labelText: widget.text,
+          hintText: widget.hint,
           labelStyle: TextStyle(
             fontFamily: uiProvider.fontFamily,
             color: customColors.primaryText,
@@ -52,21 +54,21 @@ class _TextAreaWithoutIconState extends State<TextAreaWithoutIcon> {
             fontFamily: uiProvider.fontFamily,
           ),
           filled: true,
-          fillColor: customColors.tertiaryBG,
+          fillColor: customColors.backgroundF,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14.0),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14.0),
             borderSide: BorderSide(
-              color: customColors.tertiaryText,
+              color: customColors.hintPrimary,
               width: 1.0,
             ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14.0),
             borderSide: BorderSide(
-              color: customColors.tertiaryText,
+              color: customColors.hintPrimary,
               width: 1.0,
             ),
           ),

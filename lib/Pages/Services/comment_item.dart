@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/request_comment.dart';
 import 'package:intl/intl.dart' as formats;
@@ -42,28 +43,61 @@ class _CommentItemState extends State<CommentItem> {
       locale: uiProvider.isAr ? 'ar' : 'en',
     );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
-      child: Column(
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: 5,horizontal: 15),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(colors: [
+          OldLightMode.itemBackgroundG1.withOpacity(0.1),
+          OldLightMode.itemBackgroundG2.withOpacity(0.1)
+        ])
+      ),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with date and user info
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          CircleAvatar(
+            backgroundColor: Color(0xffF6D393),
+            radius: 25,
+            child: Text( widget.comment.owner![0],style: TextStyle(fontSize: 30),),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.access_time_rounded,
-                        size: 14,
-                        color: customColors.secondaryText.withOpacity(0.7),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+
+                          SizedBox(width: 5,),
+                          Flexible(
+                            child: Text(
+                              widget.comment.owner ?? "",
+                              style: TextStyle(
+                                fontFamily: uiProvider.fontFamily,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                                color: customColors.primaryText,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
+                    ),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.access_time_rounded,
+                          size: 14,
+                          color: customColors.secondaryText.withOpacity(0.7),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
                           timeAgoText,
                           style: TextStyle(
                             color: customColors.primaryText.withOpacity(.6),
@@ -72,75 +106,93 @@ class _CommentItemState extends State<CommentItem> {
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ),
-                Flexible(
+                /*Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12.0),
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Flexible(
-                        child: Text(
-                          widget.comment.owner ?? "",
-                          style: TextStyle(
-                            fontFamily: uiProvider.fontFamily,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: customColors.primaryText.withOpacity(.8),
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.access_time_rounded,
+                              size: 14,
+                              color: customColors.secondaryText.withOpacity(0.7),
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                timeAgoText,
+                                style: TextStyle(
+                                  color: customColors.primaryText.withOpacity(.6),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      _buildCommentTypeBadge(isAttachment, customColors),
+                      Flexible(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+
+                            const SizedBox(width: 4),
+                            _buildCommentTypeBadge(isAttachment, customColors),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
+                ),*/
+
+                const SizedBox(height: 6),
+
+                // Comment content bubble
+                Align(
+                  alignment:
+                      uiProvider.isAr ? Alignment.centerRight : Alignment.centerLeft,
+                  child: Container(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.of(context).size.width * 0.9,
+                    ),
+                    margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 10),
+                    padding: const EdgeInsets.all(16),
+                 /*   decoration: BoxDecoration(
+                      color: uiProvider.isDarkMode
+                          ? customColors.primaryText.withOpacity(0.9)
+                          : customColors.tertiaryBG,
+                      borderRadius: BorderRadius.circular(16).copyWith(
+                        bottomLeft: uiProvider.isAr
+                            ? const Radius.circular(16)
+                            : const Radius.circular(4),
+                        bottomRight: uiProvider.isAr
+                            ? const Radius.circular(4)
+                            : const Radius.circular(16),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.08),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),*/
+                    child: isAttachment
+                        ? _buildAttachmentContent()
+                        : _buildHtmlCommentContent(uiProvider, customColors),
+                  ),
                 ),
+
               ],
             ),
           ),
-
-          const SizedBox(height: 6),
-
-          // Comment content bubble
-          Align(
-            alignment:
-                uiProvider.isAr ? Alignment.centerRight : Alignment.centerLeft,
-            child: Container(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.of(context).size.width * 0.9,
-              ),
-              margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 10),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: uiProvider.isDarkMode
-                    ? customColors.primaryText.withOpacity(0.9)
-                    : customColors.tertiaryBG,
-                borderRadius: BorderRadius.circular(16).copyWith(
-                  bottomLeft: uiProvider.isAr
-                      ? const Radius.circular(16)
-                      : const Radius.circular(4),
-                  bottomRight: uiProvider.isAr
-                      ? const Radius.circular(4)
-                      : const Radius.circular(16),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: isAttachment
-                  ? _buildAttachmentContent()
-                  : _buildHtmlCommentContent(uiProvider, customColors),
-            ),
-          ),
-
-          const SizedBox(height: 4),
         ],
       ),
     );
@@ -268,7 +320,7 @@ class _CommentItemState extends State<CommentItem> {
         textWidthBasis: TextWidthBasis.parent,
         style: TextStyle(
           fontFamily: uiProvider.fontFamily,
-          fontSize: 15,
+          fontSize: 18,
           color: uiProvider.isDarkMode
               ? Colors.white.withOpacity(0.9)
               : customColors.primaryText.withOpacity(0.9),
@@ -279,12 +331,12 @@ class _CommentItemState extends State<CommentItem> {
     return Html(
       data: content,
       style: {
-        "html": Style(margin: Margins.zero, padding: HtmlPaddings.zero),
+        "html": Style(margin: Margins.zero, padding: HtmlPaddings.zero,),
         "body": Style(
           margin: Margins.zero,
           padding: HtmlPaddings.zero,
           fontFamily: uiProvider.fontFamily,
-          fontSize: FontSize(15),
+          fontSize: FontSize(18),
           color: uiProvider.isDarkMode
               ? Colors.white.withOpacity(0.9)
               : customColors.primaryText.withOpacity(0.9),

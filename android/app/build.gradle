@@ -32,6 +32,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
+        coreLibraryDesugaringEnabled true
     }
 
     kotlinOptions {
@@ -73,10 +74,72 @@ flutter {
     source = "../.."
 }
 
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+}
+
 // Force androidx.core libraries to v1.12 so we can keep compileSdk 34 until we migrate
 configurations.all {
     resolutionStrategy {
         force 'androidx.core:core-ktx:1.12.0'
         force 'androidx.core:core:1.12.0'
+    }
+}
+// إنشاء مهمة مخصصة لنقل الملفات
+tasks.register("moveOutputFiles") {
+    doLast {
+        def timestamp = new Date().format("yyyy-MM-dd-HH-mm-ss", TimeZone.getDefault()) // إضافة توقيت للتفريق بين النسخ
+        def versionCode = android.defaultConfig.versionCode // الحصول على versionCode
+        def versionName = android.defaultConfig.versionName // الحصول على versionName
+
+        // تحديد مسار المصدر بناءً على نوع المهمة (APK أو AAB)
+        def sourceFile
+        def customFileName
+        def fileExtension
+        if (tasks.findByName("assembleRelease")?.state?.executed == true) {
+            // إذا تم تنفيذ مهمة إنشاء APK
+            sourceFile = file("${buildDir}/outputs/flutter-apk/app-release.apk")
+            customFileName = "lsc-v${versionCode}-${versionName}-${timestamp}.apk"
+            fileExtension = "apk"
+        } else if (tasks.findByName("bundleRelease")?.state?.executed == true) {
+            // إذا تم تنفيذ مهمة إنشاء AAB
+            sourceFile = file("${buildDir}/outputs/bundle/release/app-release.aab")
+            customFileName = "lsc-v${versionCode}-${versionName}-${timestamp}.aab"
+            fileExtension = "aab"
+        } else {
+            println "No valid output file found! Make sure you built the APK or AAB."
+            return
+        }
+
+        // مسار المجلد الوجهة
+        def destinationPath = "G:/My Drive/lsc" // المسار المخصص للمجلد
+        def outputDir = file(destinationPath)
+
+        // التأكد من وجود المجلد الهدف وإنشاؤه إذا لم يكن موجودًا
+        if (!outputDir.exists()) {
+            outputDir.mkdirs()
+        }
+        outputDir.eachFile { file ->
+            if (file.isFile() && file.name.endsWith(".${fileExtension}")) {
+                file.delete()
+                println "Deleted file: ${file.name}"
+            }
+        }
+        // نسخ الملف وتغيير الاسم
+        copy {
+            from sourceFile
+            into outputDir
+            rename { customFileName }
+        }
+
+        // طباعة المسار النهائي
+        println "File moved to: ${outputDir.absolutePath}/${customFileName}"
+    }
+}
+
+// ربط المهمة المخصصة بمهمة البناء
+tasks.configureEach { task ->
+    if (task.name in ["assembleRelease", "bundleRelease"]) {
+        task.finalizedBy("moveOutputFiles")
     }
 }

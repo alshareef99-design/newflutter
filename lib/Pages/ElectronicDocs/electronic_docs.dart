@@ -1,17 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
 import 'package:flutter_html/flutter_html.dart';
+import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
+import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Models/user_document.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Tunnels/other_apis.dart';
+import 'package:lsc/Widgets/custom_app_bar.dart';
+import 'package:lsc/Widgets/global_container.dart';
+import 'package:lsc/Widgets/icon_button.dart';
+import 'package:lsc/Widgets/icon_view.dart';
 import 'package:provider/provider.dart';
 
+import 'package:intl/intl.dart' as formats;
+
 class ElectronicDocsPage extends StatefulWidget {
-  final AdvancedDrawerController controller;
-  const ElectronicDocsPage({super.key, required this.controller});
+  final AdvancedDrawerController? controller;
+  const ElectronicDocsPage({super.key,  this.controller});
 
   @override
   State<ElectronicDocsPage> createState() => _ElectronicDocsPageState();
@@ -78,96 +86,135 @@ class _ElectronicDocsPageState extends State<ElectronicDocsPage> {
     final loc = AppLocalizations.of(context)!;
     final isAR = uiProvider.isAr;
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          color: !uiProvider.isDarkMode ? colors.secondary : colors.tertiaryBG,
-        ),
-        child: Column(children: [
-          Directionality(
-            textDirection: isAR ? TextDirection.ltr : TextDirection.rtl,
-            child: Container(
-              padding: const EdgeInsets.only(
-                  left: 15, right: 15, top: 50, bottom: 15),
-              child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                        icon: const Icon(Icons.menu, color: Colors.white),
-                        onPressed: () => widget.controller.showDrawer()),
-                    Text(loc.translate('electronic-files'),
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'santo')),
-                  ]),
-            ),
-          ),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.only(bottom: 5, right: 16, left: 16),
-              decoration: ShapeDecoration(
-                color: colors.primaryH,
-                shape: const RoundedRectangleBorder(
-                  side: BorderSide(width: 0.5, color: Color(0xFF344054)),
-                  borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(15),
-                      topRight: Radius.circular(15)),
-                ),
-              ),
-              child: loading
-                  ? Center(
-                      child:
-                          CircularProgressIndicator(color: colors.primaryText))
-                  : docs.isEmpty
-                      ? Center(child: Text(loc.translate('noData')))
-                      : ListView.builder(
-                          itemCount: docs.length,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          itemBuilder: (c, i) {
-                            final d = docs[i];
-                            return InkWell(
-                              onTap: () => _openDoc(d),
+      appBar: CustomAppBar(title: 'electronic-files'.tr,),
+      body: GlobalContainer(
+
+        child: loading
+            ? Center(
+                child:
+                    CircularProgressIndicator(color: colors.primaryText))
+            : docs.isEmpty
+                ? Center(child: Text(loc.translate('noData')))
+                : ListView.builder(
+                    itemCount: docs.length,
+                    padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 15),
+                    itemBuilder: (c, i) {
+                      final d = docs[i];
+                      return Column(
+                        children: [
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).cardColor,
+                                borderRadius: BorderRadius.circular(16),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: customColors.tertiaryText.withOpacity(.25),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, -3),
+                                  ),
+                                ],
+                              ),
                               child: Container(
-                                margin: const EdgeInsets.symmetric(vertical: 6),
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  gradient: getCardGradient(context),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
+                                width: 260,
+                                padding: const EdgeInsets.all(15),
+                                child: Column(
                                   children: [
-                                    Expanded(
-                                        child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                          Text(d.title ?? d.name,
+                                    Column(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Image.asset('assets/Images/document.png'),
+                                            SizedBox(width: 10,),
+                                            Text(
+                                             d.title??'',
                                               style: TextStyle(
-                                                  color: colors.primaryText,
-                                                  fontWeight: FontWeight.w600)),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                              d.creation != null
-                                                  ? _formatDate(
-                                                      DateTime.tryParse(
-                                                              d.creation!) ??
-                                                          DateTime.now())
-                                                  : '',
+                                                color: !uiProvider.isDarkMode
+                                                    ? customColors.onPrimary
+                                                    : customColors.primaryText,
+                                                fontFamily: uiProvider.fontFamily,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 20,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(
+                                          height: 15,
+                                        ),
+                                        DefaultButtonWithIcon(
+                                          text: "printInvoice".tr,
+                                          textColor: !uiProvider.isDarkMode
+                                              ? Colors.white
+                                              : customColors.primaryText,
+                                          onTap: () {
+                                            _openDoc(d);
+
+                                          },
+                                          btnColor: !uiProvider.isDarkMode
+                                              ? customColors.secondary
+                                              : customColors.tertiaryBG.withOpacity(.8),
+                                          btnSHColor: !uiProvider.isDarkMode
+                                              ? customColors.secondary.withOpacity(.8)
+                                              : customColors.tertiaryBG.withOpacity(.8),
+                                          icon: PhosphorIcons.printer,
+                                          margin: const EdgeInsets.all(0),
+                                        )
+                                      ],
+                                    ),
+                                    Divider(height: 15,color: OldLightMode.hintPrimary,),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            IconView(icon:Icons.calendar_month_outlined,color: customColors.primary,),
+                                            const SizedBox(width: 5,),
+                                            Text(
+                                              formats.DateFormat(
+                                                  'dd-MMM-yyyy', uiProvider.isAr ? 'ar' : 'en')
+                                                  .format(
+                                                  DateTime.parse(d.creation.toString())),
                                               style: TextStyle(
-                                                  color: colors.secondaryText,
-                                                  fontSize: 12)),
-                                        ])),
-                                    const Icon(Icons.download_outlined)
+                                                color: !uiProvider.isDarkMode
+                                                    ? customColors.secondaryText
+                                                    : customColors.tertiaryBG.withOpacity(.8),
+                                                fontFamily: uiProvider.fontFamily,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                     /*   Text(
+                                          d.size,
+                                          style: TextStyle(
+                                            color: !uiProvider.isDarkMode
+                                                ? Colors.black
+                                                : customColors.primaryText.withOpacity(.7),
+                                            fontFamily: uiProvider.fontFamily,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 18,
+                                          ),
+                                        ),*/
+
+                                      ],
+                                    ),
+
                                   ],
                                 ),
                               ),
-                            );
-                          },
-                        ),
-            ),
-          )
-        ]),
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 20,
+                          ),
+                        ],
+                      );
+                    },
+                  ),
       ),
     );
   }
