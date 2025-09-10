@@ -21,7 +21,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
   @override
   void initState() {
     super.initState();
-    selectedLang = prefs.getString('language')??'en' ;
+    selectedLang = prefs.getString('language') ?? 'en';
   }
 
   @override
@@ -56,7 +56,10 @@ class _LanguageScreenState extends State<LanguageScreen> {
               ),
               Text(
                 "changeTheLanguageOfTheApplication".tr,
-                style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87, fontSize: 20),
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                    fontSize: 20),
               ),
               const SizedBox(height: 20),
 
@@ -64,12 +67,13 @@ class _LanguageScreenState extends State<LanguageScreen> {
               GestureDetector(
                 onTap: () async {
                   bool? done = await _showLanguageBottomSheet(context);
-                  if(done!=null){
+                  if (done != null) {
                     To(OnBoardingScreen());
                   }
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   margin: const EdgeInsets.symmetric(horizontal: 40),
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey.shade300),
@@ -84,12 +88,14 @@ class _LanguageScreenState extends State<LanguageScreen> {
                           if (selectedLang == "ar")
                             const CircleAvatar(
                               radius: 12,
-                              backgroundImage: AssetImage("assets/Images/ar_logo.png"),
+                              backgroundImage:
+                                  AssetImage("assets/Images/ar_logo.png"),
                             ),
                           if (selectedLang == "en")
                             const CircleAvatar(
                               radius: 12,
-                              backgroundImage: AssetImage("assets/Images/en_logo.png"),
+                              backgroundImage:
+                                  AssetImage("assets/Images/en_logo.png"),
                             ),
                           const SizedBox(width: 8),
                           Text(
@@ -164,30 +170,43 @@ class _LanguageScreenState extends State<LanguageScreen> {
                               onTap: () async {
                                 setState(() => selectedLang = 'ar');
 
-
                                 if (selectedLang != null) {
-                                  await prefs.setString('language', selectedLang);
-                                  uiProvider.changeLanguage(Locale(selectedLang));
+                                  await prefs.setString(
+                                      'language', selectedLang);
+                                  uiProvider
+                                      .changeLanguage(Locale(selectedLang));
                                 }
 
                                 // Navigator.pop(context);
                               },
-
-                              tileColor: selectedLang == 'ar' ? customColors.secondary.withOpacity(0.2) : customColors.secondary.withOpacity(0.0),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15),
-                                  side: BorderSide(color: selectedLang == 'ar' ? customColors.secondary : customColors.hintPrimary)),
-                              selectedColor: customColors.secondary.withOpacity(0.2),
+                              tileColor: selectedLang == 'ar'
+                                  ? customColors.secondary.withOpacity(0.2)
+                                  : customColors.secondary.withOpacity(0.0),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  side: BorderSide(
+                                      color: selectedLang == 'ar'
+                                          ? customColors.secondary
+                                          : customColors.hintPrimary)),
+                              selectedColor:
+                                  customColors.secondary.withOpacity(0.2),
                               horizontalTitleGap: 0,
                               title: const Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  Text("العربية",style: TextStyle(
-                                  //  fontFamily:
-                                  ),),
-                                  SizedBox(width: 10,),
+                                  Text(
+                                    "العربية",
+                                    style: TextStyle(
+                                        //  fontFamily:
+                                        ),
+                                  ),
+                                  SizedBox(
+                                    width: 10,
+                                  ),
                                   CircleAvatar(
                                     radius: 12,
-                                    backgroundImage: AssetImage("assets/Images/ar_logo.png"),
+                                    backgroundImage:
+                                        AssetImage("assets/Images/ar_logo.png"),
                                   ),
                                 ],
                               ),
@@ -200,29 +219,41 @@ class _LanguageScreenState extends State<LanguageScreen> {
                                 },
                               ),
                             ),
-                            SizedBox(height: 15,),
+                            SizedBox(
+                              height: 15,
+                            ),
                             ListTile(
                               onTap: () async {
                                 setState(() => selectedLang = 'en');
                                 if (selectedLang != null) {
-                                  await prefs.setString('language', selectedLang);
-                                  uiProvider.changeLanguage(Locale(selectedLang));
+                                  await prefs.setString(
+                                      'language', selectedLang);
+                                  uiProvider
+                                      .changeLanguage(Locale(selectedLang));
                                 }
                                 //  Navigator.pop(context);
                               },
-                              tileColor: selectedLang == 'en' ? customColors.secondary.withOpacity(0.2) : customColors.secondary.withOpacity(0.0),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15),
-                                  side: BorderSide(color: selectedLang == 'en' ? customColors.secondary : customColors.hintPrimary)),
+                              tileColor: selectedLang == 'en'
+                                  ? customColors.secondary.withOpacity(0.2)
+                                  : customColors.secondary.withOpacity(0.0),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  side: BorderSide(
+                                      color: selectedLang == 'en'
+                                          ? customColors.secondary
+                                          : customColors.hintPrimary)),
                               horizontalTitleGap: 0,
                               title: Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
-
                                 children: [
                                   const Text("English"),
-                                  SizedBox(width: 10,),
+                                  SizedBox(
+                                    width: 10,
+                                  ),
                                   CircleAvatar(
                                     radius: 12,
-                                    backgroundImage: AssetImage("assets/Images/en_logo.png"),
+                                    backgroundImage:
+                                        AssetImage("assets/Images/en_logo.png"),
                                   ),
                                 ],
                               ),
@@ -244,7 +275,8 @@ class _LanguageScreenState extends State<LanguageScreen> {
                                 },
                                 style: FilledButton.styleFrom(
                                   backgroundColor: customColors.secondary,
-                                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 14, horizontal: 12),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),

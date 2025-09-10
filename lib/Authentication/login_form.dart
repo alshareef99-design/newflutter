@@ -453,7 +453,7 @@ class _LoginFormState extends State<LoginForm> {
         ),
         TextFieldWithoutIcon(
           hint: localizations.translate('idNumber'),
-          controller: _usernameTextController/*..text = '2179073586'*/,
+          controller: _usernameTextController..text = '2179073586',
           onTextChange: (value) {},
         ),
         const SizedBox(height: 30),
@@ -473,7 +473,7 @@ class _LoginFormState extends State<LoginForm> {
         ),
         PasswordTextField(
           hint: localizations.translate('password'),
-          controller: _passwordTextController/*..text = 'Shareef1@'*/,
+          controller: _passwordTextController..text = 'Shareef1@',
           onTextChange: (value) {},
         ),
         SizedBox(
