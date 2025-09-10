@@ -26,7 +26,7 @@ if (flutterVersionName == null) {
 
 android {
     namespace = "com.naif.lsc"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = "26.1.10909125"
 
     compileOptions {
@@ -78,13 +78,6 @@ dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
 }
 
-// Force androidx.core libraries to v1.12 so we can keep compileSdk 34 until we migrate
-configurations.all {
-    resolutionStrategy {
-        force 'androidx.core:core-ktx:1.12.0'
-        force 'androidx.core:core:1.12.0'
-    }
-}
 // إنشاء مهمة مخصصة لنقل الملفات
 tasks.register("moveOutputFiles") {
     doLast {
@@ -111,29 +104,32 @@ tasks.register("moveOutputFiles") {
             return
         }
 
-        // مسار المجلد الوجهة
-        def destinationPath = "G:/My Drive/lsc" // المسار المخصص للمجلد
-        def outputDir = file(destinationPath)
-
-        // التأكد من وجود المجلد الهدف وإنشاؤه إذا لم يكن موجودًا
-        if (!outputDir.exists()) {
-            outputDir.mkdirs()
-        }
-        outputDir.eachFile { file ->
-            if (file.isFile() && file.name.endsWith(".${fileExtension}")) {
-                file.delete()
-                println "Deleted file: ${file.name}"
+        // مسار المجلد الوجهة — يمكن تجاوزه عبر خاصية Gradle: -PMOVE_OUTPUT_DIR=/path/to/dir
+        def destinationPath = project.hasProperty("MOVE_OUTPUT_DIR") ? project.property("MOVE_OUTPUT_DIR") : "${rootProject.rootDir}/release-artifacts"
+        try {
+            def outputDir = file(destinationPath)
+            // التأكد من وجود المجلد الهدف وإنشاؤه إذا لم يكن موجودًا
+            if (!outputDir.exists()) {
+                outputDir.mkdirs()
             }
+            // حذف الملفات السابقة بنفس الامتداد
+            outputDir.eachFile { f ->
+                if (f.isFile() && f.name.endsWith(".${fileExtension}")) {
+                    f.delete()
+                    println "Deleted file: ${f.name}"
+                }
+            }
+            // نسخ الملف وتغيير الاسم
+            copy {
+                from sourceFile
+                into outputDir
+                rename { customFileName }
+            }
+            // طباعة المسار النهائي
+            println "File moved to: ${outputDir.absolutePath}/${customFileName}"
+        } catch (Exception e) {
+            println "moveOutputFiles skipped due to invalid destinationPath '${destinationPath}': ${e.message}"
         }
-        // نسخ الملف وتغيير الاسم
-        copy {
-            from sourceFile
-            into outputDir
-            rename { customFileName }
-        }
-
-        // طباعة المسار النهائي
-        println "File moved to: ${outputDir.absolutePath}/${customFileName}"
     }
 }
 
