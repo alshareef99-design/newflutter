@@ -3,7 +3,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:lsc/Fragments/main_fragment.dart';
 import 'package:lsc/Helper/NavigationService.dart';
 import 'package:lsc/Helper/database_helper.dart';
 import 'package:lsc/Helper/noti_repository.dart';
@@ -13,15 +12,13 @@ import 'package:lsc/Providers/notification_service.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:lsc/Providers/user_provider.dart';
-import 'package:lsc/on_boarding/language_selection_screen.dart';
+import 'package:lsc/on_boarding/splash_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'Constants/colors_schema.dart';
 import 'Providers/app_localizations.dart';
-import 'Services/shorebird_update_service.dart';
-import 'package:shorebird_code_push/shorebird_code_push.dart';
 import 'firebase_options.dart';
 
 late SharedPreferences prefs;
@@ -115,20 +112,6 @@ class _MyAppState extends State<MyApp> {
     //   options: DefaultFirebaseOptions.currentPlatform,
     // );
   }
-
-  @override
-  void initState() {
-    super.initState();
-    // initFire();
-    _initializeNotifications();
-    print('_currentPatch 0');
-    // Check for updates after the widget is built
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkForUpdates(context);
-      print('_currentPatch 1');
-    });
-  }
-
   Future<void> _initializeNotifications() async {
     // Initialize notifications and load counts
     await widget.notificationService.initializeNotifications();
@@ -143,116 +126,16 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
-  Future<void> _checkForUpdates(BuildContext context) async {
-    final updateService = ShorebirdUpdateService();
-    print('_currentPatch 2');
-    // Initialize the update service
-    await updateService.initialize();
-    print('_currentPatch 3');
-    // Check if Shorebird is available
-    if (!updateService.isUpdaterAvailable) {
-      print(
-          'Shorebird is not available. Please make sure the app was generated via `shorebird release` and that it is running in release mode.');
-      return;
-    }
-    print('_currentPatch 4');
-    try {
-      final status = await updateService.checkForUpdate();
-      print('_currentPatch 5 $status');
-      if (!mounted) return;
-
-      // If there is an update available, show a banner.
-      switch (status) {
-        case UpdateStatus.upToDate:
-          // No update available, do nothing
-          break;
-        case UpdateStatus.outdated:
-          // Show update available dialog
-          _showUpdateAvailableDialog(context, updateService);
-          break;
-        case UpdateStatus.restartRequired:
-          // Update is downloaded but requires restart
-          _showRestartRequiredDialog(context, updateService);
-          break;
-        case UpdateStatus.unavailable:
-          // Update is unavailable, do nothing
-          break;
-      }
-    } catch (e) {
-      print('Error checking for updates: $e');
-    }
-  }
-
-  void _showUpdateAvailableDialog(
-      BuildContext context, ShorebirdUpdateService updateService) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => UpdateDialog(
-        onUpdatePressed: () async {
-          Navigator.of(context).pop(); // Close update dialog
-
-          // Show updating dialog
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (context) => const UpdatingDialog(),
-          );
-
-          try {
-            await updateService.downloadUpdate();
-
-            if (mounted) {
-              Navigator.of(context).pop(); // Close updating dialog
-
-              // Show restart dialog
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (context) => RestartDialog(
-                  onRestartPressed: () async {
-                    await updateService.restartApp();
-                  },
-                ),
-              );
-            }
-          } catch (e) {
-            if (mounted) {
-              Navigator.of(context).pop(); // Close updating dialog
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Failed to download update. Please try again.'),
-                ),
-              );
-            }
-          }
-        },
-        onLaterPressed: () {
-          Navigator.of(context).pop();
-        },
-      ),
-    );
-  }
-
-  void _showRestartRequiredDialog(
-      BuildContext context, ShorebirdUpdateService updateService) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => RestartDialog(
-        onRestartPressed: () async {
-          await updateService.restartApp();
-        },
-      ),
-    );
+  @override
+  void initState() {
+    super.initState();
+    // initFire();
+    _initializeNotifications();
   }
 
   @override
   Widget build(BuildContext context) {
     final uiProvider = Provider.of<UiProvider>(context, listen: true);
-    final userProvider =
-        Provider.of<PermissionsProvider>(context, listen: true);
-    bool isLoggedIn = userProvider.currentUser != null;
 
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -308,11 +191,7 @@ class _MyAppState extends State<MyApp> {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: isLoggedIn && uiProvider.isLangSet
-              ? MainFragment(
-                  indexToStart: userProvider.isSubscribed ? 0 : 0,
-                )
-              : const LanguageScreen() /* const LoginForm()*/,
+          home: const SplashScreen(),
         );
       },
     );

@@ -438,7 +438,7 @@ class _DashboardState extends State<Dashboard> {
     required String title,
     required VoidCallback onTap,
   }) {
-    final lineHeight = (14) * ( 1.2);
+    final lineHeight = (14) * (1.2);
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -461,14 +461,15 @@ class _DashboardState extends State<Dashboard> {
         ),
         const SizedBox(height: 5),
         SizedBox(
-          height: lineHeight*2.2,
+          height: lineHeight * 2.2,
           child: Text(
             title,
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.clip,
             style: const TextStyle(
-              fontSize: 14,height: 1.2,
+              fontSize: 14,
+              height: 1.2,
               fontWeight: FontWeight.bold,
             ),
           ),

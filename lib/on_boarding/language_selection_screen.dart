@@ -45,10 +45,13 @@ class _LanguageScreenState extends State<LanguageScreen> {
               Spacer(
                 flex: 1,
               ),
-              Image.asset(
-                "assets/Images/logo_mini.png", // ضع لوجو LSC هنا
-                width: 150,
-                height: 150,
+              Hero(
+                tag: 'logo_mini',
+                child: Image.asset(
+                  "assets/Images/logo_mini.png", // ضع لوجو LSC هنا
+                  width: 150,
+                  height: 150,
+                ),
               ),
               const SizedBox(height: 30),
               Spacer(

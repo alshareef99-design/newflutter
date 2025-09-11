@@ -31,7 +31,6 @@ class ShorebirdUpdateService {
     // `currentPatch` will be `null` if no patch is installed.
     try {
       _currentPatch = await _updater.readCurrentPatch();
-      print('_currentPatch $_currentPatch');
     } catch (error) {
       // If an error occurs, we log it for now.
       debugPrint('Error reading current patch: $error');
@@ -45,6 +44,7 @@ class ShorebirdUpdateService {
       _isCheckingForUpdates = true;
       // Check if there's an update available.
       final status = await _updater.checkForUpdate(track: _currentTrack);
+      debugPrint('Shorebird checkForUpdate status: $status');
       return status;
     } catch (error) {
       // If an error occurs, we log it for now.
@@ -106,7 +106,8 @@ class UpdateDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
+    final localizations =
+        AppLocalizations.of(context) ?? AppLocalizations(Locale('en'));
 
     return AlertDialog(
       title: Text(localizations.translate('updateAvailable')),
@@ -130,7 +131,8 @@ class UpdatingDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
+    final localizations =
+        AppLocalizations.of(context) ?? AppLocalizations(Locale('en'));
 
     return AlertDialog(
       content: Column(
@@ -155,7 +157,7 @@ class RestartDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
+    final localizations = AppLocalizations.of(context) ?? AppLocalizations(Locale('en'));
 
     return AlertDialog(
       title: Text(localizations.translate('updateComplete')),
