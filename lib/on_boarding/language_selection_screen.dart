@@ -48,7 +48,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
               Hero(
                 tag: 'logo_mini',
                 child: Image.asset(
-                  "assets/Images/logo_mini.png", // ضع لوجو LSC هنا
+                  "assets/Images/logo_mini.png",
                   width: 150,
                   height: 150,
                 ),
