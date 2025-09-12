@@ -56,10 +56,10 @@ class _MeetingsPageState extends State<MeetingsPage> {
       appBar: CustomAppBar(title: 'meetings'.tr,),
       body: GlobalContainer(
         withColor: false,
-        child: !userL.isSubscribed?const Padding(
+        child:/* !userL.isSubscribed?const Padding(
           padding: EdgeInsets.all(10),
           child: UnsubscribeView(),
-        ) : FutureBuilder<List<Meeting>>(
+        ) : */FutureBuilder<List<Meeting>>(
           future: _meetingsFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {

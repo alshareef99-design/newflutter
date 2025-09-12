@@ -66,7 +66,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
               ),
               const SizedBox(height: 20),
 
-              // زر اختيار اللغة
+
               GestureDetector(
                 onTap: () async {
                   bool? done = await _showLanguageBottomSheet(context);

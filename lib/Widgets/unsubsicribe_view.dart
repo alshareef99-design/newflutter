@@ -18,13 +18,15 @@ class UnsubscribeView extends StatelessWidget {
           ),
           Image.asset(
             "assets/Images/unsubscribe_icon.png", // ضع مسار الصورة عندك
-            width: 120,
-            height: 120,
+            width: MediaQuery.of(context).size.width * 0.5,
+            height: MediaQuery.of(context).size.width * 0.5,
+            fit: BoxFit.contain,
           ),
           const SizedBox(height: 20),
           Text("UnsubscribeMessage".tr,
               style: TextStyle(
-                fontSize: 22,height: 2,
+                fontSize: 22,
+                height: 2,
                 fontWeight: FontWeight.bold,
               ),
               textAlign: TextAlign.center),

@@ -108,9 +108,17 @@ class _ServiceFormState extends State<ServiceForm> {
       String errMsg =
           AppLocalizations.of(context)!.translate("error_fetching_slots");
       if (e is ApiException) {
-        errMsg = e.message;
+        if (e.toString().contains("417")) {
+          errMsg = AppLocalizations.of(context)!.translate("noSlotsAvail");
+        } else {
+          errMsg = e.message;
+        }
       } else {
-        errMsg = e.toString();
+        if (e.toString().contains("417")) {
+          errMsg = AppLocalizations.of(context)!.translate("noSlotsAvail");
+        } else {
+          errMsg = e.toString();
+        }
       }
       setState(() {
         _slotsError = errMsg;
@@ -167,7 +175,9 @@ class _ServiceFormState extends State<ServiceForm> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: 5,),
+            SizedBox(
+              height: 5,
+            ),
             TextFieldWithoutIcon(
               hint: localizations.translate("requestName"),
               controller: widget.requestName,
@@ -188,7 +198,9 @@ class _ServiceFormState extends State<ServiceForm> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: 5,),
+            SizedBox(
+              height: 5,
+            ),
             TextAreaWithoutIcon(
               hint: localizations.translate("requestDetails"),
               controller: widget.requestDetails,
@@ -202,8 +214,8 @@ class _ServiceFormState extends State<ServiceForm> {
               height: 10,
             ),
             widget.isConsulting
-                ? Column(crossAxisAlignment: CrossAxisAlignment.start,
-
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         localizations.translate("consultationType"),
@@ -213,7 +225,9 @@ class _ServiceFormState extends State<ServiceForm> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      SizedBox(height: 5,),
+                      SizedBox(
+                        height: 5,
+                      ),
                       DropDownItems(
                           onChange: (value) {
                             widget.consultingType.text = value;
@@ -237,10 +251,10 @@ class _ServiceFormState extends State<ServiceForm> {
                                 id: "wrritten",
                                 name: localizations
                                     .translate("emailConsultation")),
-                            DropDownItem(
+               /*             DropDownItem(
                                 id: "person",
                                 name: localizations
-                                    .translate("inPersonConsultation")),
+                                    .translate("inPersonConsultation")),*/
                             DropDownItem(
                                 id: "remote",
                                 name: localizations
@@ -259,7 +273,9 @@ class _ServiceFormState extends State<ServiceForm> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 5,),
+                        SizedBox(
+                          height: 5,
+                        ),
                         Directionality(
                           textDirection: uiProvider.isAr
                               ? TextDirection.ltr
@@ -325,7 +341,9 @@ class _ServiceFormState extends State<ServiceForm> {
                     ],
                   )
                 : const SizedBox(),
-            SizedBox(height: 10,),
+            SizedBox(
+              height: 10,
+            ),
             Text(
               localizations.translate("attachFiles"),
               style: TextStyle(
@@ -334,13 +352,16 @@ class _ServiceFormState extends State<ServiceForm> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: 10,),
+            SizedBox(
+              height: 10,
+            ),
             GridView.count(
-             physics: NeverScrollableScrollPhysics(),
+              physics: NeverScrollableScrollPhysics(),
               shrinkWrap: true,
               crossAxisSpacing: 5,
               mainAxisSpacing: 5,
-              crossAxisCount: 3,childAspectRatio: 0.9,
+              crossAxisCount: 3,
+              childAspectRatio: 0.9,
               children: [
                 ...widget.item.fileNames.map(
                   (ele) => FileUpload(

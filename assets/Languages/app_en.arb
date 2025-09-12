@@ -435,5 +435,13 @@
     "changeTheLanguageOfTheApplication": "Change Language Application",
       "searchByRequestNumber": "Search By Request Number",
           "createNewAccount": "Create New Account",
-  "orders": "Orders"
+               "LegalDocuments": "Documents",
+  "orders": "Orders",
+  "discoverSuitablePackage": "Discover the suitable package for you",
+  "viewAll": "View All",
+  "trialPackage": "Trial Package",
+  "launchPrice": "Bernzie Package (499 SAR/month)",
+  "addTicket": "Add Ticket",
+  "dashMessage": "Golden Package, Silver Package, Bronze Package",
+  "subscribeForFree": "Subscribe for Free"
 }

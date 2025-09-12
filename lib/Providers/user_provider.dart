@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/cupertino.dart';
 import 'package:lsc/Models/subsription.dart';
 import 'package:lsc/Helper/database_helper.dart';
 import 'package:lsc/Helper/noti_repository.dart';
 import 'package:lsc/Providers/noti_provider.dart';
+import 'package:lsc/main.dart';
 import 'package:provider/provider.dart';
 
 import '../Models/users.dart';
@@ -18,6 +21,26 @@ class PermissionsProvider extends ChangeNotifier {
   final List<MenuItems> _servicesItems = [];
   List<String> get services => _services;
   List<MenuItems> get servicesItems => _servicesItems;
+
+  PermissionsProvider() {
+    if (prefs.containsKey('isRemember') &&
+        prefs.getString('isRemember') == 'true') {
+      _currentUser =
+          Users.fromJson(jsonDecode(prefs.getString('user') ?? '{}'));
+      if (prefs.getString('plan') != null) {
+        _currentUserPlan = SubscriptionPlan.fromJson(
+            jsonDecode(prefs.getString('plan') ?? '{}'));
+      } else {
+        _currentUserPlan = null;
+      }
+      if (prefs.getString('token') != null) {
+        _token = prefs.getString('token');
+      } else {
+        _token = null;
+      }
+      _isSubscribed = _currentUserPlan != null;
+    }
+  }
 
   Users? _currentUser;
   Users? get currentUser => _currentUser;
@@ -37,7 +60,7 @@ class PermissionsProvider extends ChangeNotifier {
   }
 
   void loginUser(Users user, SubscriptionPlan? plan, String token,
-      Map<dynamic, dynamic> others) {
+      Map<dynamic, dynamic> others, bool isRemember) async {
     _token = token;
     _currentUser = user;
     if (plan != null) {
@@ -45,6 +68,12 @@ class PermissionsProvider extends ChangeNotifier {
       _isSubscribed = true;
     } else {
       _isSubscribed = false;
+    }
+    if (isRemember) {
+      await prefs.setString('token', token);
+      await prefs.setString('user', jsonEncode(user.toJson()));
+      await prefs.setString('plan', jsonEncode(plan?.toJson()));
+      await prefs.setString('isRemember', isRemember.toString());
     }
 
     notifyListeners();
@@ -71,7 +100,7 @@ class PermissionsProvider extends ChangeNotifier {
         print('Could not reset notification provider: $e');
       }
     }
-
+    await prefs.clear();
     notifyListeners();
   }
 

@@ -178,7 +178,7 @@ class _DashboardState extends State<Dashboard> {
     return Column(
       children: [
         if (!userL.isSubscribed) ...[
-          const SizedBox(height: 16),
+          /*    const SizedBox(height: 16),
           Container(
             clipBehavior: Clip.hardEdge,
             margin: EdgeInsets.symmetric(horizontal: 15),
@@ -248,7 +248,7 @@ class _DashboardState extends State<Dashboard> {
                 )
               ],
             ),
-          ),
+          ),*/
           const SizedBox(height: 16),
           Container(
             padding: EdgeInsets.all(15),
@@ -422,7 +422,131 @@ class _DashboardState extends State<Dashboard> {
                 ],
               ),
             ),
-            // Constrain height so inner list can scroll independently
+            if (!userL.isSubscribed) ...[
+              SizedBox(height: 10),
+              Container(
+                margin: EdgeInsets.only(top: 5, bottom: 0),
+                padding: EdgeInsets.all(16).copyWith(top: 0),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.grey.shade200),
+                  boxShadow: [
+                    BoxShadow(
+                      color: customColors.tertiaryText.withOpacity(.25),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "discoverSuitablePackage".tr,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            To(const AvailablePackages());
+                          },
+                          child: Text(
+                            "viewAll".tr,
+                            style: TextStyle(
+                              color: customColors.secondary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      decoration: BoxDecoration(
+                          //  border: Border.all(color: Colors.grey.shade200),
+                          // borderRadius: BorderRadius.circular(16),
+                          ),
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.all(10),
+                            child: Row(
+                              children: [
+                                Image.asset(
+                                  "assets/Images/unsubscribe_icon.png",
+                                  width: 50,
+                                  height: 50,
+                                ),
+                                SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "dashMessage".tr,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                        overflow: TextOverflow.clip,
+                                      ),
+                                      SizedBox(height: 6),
+                                      Text(
+                                        "launchPrice".tr,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: const Color(0xFF981D20),
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Divider(
+                            color: customColors.primaryBG,
+                          ),
+                          SizedBox(height: 10),
+                          InkWell(
+                            onTap: () {
+                              To(const AvailablePackages());
+                            },
+                            child: Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.symmetric(vertical: 14),
+                              decoration: BoxDecoration(
+                                color: customColors.secondary,
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(16)),
+                                //  Radius.circular(16),
+                                // bottomLeft: Radius.circular(16),
+                                // bottomRight: Radius.circular(16),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  "discoverPackages".tr,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             ServicesTabs(
               key: _servicesTabsKey,
               withSearch: false,

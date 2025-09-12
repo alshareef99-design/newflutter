@@ -1,7 +1,7 @@
 class AvailableSlots {
   final String fromTime;
-  final String toTime;
-  final String name;
+  final String? toTime;
+  final String? name;
 
   AvailableSlots({
     required this.fromTime,
@@ -11,9 +11,9 @@ class AvailableSlots {
 
   factory AvailableSlots.fromJson(Map<String, dynamic> json) {
     return AvailableSlots(
-      fromTime: json['from_time'] ,
-      toTime: json['to_time'] ,
-      name: json['name'] ,
+      fromTime: json['from_time'],
+      toTime: json['to_time'],
+      name: json['name'],
     );
   }
 }

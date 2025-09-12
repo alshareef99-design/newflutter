@@ -8,6 +8,7 @@ import 'package:lsc/Pages/Contact/ticket_details.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Tunnels/other_apis.dart';
+import 'package:lsc/Widgets/MyContainer.dart';
 import 'package:lsc/Widgets/custom_app_bar.dart';
 import 'package:lsc/Widgets/drop_down_items.dart';
 import 'package:lsc/Widgets/global_container.dart';
@@ -17,7 +18,7 @@ import 'package:lsc/Widgets/default_button.dart' as custom_btn;
 
 class ContactUsPage extends StatefulWidget {
   final AdvancedDrawerController? controller;
-  const ContactUsPage({super.key,  this.controller});
+  const ContactUsPage({super.key, this.controller});
 
   @override
   State<ContactUsPage> createState() => _ContactUsPageState();
@@ -80,21 +81,36 @@ class _ContactUsPageState extends State<ContactUsPage> {
     final isAR = Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
-      appBar: CustomAppBar(title: 'contact-us'.tr,),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-      floatingActionButton: FloatingActionButton(
-        shape: const CircleBorder(),
-        onPressed: () {
+      appBar: CustomAppBar(
+        title: 'contact-us'.tr,
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
+      //persistentFooterAlignment: AlignmentDirectional.centerEnd,
+      floatingActionButton: MyContainer(
+        margin: EdgeInsets.only(top: 40),
+        //  shape: const CircleBorder(),
+        //  extendedPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 0),
+        decoration: BoxDecoration(
+          color: colors.secondary,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        onTap: () {
           _openAddSheet();
         },
-        child: const Icon(Icons.add),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.add, color: Colors.white),
+            SizedBox(width: 5),
+            Text('addTicket'.tr, style: TextStyle(color: Colors.white)),
+          ],
+        ),
       ),
       body: GlobalContainer(
-
         child: loading
             ? Center(
-                child: CircularProgressIndicator(
-                    color: colors.primaryText))
+                child: CircularProgressIndicator(color: colors.primaryText))
             : Column(
                 children: [
                   const SizedBox(height: 10),
@@ -102,18 +118,76 @@ class _ContactUsPageState extends State<ContactUsPage> {
                     child: tickets.isEmpty
                         ? Center(
                             child: Text(loc.translate('noData'),
-                                style: TextStyle(
-                                    color: colors.primaryText)))
+                                style: TextStyle(color: colors.primaryText)))
                         : ListView.builder(
                             itemCount: tickets.length,
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 16),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
                             itemBuilder: (c, i) =>
                                 _ticketCard(tickets[i], colors, loc),
                           ),
                   )
                 ],
               ),
+      ),
+
+      bottomSheet: Container(
+        padding: EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(16),
+            topRight: Radius.circular(16),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.2),
+              blurRadius: 10,
+              offset: Offset(0, -5),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'contact-us'.tr,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 16),
+            const Row(
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.phone, size: 20),
+                    SizedBox(width: 8),
+                    Text(
+                      '920015419',
+                      style: TextStyle(fontSize: 16),
+                      overflow: TextOverflow.clip,
+                    ),
+                  ],
+                ),
+                SizedBox(width: 12),
+                Row(
+                  children: [
+                    Icon(Icons.email, size: 20),
+                    SizedBox(width: 8),
+                    Text(
+                      'support@lsc-sa.net',
+                      style: TextStyle(fontSize: 16),
+                      overflow: TextOverflow.clip,
+                    ),
+                  ],
+                ),
+                SizedBox(height: 16),
+              ],
+            )
+          ],
+        ),
       ),
     );
   }
@@ -187,42 +261,52 @@ class _ContactUsPageState extends State<ContactUsPage> {
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-          color: Colors.white,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(children: [
         TextFieldWithoutIcon(
           controller: _subjectController,
-          text: 'ticketSubject'.tr, onTextChange: (){},
+          text: 'ticketSubject'.tr,
+          onTextChange: () {},
 /*          decoration:
               InputDecoration(labelText: loc.translate('ticketSubject')),*/
         ),
         const SizedBox(height: 8),
         DropDownItems(
-          initialValue: _priority??'',
-          title:'ticketPriority'.tr ,
-          items: ["مستوى عالي", "متوسط", "منخفض"].map((e) => DropDownItem(name: e,data: e, id: e)).toList(),
+          initialValue: _priority ?? '',
+          title: 'ticketPriority'.tr,
+          items: ["مستوى عالي", "متوسط", "منخفض"]
+              .map((e) => DropDownItem(name: e, data: e, id: e))
+              .toList(),
           onChange: (v) {
             setState(() => _priority = v);
-          }, onSave: (v){},
+          },
+          onSave: (v) {},
         ),
         const SizedBox(height: 8),
         DropDownItems(
-          initialValue: _inquiryType??'',
-          title:'customInquiryType'.tr ,
-          items:  [ "اضافة استشارة(اذكر عدد الاستشارات المطلوبة)", "مبيعات", "اقتراح", "شكوى", "دعم فني", "أخرى"].map((e) => DropDownItem(name: e,data: e, id: e)).toList(),
+          initialValue: _inquiryType ?? '',
+          title: 'customInquiryType'.tr,
+          items: [
+            "اضافة استشارة(اذكر عدد الاستشارات المطلوبة)",
+            "مبيعات",
+            "اقتراح",
+            "شكوى",
+            "دعم فني",
+            "أخرى"
+          ].map((e) => DropDownItem(name: e, data: e, id: e)).toList(),
           onChange: (v) {
             setState(() => _inquiryType = v);
-          }, onSave: (v){},
+          },
+          onSave: (v) {},
         ),
-
         const SizedBox(height: 8),
-
         TextFieldWithoutIcon(
           controller: _descController,
           text: 'ticketDescription'.tr,
-          minLines: 4, onTextChange: (v){},
-
+          minLines: 4,
+          onTextChange: (v) {},
         ),
         const SizedBox(height: 10),
         custom_btn.DefaultButton(

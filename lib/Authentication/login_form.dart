@@ -7,6 +7,7 @@ import 'package:lsc/Authentication/signUp/signup_step_two.dart';
 import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Tunnels/auth.dart';
+import 'package:lsc/Widgets/MyContainer.dart';
 import 'package:lsc/Widgets/background_auth.dart';
 import 'package:lsc/Widgets/count_down_timer.dart';
 import 'package:lsc/Widgets/default_button.dart';
@@ -413,6 +414,8 @@ class _LoginFormState extends State<LoginForm> {
     );
   }
 
+  bool isRememberMe = false;
+
   Widget buildLogin(AppLocalizations localizations) {
     return Column(
       children: [
@@ -481,19 +484,55 @@ class _LoginFormState extends State<LoginForm> {
         ),
         Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: GestureDetector(
-            onTap: () {
-              Navigator.of(context).push(MaterialPageRoute(
-                  builder: (context) => const LostPasswordStepOne()));
-            },
-            child: Text(
-              localizations.translate("forgotPassword"),
-              style: TextStyle(
-                color: customColors.primary,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+          child: Row(
+            children: [
+              GestureDetector(
+                onTap: () {
+                  Navigator.of(context).push(MaterialPageRoute(
+                      builder: (context) => const LostPasswordStepOne()));
+                },
+                child: Text(
+                  localizations.translate("forgotPassword"),
+                  style: TextStyle(
+                    color: customColors.primary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-            ),
+              const Spacer(),
+              MyContainer(
+                onTap: () {
+                  setState(() {
+                    isRememberMe = !isRememberMe;
+                  });
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      localizations.translate("rememberMe"),
+                      style: TextStyle(
+                        color: customColors.primaryText,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IgnorePointer(
+                      child: SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: Checkbox(
+                          value: isRememberMe,
+                          onChanged: (bool? value) {},
+                          activeColor: customColors.secondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 15),
@@ -540,7 +579,7 @@ class _LoginFormState extends State<LoginForm> {
                       isLoading = false;
                     });
                     user.loginUser(res["user"], res["subscription"],
-                        res["token"], res["responseMessage"]);
+                        res["token"], res["responseMessage"], isRememberMe);
 
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(

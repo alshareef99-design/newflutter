@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lsc/Authentication/login_form.dart';
 import 'package:lsc/Fragments/main_fragment.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/ui_provider.dart';
@@ -207,7 +208,7 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
-  void _navigateToNextScreen() {
+  Future<void> _navigateToNextScreen() async {
     if (!mounted) return;
 
     final uiProvider = Provider.of<UiProvider>(context, listen: false);
@@ -216,7 +217,13 @@ class _SplashScreenState extends State<SplashScreen>
 
     bool isLoggedIn = userProvider.currentUser != null;
 
-    if (isLoggedIn && uiProvider.isLangSet) {
+    if (!uiProvider.isLangSet) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => const LanguageScreen(),
+        ),
+      );
+    } else if (isLoggedIn) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (context) => MainFragment(
@@ -227,7 +234,7 @@ class _SplashScreenState extends State<SplashScreen>
     } else {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (context) => const LanguageScreen(),
+          builder: (context) => const LoginForm(),
         ),
       );
     }
@@ -236,7 +243,8 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     final uiProvider = Provider.of<UiProvider>(context, listen: false);
-    final localizations = AppLocalizations.of(context) ?? AppLocalizations(Locale('en'));
+    final localizations =
+        AppLocalizations.of(context) ?? AppLocalizations(Locale('en'));
 
     return Scaffold(
       backgroundColor: uiProvider.isDarkMode ? Colors.black : Colors.white,
@@ -254,7 +262,7 @@ class _SplashScreenState extends State<SplashScreen>
                     width: 150,
                     height: 150,
                     child: Hero(
-                      tag: 'logo_mini',
+                        tag: 'logo_mini',
                         child: Image.asset('assets/Images/logo_mini.png')),
                   ),
                 );

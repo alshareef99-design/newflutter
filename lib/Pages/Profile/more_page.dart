@@ -12,6 +12,7 @@ import 'package:lsc/Pages/Notifications/notification_center.dart';
 import 'package:lsc/Pages/PowerOfAttorney/power_of_attorney.dart';
 import 'package:lsc/Pages/PreviousInvoices/paid_invoice_item.dart';
 import 'package:lsc/Pages/PreviousInvoices/previous_invoices.dart';
+import 'package:lsc/Pages/Profile/legal_documents.dart';
 import 'package:lsc/Pages/Profile/profile.dart';
 import 'package:lsc/Pages/Reports/reports.dart';
 import 'package:lsc/Pages/Services/logout_dialog.dart';
@@ -326,13 +327,6 @@ class ProfileScreen extends StatelessWidget {
       child: Column(
         children: [
           _buildMenuItem(
-            title: 'my-contract'.tr,
-            icon: Icons.description_outlined,
-            onTap: () {
-              To(MyContractPage());
-            },
-          ),
-          _buildMenuItem(
             title: 'available-packages'.tr,
             icon: Icons.shield_outlined,
             onTap: () {
@@ -346,7 +340,7 @@ class ProfileScreen extends StatelessWidget {
               To(ContactUsPage());
             },
           ),
-          _buildMenuItem(
+          /* _buildMenuItem(
             title: 'shorieh_support'.tr,
             icon: Icons.support_agent, // دعم فني
             onTap: () {
@@ -380,60 +374,12 @@ class ProfileScreen extends StatelessWidget {
             onTap: () {
               To(Reports());
             },
-          ),
+          ),*/
           _buildMenuItem(
-            title: 'privacy-policy'.tr,
-            icon: Icons.privacy_tip, // سياسة الخصوصية
+            title: 'LegalDocuments'.tr,
+            icon: Icons.insert_chart_outlined, // تقارير
             onTap: () {
-              To(const DynamicTermsPage(
-                key: Key('privacy-policy'),
-                termName: 'privacy_policy',
-                titleKey: 'privacy-policy',
-              ));
-            },
-          ),
-          _buildMenuItem(
-            title: 'terms-of-use'.tr,
-            icon: Icons.rule, // شروط الاستخدام
-            onTap: () {
-              To(DynamicTermsPage(
-                key: const Key('terms-of-use'),
-                termName: 'terms_of_use',
-                titleKey: 'terms-of-use',
-              ));
-            },
-          ),
-          _buildMenuItem(
-            title: 'sla'.tr,
-            icon: Icons.handshake, // اتفاقية مستوى الخدمة
-            onTap: () {
-              To(DynamicTermsPage(
-                key: const Key('sla'),
-                termName: 'sla',
-                titleKey: 'sla',
-              ));
-            },
-          ),
-          _buildMenuItem(
-            title: 'faqs'.tr,
-            icon: Icons.help_outline, // أسئلة شائعة
-            onTap: () {
-              To(DynamicTermsPage(
-                key: const Key('faqs'),
-                termName: 'faqs',
-                titleKey: 'faqs',
-              ));
-            },
-          ),
-          _buildMenuItem(
-            title: 'terms-and-conditions'.tr,
-            icon: Icons.article, // الشروط والأحكام
-            onTap: () {
-              To(DynamicTermsPage(
-                key: const Key('terms-and-conditions'),
-                termName: 'terms_and_conditions',
-                titleKey: 'terms-and-conditions',
-              ));
+              To(LegalDocuments());
             },
           ),
         ],

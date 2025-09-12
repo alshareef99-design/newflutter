@@ -27,9 +27,9 @@ class SubscribeStepOne extends StatefulWidget {
 
 class _SubscribeStepOneState extends State<SubscribeStepOne> {
   bool isAccepted = false;
-  bool isNotTakamulClient = false;
-  bool isRiyadhOnly = false;
-  bool isNoPreviousCase = false;
+  bool isNotTakamulClient = true;
+  bool isRiyadhOnly = true;
+  bool isNoPreviousCase = true;
   String error = "";
   ContractData? _contractData;
   bool _loadingContract = true;
@@ -151,8 +151,7 @@ class _SubscribeStepOneState extends State<SubscribeStepOne> {
                   ],
                 ),
 
-                // ليس من عملاء تكامل
-                Row(
+        /*        Row(
                   children: [
                     Checkbox(
                       value: isNotTakamulClient,
@@ -176,7 +175,6 @@ class _SubscribeStepOneState extends State<SubscribeStepOne> {
                   ],
                 ),
 
-                // لقضايا في الرياض فقط
                 Row(
                   children: [
                     Checkbox(
@@ -201,7 +199,6 @@ class _SubscribeStepOneState extends State<SubscribeStepOne> {
                   ],
                 ),
 
-                // لن نخدمه في اي قضية تسبق تاريخ الاشتراك
                 Row(
                   children: [
                     Checkbox(
@@ -225,7 +222,7 @@ class _SubscribeStepOneState extends State<SubscribeStepOne> {
                       ),
                     ),
                   ],
-                ),
+                ),*/
 
                 if (error.isNotEmpty) ...[
                   const SizedBox(height: 8),

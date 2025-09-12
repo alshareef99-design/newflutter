@@ -87,6 +87,33 @@ class Users {
       activeSubscription: json['ActiveSubscription'] as bool?,
     );
   }
-
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'full_name': fullName,
+      'username': username,
+      'email': email,
+      'mobile_no': mobileNo,
+      'birth_date': birthDate?.toIso8601String(),
+      'location': location,
+      'user_image': userImage,
+      'language': language,
+      'custom_user': customUser,
+      'custom_id_number': customIdNumber,
+      'custom_passport_number': customPassportNumber,
+      'custom_nationality': customNationality,
+      'custom_kafeel_name': customKafeelName,
+      'custom_kafeel_address': customKafeelAddress,
+      'custom_salary': customSalary,
+      'custom_work_city': customWorkCity,
+      'custom_ksa_entering_date': customKsaEnteringDate?.toIso8601String(),
+      'custom_job_contract': customJobContract,
+      'custom_customer_ssn_photo_back': customerSsnPhotoBack,
+      'custom_customer_ssn_photo': customerSsnPhoto,
+      'custom_iqama_image': iqamaImage,
+      'custom_branch': customBranch,
+      'ActiveSubscription': activeSubscription,
+    };
+  }
 }
-
