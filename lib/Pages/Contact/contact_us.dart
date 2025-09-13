@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
+import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Models/drop_down_item.dart';
 import 'package:lsc/Models/ticket.dart';
 import 'package:lsc/Pages/Contact/ticket_details.dart';
 import 'package:lsc/Providers/app_localizations.dart';
-import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Tunnels/other_apis.dart';
 import 'package:lsc/Widgets/MyContainer.dart';
 import 'package:lsc/Widgets/custom_app_bar.dart';
 import 'package:lsc/Widgets/drop_down_items.dart';
 import 'package:lsc/Widgets/global_container.dart';
 import 'package:lsc/Widgets/text_field_without_icon.dart';
-import 'package:provider/provider.dart';
 import 'package:lsc/Widgets/default_button.dart' as custom_btn;
+import 'package:url_launcher/url_launcher.dart';
 
 class ContactUsPage extends StatefulWidget {
   final AdvancedDrawerController? controller;
@@ -73,38 +73,61 @@ class _ContactUsPageState extends State<ContactUsPage> {
     });
   }
 
+  void _launchPhone() async {
+    final Uri phoneUri = Uri(scheme: 'tel', path: '920015419');
+    if (await canLaunchUrl(phoneUri)) {
+      await launchUrl(phoneUri);
+    }
+  }
+
+  void _launchWhatsApp() async {
+    final Uri whatsappUri = Uri.parse('https://wa.me/966920015419');
+    if (await canLaunchUrl(whatsappUri)) {
+      await launchUrl(whatsappUri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  void _launchEmail() async {
+    final Uri emailUri = Uri(
+      scheme: 'mailto',
+      path: 'support@lsc-sa.net',
+    );
+    if (await canLaunchUrl(emailUri)) {
+      await launchUrl(emailUri);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final uiProvider = Provider.of<UiProvider>(context);
     final colors = Theme.of(context).extension<AppColors>()!;
     final loc = AppLocalizations.of(context)!;
-    final isAR = Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'contact-us'.tr,actions: [
-        MyContainer(
-       margin: EdgeInsets.symmetric(horizontal: 10),
-          //  shape: const CircleBorder(),
-          //  extendedPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 0),
-          decoration: BoxDecoration(
-            color: colors.secondary,
-            borderRadius: BorderRadius.circular(16),
+        title: 'contact-us'.tr,
+        actions: [
+          MyContainer(
+            margin: EdgeInsets.symmetric(horizontal: 10),
+            //  shape: const CircleBorder(),
+            //  extendedPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 0),
+            decoration: BoxDecoration(
+              color: colors.secondary,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+            onTap: () {
+              _openAddSheet();
+            },
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.add, color: Colors.white),
+                SizedBox(width: 5),
+                Text('addTicket'.tr, style: TextStyle(color: Colors.white)),
+              ],
+            ),
           ),
-          padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-          onTap: () {
-            _openAddSheet();
-          },
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.add, color: Colors.white),
-              SizedBox(width: 5),
-              Text('addTicket'.tr, style: TextStyle(color: Colors.white)),
-            ],
-          ),
-        ),
-      ],
+        ],
       ),
 /*      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
       //persistentFooterAlignment: AlignmentDirectional.centerEnd,
@@ -151,7 +174,6 @@ class _ContactUsPageState extends State<ContactUsPage> {
                 ],
               ),
       ),
-
       bottomSheet: Container(
         padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -180,28 +202,45 @@ class _ContactUsPageState extends State<ContactUsPage> {
               ),
             ),
             SizedBox(height: 16),
-            const Row(
+            Row(
               children: [
                 Row(
                   children: [
-                    Icon(Icons.phone, size: 20),
+                    InkWell(
+                      onTap: _launchWhatsApp,
+                      child: const Icon(PhosphorIcons.whatsapp_logo, size: 20),
+                    ),
+                    SizedBox(width: 2),
+                    InkWell(
+                      onTap: _launchPhone,
+                      child: const Icon(Icons.phone, size: 20),
+                    ),
                     SizedBox(width: 8),
-                    Text(
-                      '920015419',
-                      style: TextStyle(fontSize: 16),
-                      overflow: TextOverflow.clip,
+                    InkWell(
+                      onTap: _launchPhone,
+                      child: const Text(
+                        '920015419',
+                        style: TextStyle(fontSize: 16),
+                        overflow: TextOverflow.clip,
+                      ),
                     ),
                   ],
                 ),
                 SizedBox(width: 12),
                 Row(
                   children: [
-                    Icon(Icons.email, size: 20),
+                    InkWell(
+                      onTap: _launchEmail,
+                      child: const Icon(Icons.email, size: 20),
+                    ),
                     SizedBox(width: 8),
-                    Text(
-                      'support@lsc-sa.net',
-                      style: TextStyle(fontSize: 16),
-                      overflow: TextOverflow.clip,
+                    InkWell(
+                      onTap: _launchEmail,
+                      child: const Text(
+                        'support@lsc-sa.net',
+                        style: TextStyle(fontSize: 16),
+                        overflow: TextOverflow.clip,
+                      ),
                     ),
                   ],
                 ),
