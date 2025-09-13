@@ -80,7 +80,7 @@ class _StaticsContainerState extends State<StaticsContainer> {
                       ),
                     SizedBox(width: 8,),
                       Text(
-                          localizations.translate('total')+'(${barTotal})',
+                          localizations.translate('total')+'(${totalConsultationHrs})',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w600,

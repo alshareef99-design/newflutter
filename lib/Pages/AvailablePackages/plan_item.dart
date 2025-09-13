@@ -137,7 +137,7 @@ class _PlanItemState extends State<PlanItem> {
                 style: TextStyle(
                   color: textColor,
                   fontFamily: uiProvider.fontFamily,
-                  fontSize: 26,
+                  fontSize: 24,
                   fontWeight: FontWeight.w700,
                 ),
               )
@@ -213,7 +213,7 @@ class _PlanItemState extends State<PlanItem> {
             ),
           ),*/
           Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(22),
             child: Column(
               children: [
                 Column(

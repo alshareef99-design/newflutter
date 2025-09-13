@@ -595,7 +595,7 @@ class _LoginFormState extends State<LoginForm> {
                         if (ex
                             .toString()
                             .contains("message: Invalid email or password.")) {
-                          error = "Invalid email or password";
+                          error = "Invalid id or password";
                         } else {
                           error = ex.toString();
                         }
