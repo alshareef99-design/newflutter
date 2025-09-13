@@ -123,11 +123,17 @@ class _StaticsContainerState extends State<StaticsContainer> {
                           labelColor: customColors.primaryText,
                         ),
                         _buildStatColumn(
+                          label: localizations.translate('dashRemainingConsultation'),
+                          value: remainingConsultationHrs,
+                          dotColor: consultationRemainingColor,
+                          labelColor: customColors.primaryText,
+                        ),
+                     /*   _buildStatColumn(
                           label: localizations.translate('dashRemainingCases'),
                           value: remainingCasesHrs,
                           dotColor: casesRemainingColor,
                           labelColor: customColors.primaryText,
-                        ),
+                        ),*/
                       ],
                     ),
                   ),

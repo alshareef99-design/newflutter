@@ -489,13 +489,15 @@ class _DashboardState extends State<Dashboard> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          "discoverSuitablePackage".tr,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
+                        Expanded(
+                          child: Text(
+                            "discoverSuitablePackage".tr,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            overflow: TextOverflow.clip,
                           ),
-                          overflow: TextOverflow.clip,
                         ),
                         TextButton(
                           onPressed: () {

@@ -54,7 +54,7 @@ class ApiHelper {
       name: 'API_HELPER',
     );
     developer.log(
-      'RESPONSE BODY: ${response.body}',
+      'RESPONSE BODY: ${jsonDecode(response.body)}',
       name: 'API_HELPER',
     );
     developer.log(
