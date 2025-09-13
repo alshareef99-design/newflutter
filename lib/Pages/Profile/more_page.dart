@@ -94,7 +94,7 @@ class ProfileScreen extends StatelessWidget {
                     radius: 40,
                     child: Center(
                       child: Text(
-                        pr.currentUser!.name![0],
+                        pr.currentUser?.name?[0]??'',
                         style: TextStyle(
                             fontSize: 25, fontWeight: FontWeight.bold),
                       ),

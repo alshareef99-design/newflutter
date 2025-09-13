@@ -18,7 +18,7 @@ class BackgroundAuth extends StatelessWidget {
               ),
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  //color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
 
                 ),
