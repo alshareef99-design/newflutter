@@ -443,5 +443,7 @@
   "launchPrice": "Bernzie Package (499 SAR/month)",
   "addTicket": "Add Ticket",
   "dashMessage": "Golden Package, Silver Package, Bronze Package",
+        "pollToRefreshMessage": "Pull the menu down to update the content",
+            "skip": "Skip",
   "subscribeForFree": "Subscribe for Free"
 }

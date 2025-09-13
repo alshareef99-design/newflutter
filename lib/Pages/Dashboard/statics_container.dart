@@ -89,7 +89,7 @@ class _StaticsContainerState extends State<StaticsContainer> {
                     ],
                   ),
                   SizedBox(height: 12,),
-                  FittedBox(
+              /*    FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.start,
@@ -108,7 +108,7 @@ class _StaticsContainerState extends State<StaticsContainer> {
                         ),
                       ],
                     ),
-                  ),
+                  ),*/
                   const SizedBox(height: 12),
                   // ROW 2: Remaining hours (consultation + cases)
                   FittedBox(

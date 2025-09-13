@@ -13,6 +13,7 @@ import 'package:lsc/Widgets/MyContainer.dart';
 import 'package:lsc/Widgets/default_button.dart';
 import 'package:lsc/Widgets/svg_view.dart';
 import 'package:provider/provider.dart';
+import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 import '../../Models/app_colors.dart';
 import '../../Providers/app_localizations.dart';
@@ -58,8 +59,49 @@ class _DashboardState extends State<Dashboard> {
   @override
   void initState() {
     super.initState();
+    _initTargets();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      showTutorial();
+    });
   }
 
+  void _initTargets() {
+    targets.add(
+      TargetFocus(
+        identify: "ListView",
+        keyTarget: listKey,
+        contents: [
+          TargetContent(
+            align: ContentAlign.bottom,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Icon(Icons.swipe_down, color: Colors.white, size: 40),
+                SizedBox(height: 8),
+                Text(
+                  "pollToRefreshMessage".tr,
+                  style: TextStyle(color: Colors.white, fontSize: 18),
+                ),
+              ],
+            ),
+          ),
+        ],
+        shape: ShapeLightFocus.RRect,
+        radius: 10,
+      ),
+    );
+  }
+
+  void showTutorial() {
+    TutorialCoachMark(
+      targets: targets,
+      colorShadow: Colors.black87,
+      textSkip: "skip".tr,
+      opacityShadow: 0.8,
+      onFinish: () => print("انتهى التلميح"),
+    ).show(context: context);
+  }
   @override
   Widget build(BuildContext context) {
     final uiProvider = Provider.of<UiProvider>(context);
@@ -82,6 +124,7 @@ class _DashboardState extends State<Dashboard> {
         ),
         centerTitle: true,
         title: Text(
+          key: listKey,
           '${localizations.translate('dashWelcome')},${userProvider.currentUser!.fullName!}',
           textAlign: TextAlign.right,
           style: const TextStyle(
@@ -331,9 +374,11 @@ class _DashboardState extends State<Dashboard> {
       ],
     );
   }
-
+  List<TargetFocus> targets = [];
+  GlobalKey listKey = GlobalKey();
   buildList() {
     return ListView(
+
       physics: userL.isSubscribed
           ? AlwaysScrollableScrollPhysics()
           : NeverScrollableScrollPhysics(),
@@ -383,7 +428,7 @@ class _DashboardState extends State<Dashboard> {
                         },
                       ),
                       _buildServiceCard(
-                        icon: 'LitigationServices', //LitigationServices.svg
+                        icon: 'FilingLawsuits', //LitigationServices.svg
                         title: 'fieldServices'.tr,
                         onTap: () {
                           To(const InsertNewService());
@@ -396,7 +441,7 @@ class _DashboardState extends State<Dashboard> {
                           To(const InsertNewService());
                         },
                       ),
-                      _buildServiceCard(
+                     /* _buildServiceCard(
                         icon: 'AppointmentBooking',
                         title: 'datesReservation'.tr, //AppointmentBooking.svg
                         onTap: () {
@@ -416,7 +461,7 @@ class _DashboardState extends State<Dashboard> {
                         onTap: () {
                           To(const InsertNewService());
                         },
-                      ),
+                      ),*/
                     ],
                   ),
                 ],
@@ -450,6 +495,7 @@ class _DashboardState extends State<Dashboard> {
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
                           ),
+                          overflow: TextOverflow.clip,
                         ),
                         TextButton(
                           onPressed: () {

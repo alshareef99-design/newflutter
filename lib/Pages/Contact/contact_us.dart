@@ -82,9 +82,31 @@ class _ContactUsPageState extends State<ContactUsPage> {
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'contact-us'.tr,
+        title: 'contact-us'.tr,actions: [
+        MyContainer(
+       margin: EdgeInsets.symmetric(horizontal: 10),
+          //  shape: const CircleBorder(),
+          //  extendedPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 0),
+          decoration: BoxDecoration(
+            color: colors.secondary,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+          onTap: () {
+            _openAddSheet();
+          },
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.add, color: Colors.white),
+              SizedBox(width: 5),
+              Text('addTicket'.tr, style: TextStyle(color: Colors.white)),
+            ],
+          ),
+        ),
+      ],
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
+/*      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
       //persistentFooterAlignment: AlignmentDirectional.centerEnd,
       floatingActionButton: MyContainer(
         margin: EdgeInsets.only(top: 40),
@@ -106,7 +128,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
             Text('addTicket'.tr, style: TextStyle(color: Colors.white)),
           ],
         ),
-      ),
+      ),*/
       body: GlobalContainer(
         child: loading
             ? Center(

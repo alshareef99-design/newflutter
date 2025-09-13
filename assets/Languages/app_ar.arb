@@ -410,9 +410,9 @@
     "viewDetails": "عرض التفاصيل",
     "currentSubscription": "الاشتراك الحالي",
         "startByRequestingYourLegalService": "ابدأ بطلب خدمتك القانونية",
-        "contractConsulting": "استشارات العقود",
-        "fieldServices": "خدمات التقاضي",
-         "legalConsultations": "استشارات قانونية",
+        "contractConsulting": "استشارات احوال شخصية",
+        "fieldServices": "استشارات عمالية",
+         "legalConsultations": "استشارات مرورية",
          "datesReservation": "حجز المواعيد",
          "appealAndCassation": "الاستئناف والنقض",
            "fileTheSuits": "رفع الدعاوى",
@@ -456,6 +456,8 @@
   "launchPrice": "الباقة البرنزية (499 ر.س./شهر)",
     "addTicket": "اضافة تذكرة",
       "dashMessage": "الحزمة الذهبية ، الحزمة الفضية ، الحزمة البرونزية",
+      "pollToRefreshMessage": "اسحب القائمة للأسفل لتحديث المحتوى",
+      "skip": "تخطي",
 
   "subscribeForFree": "اشترك مجاناً"
 }
