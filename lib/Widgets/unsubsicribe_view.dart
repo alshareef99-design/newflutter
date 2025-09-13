@@ -25,7 +25,7 @@ class UnsubscribeView extends StatelessWidget {
           const SizedBox(height: 20),
           Text("UnsubscribeMessage".tr,
               style: TextStyle(
-                fontSize: 22,
+                fontSize: 20,
                 height: 2,
                 fontWeight: FontWeight.bold,
               ),
