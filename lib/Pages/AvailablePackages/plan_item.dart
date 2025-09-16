@@ -48,22 +48,7 @@ class _PlanItemState extends State<PlanItem> {
     }
   }
 
-  String getImage(name) {
-    switch (name) {
-      case "Golden":
-        return 'assets/Images/image_sub.png';
-      case "الذهبية":
-        return 'assets/Images/image_sub.png';
 
-      case "Silver":
-        return 'assets/Images/silver_icon.png';
-
-      case "الفضية":
-        return 'assets/Images/silver_icon.png';
-      default:
-          return 'assets/Images/bronze_icon.png';
-    }
-  }
   @override
   Widget build(BuildContext context) {
     final uiProvider = Provider.of<UiProvider>(context);
@@ -135,7 +120,7 @@ class _PlanItemState extends State<PlanItem> {
               Text(
                 widget.plan.planName,
                 style: TextStyle(
-                  color: textColor,
+                  color:getColor(widget.plan.planName) ,
                   fontFamily: uiProvider.fontFamily,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
@@ -369,5 +354,37 @@ class _PlanItemState extends State<PlanItem> {
         ],
       ),
     );
+  }
+}
+Color getColor(name) {
+  switch (name) {
+    case "Golden":
+      return  Color(0xFFFFD700);
+    case "الذهبية":
+      return  Color(0xFFFFD700);
+
+    case "Silver":
+      return Color(0xFFC0C0C0);
+
+    case "الفضية":
+      return  Color(0xFFC0C0C0);
+    default:
+      return  Color(0xFFCD7F32);
+  }
+}
+String getImage(name) {
+  switch (name) {
+    case "Golden":
+      return 'assets/Images/image_sub.png';
+    case "الذهبية":
+      return 'assets/Images/image_sub.png';
+
+    case "Silver":
+      return 'assets/Images/silver_icon.png';
+
+    case "الفضية":
+      return 'assets/Images/silver_icon.png';
+    default:
+      return 'assets/Images/bronze_icon.png';
   }
 }

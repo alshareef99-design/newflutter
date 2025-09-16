@@ -4,6 +4,7 @@ import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Helper/NavigationService.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Pages/AvailablePackages/available_packages.dart';
+import 'package:lsc/Pages/AvailablePackages/plan_item.dart';
 import 'package:lsc/Pages/Contact/contact_us.dart';
 import 'package:lsc/Pages/Contract/contract.dart';
 import 'package:lsc/Pages/Documents/documents.dart';
@@ -164,11 +165,13 @@ class ProfileScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
+
                 Image.asset(
-                  'assets/Images/image_sub.png', // Replace with your icon asset
+                  getImage(user.currentUserPlan!.subscriptionPlan), // Replace with your icon asset
                   width: 50,
                   height: 50,
                 ),
+                SizedBox(width: 10,),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -187,7 +190,7 @@ class ProfileScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFFDAA520),
+                            color: getColor(user.currentUserPlan!.subscriptionPlan),
                           ),
                         ),
                         SizedBox(width: 5),

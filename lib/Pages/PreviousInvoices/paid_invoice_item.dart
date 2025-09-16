@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' as formats;
 import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/paid_invoices.dart';
+import 'package:lsc/Pages/AvailablePackages/plan_item.dart';
 import 'package:lsc/Widgets/icon_button.dart';
 import 'package:lsc/Widgets/icon_view.dart';
 import 'package:provider/provider.dart';
@@ -58,9 +59,7 @@ class _PaidInvoiceItemState extends State<PaidInvoiceItem> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  if(widget.invoice.item=='الذهبية'||widget.invoice.item=='gold')
-                  Image.asset('assets/Images/image_sub.png',height: 66,)
-                  else Image.asset('assets/Images/silver_icon.png',height: 66,),
+                  Image.asset(getImage(widget.invoice.item),height: 66,),
                   SizedBox(width: 10,),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,9 +67,7 @@ class _PaidInvoiceItemState extends State<PaidInvoiceItem> {
                       Text(
                         widget.invoice.item,
                         style: TextStyle(
-                          color: !uiProvider.isDarkMode
-                              ? customColors.primary
-                              : customColors.tertiaryBG,
+                          color:getColor(user.currentUserPlan!.subscriptionPlan),
                           fontFamily: uiProvider.fontFamily,
                           fontWeight: FontWeight.bold,
                           fontSize: 20,
