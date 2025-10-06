@@ -27,7 +27,9 @@ class PermissionsProvider extends ChangeNotifier {
         prefs.getString('isRemember') == 'true') {
       _currentUser =
           Users.fromJson(jsonDecode(prefs.getString('user') ?? '{}'));
-      if (prefs.getString('plan') != null) {
+
+      print('getStringplan ${prefs.getString('plan')}');
+      if (prefs.getString('plan') != null&&prefs.getString('plan')!='null') {
         _currentUserPlan = SubscriptionPlan.fromJson(
             jsonDecode(prefs.getString('plan') ?? '{}'));
       } else {
@@ -72,7 +74,10 @@ class PermissionsProvider extends ChangeNotifier {
     if (isRemember) {
       await prefs.setString('token', token);
       await prefs.setString('user', jsonEncode(user.toJson()));
-      await prefs.setString('plan', jsonEncode(plan?.toJson()));
+      if(plan != null){
+        await prefs.setString('plan', jsonEncode(plan.toJson()));
+      }
+
       await prefs.setString('isRemember', isRemember.toString());
     }
 
