@@ -67,7 +67,7 @@ class _PaidInvoiceItemState extends State<PaidInvoiceItem> {
                       Text(
                         widget.invoice.item,
                         style: TextStyle(
-                          color:getColor(user.currentUserPlan!.subscriptionPlan),
+                          color: getColor(widget.invoice.item),
                           fontFamily: uiProvider.fontFamily,
                           fontWeight: FontWeight.bold,
                           fontSize: 20,
