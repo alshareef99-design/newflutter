@@ -18,8 +18,6 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
-  late AnimationController _logoAnimationController;
-  late Animation<double> _logoAnimation;
   late AnimationController _fadeAnimationController;
   late Animation<double> _fadeAnimation;
 
@@ -31,19 +29,6 @@ class _SplashScreenState extends State<SplashScreen>
     super.initState();
 
     // Initialize animations
-    _logoAnimationController = AnimationController(
-      duration: const Duration(seconds: 2),
-      vsync: this,
-    );
-
-    _logoAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _logoAnimationController,
-      curve: Curves.elasticOut,
-    ));
-
     _fadeAnimationController = AnimationController(
       duration: const Duration(milliseconds: 500),
       vsync: this,
@@ -58,7 +43,7 @@ class _SplashScreenState extends State<SplashScreen>
     ));
 
     // Start animations
-    _logoAnimationController.forward();
+    _fadeAnimationController.forward();
 
     // Start initialization process
     _initializeApp();
@@ -66,7 +51,6 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   void dispose() {
-    _logoAnimationController.dispose();
     _fadeAnimationController.dispose();
     super.dispose();
   }
@@ -252,21 +236,14 @@ class _SplashScreenState extends State<SplashScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Logo Animation
-            AnimatedBuilder(
-              animation: _logoAnimation,
-              builder: (context, child) {
-                return Transform.scale(
-                  scale: _logoAnimation.value,
-                  child: Container(
-                    width: 150,
-                    height: 150,
-                    child: Hero(
-                        tag: 'logo_mini',
-                        child: Image.asset('assets/Images/logo_mini.png')),
-                  ),
-                );
-              },
+            // Logo (no animation, no transform)
+            Container(
+              width: 150,
+              height: 150,
+              child: Hero(
+                tag: 'logo_mini',
+                child: Image.asset('assets/Images/logo_mini.png'),
+              ),
             ),
 
             const SizedBox(height: 40),
