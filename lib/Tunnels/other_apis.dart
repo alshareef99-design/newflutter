@@ -366,9 +366,19 @@ class OtherApis {
     }
   }
 
-  static Future<ContractData> getContractTemplate() async {
+  static Future<ContractData> getContractTemplate({String? lang}) async {
+    // Get language from SharedPreferences if not provided
+    final prefs = await SharedPreferences.getInstance();
+    final selectedLang = lang ?? prefs.getString('language') ?? 'en';
+
+    // Validate language parameter
+    if (selectedLang != 'en' && selectedLang != 'ar') {
+      throw ArgumentError("Invalid language code. Only 'en' and 'ar' are supported.");
+    }
+
     final responseMessage = await ApiHelper.get(
       "/lsc_api.lsc_api.get_terms.get_contract_template",
+      queryParams: {'lang': selectedLang},
     );
 
     // The API returns { success: true/false, ...data }
