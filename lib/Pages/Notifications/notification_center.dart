@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:lsc/Helper/database_helper.dart';
@@ -35,12 +36,18 @@ class _NotificationCenterState extends State<NotificationCenter> {
   }
 
   Future<void> _setupNotificationService() async {
-    final databaseHelper = DatabaseHelper.instance;
-    await databaseHelper.database;
-    final notiRepository = NotiRepository(databaseHelper: databaseHelper);
-    notificationService = NotificationService(
-      notiRepository: notiRepository,
-    );
+    if (!kIsWeb) {
+      final databaseHelper = DatabaseHelper.instance;
+      await databaseHelper.database;
+      final notiRepository = NotiRepository(databaseHelper: databaseHelper);
+      notificationService = NotificationService(
+        notiRepository: notiRepository,
+      );
+    } else {
+      notificationService = NotificationService(
+        notiRepository: null,
+      );
+    }
     _loadNotifications();
   }
 

@@ -7,10 +7,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -43,8 +40,9 @@ class DefaultFirebaseOptions {
       apiKey: 'AIzaSyCe6ztYXu6Xe5istUD46U9JjOT4GojYNH4',
       appId: '1:524003725039:android:91526bfef971112887951a',
       messagingSenderId: '524003725039',
-      projectId: 'com.naif.lsc',
+      projectId: 'lsc-app-925ac',
       storageBucket: 'lsc-app-925ac.firebasestorage.app',
+      databaseURL: 'https://lsc-app-925ac-default-rtdb.firebaseio.com',
       );
 
   static const FirebaseOptions ios = FirebaseOptions(
@@ -53,6 +51,17 @@ class DefaultFirebaseOptions {
       messagingSenderId: '524003725039',
       projectId: 'lsc-app-925ac',
       storageBucket: 'lsc-app-925ac.firebasestorage.app',
+      databaseURL: 'https://lsc-app-925ac-default-rtdb.firebaseio.com',
       iosBundleId: 'com.naif.lsc',
+      );
+
+  static const FirebaseOptions web = FirebaseOptions(
+      apiKey: 'AIzaSyCe6ztYXu6Xe5istUD46U9JjOT4GojYNH4',
+      appId: '1:524003725039:web:91526bfef971112887951a',
+      messagingSenderId: '524003725039',
+      projectId: 'lsc-app-925ac',
+      authDomain: 'lsc-app-925ac.firebaseapp.com',
+      storageBucket: 'lsc-app-925ac.firebasestorage.app',
+      databaseURL: 'https://lsc-app-925ac-default-rtdb.firebaseio.com',
       );
 }

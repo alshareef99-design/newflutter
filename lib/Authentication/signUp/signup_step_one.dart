@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lsc/Authentication/login_form.dart';
 import 'package:lsc/Authentication/signUp/signup_step_two.dart';
+import 'package:lsc/Constants/api_config.dart';
 import 'package:lsc/Pages/Profile/view_user_data.dart';
 import 'package:lsc/Widgets/background_auth.dart';
 import 'package:lsc/Widgets/count_down_timer.dart';
@@ -53,8 +54,7 @@ class _SignUpStepOneState extends State<SignUpStepOne> {
     "englishFirstName": "OMAR",
     "iqamaVersionNumber": "7",
     "iqamaIssuePlaceCode": "4031",
-    "aud":
-        "https://takamol.lsc-sa.net/api/method/lsc_api.lsc_api.nafath_callback.receive_callback",
+    "aud": ApiConfig.nafathCallbackUrl,
     "firstName": "عمر",
     "nbf": "1748331886",
     "PersonId": "2179073586",

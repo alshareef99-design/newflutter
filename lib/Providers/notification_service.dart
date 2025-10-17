@@ -7,24 +7,26 @@ import 'package:provider/provider.dart';
 import 'noti_provider.dart';
 
 class NotificationService {
-  final NotiRepository _notiRepository;
+  final NotiRepository? _notiRepository;
 
   NotificationService({
-    required NotiRepository notiRepository,
+    required NotiRepository? notiRepository,
   }) : _notiRepository = notiRepository;
 
   Future<void> initializeNotifications() async {
+    if (_notiRepository == null) return;
     try {
       final response = await OtherApis.getNotifications();
-      await _notiRepository.insertOrUpdateNotis(response);
+      await _notiRepository!.insertOrUpdateNotis(response);
     } catch (e) {
       print('Error initializing notifications: $e');
     }
   }
 
   Future<int> getUnreadCount() async {
+    if (_notiRepository == null) return 0;
     try {
-      final unread = await _notiRepository.getUnreadCount();
+      final unread = await _notiRepository!.getUnreadCount();
       return unread;
     } catch (e) {
       print('Error getting unread count: $e');
@@ -33,16 +35,18 @@ class NotificationService {
   }
 
   Future<void> markAllAsRead() async {
+    if (_notiRepository == null) return;
     try {
-      await _notiRepository.markAllAsRead();
+      await _notiRepository!.markAllAsRead();
     } catch (e) {
       print('Error marking all as read: $e');
     }
   }
 
   Future<void> refreshNotifications() async {
+    if (_notiRepository == null) return;
     try {
-      final currentNotis = await _notiRepository.getAllNotis();
+      final currentNotis = await _notiRepository!.getAllNotis();
       // print("currentNotis ${currentNotis.length}");
 
       final currentNotiNames = currentNotis.map((noti) => noti.name).toSet();
@@ -57,7 +61,7 @@ class NotificationService {
       // print("newNotis ${newNotis}");
 
       if (newNotis.isNotEmpty) {
-        await _notiRepository.insertOrUpdateNotis(newNotis);
+        await _notiRepository!.insertOrUpdateNotis(newNotis);
       }
     } catch (e) {
       print('Error refreshing notifications: $e');
@@ -65,14 +69,17 @@ class NotificationService {
   }
 
   Future<List<Noti>> getNotifications() async {
-    return await _notiRepository.getAllNotis();
+    if (_notiRepository == null) return [];
+    return await _notiRepository!.getAllNotis();
   }
 
   Future<List<Noti>> getUnreadNotifications() async {
-    return await _notiRepository.getUnreadNotis();
+    if (_notiRepository == null) return [];
+    return await _notiRepository!.getUnreadNotis();
   }
 
   Future<void> markNotificationAsRead(String name) async {
-    await _notiRepository.markAsRead(name);
+    if (_notiRepository == null) return;
+    await _notiRepository!.markAsRead(name);
   }
 }

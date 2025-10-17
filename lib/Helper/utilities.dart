@@ -1,5 +1,6 @@
 import 'package:flutter/animation.dart';
 import 'package:flutter/material.dart';
+import 'package:lsc/Constants/api_config.dart';
 import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Helper/NavigationService.dart';
 import 'package:lsc/Models/app_colors.dart';
@@ -20,19 +21,19 @@ hexStringToColor(String hexColor) {
 }
 
 String urlProvider() {
-  return "https://takamol.lsc-sa.net/api/method/";
+  return ApiConfig.apiBaseUrl;
 }
 
 String urlFileProvider() {
-  return "https://takamol.lsc-sa.net/api/method";
+  return ApiConfig.apiBaseUrlNoSlash;
 }
 
 Uri urlHttpProvider(root) {
-  return Uri.https("takamol.lsc-sa.net", "/api/method$root");
+  return ApiConfig.buildUri(root);
 }
 
 Uri urlHttpProviderQuery(root, {Map<String, dynamic>? queryParams}) {
-  return Uri.https("takamol.lsc-sa.net", "/api/method$root", queryParams);
+  return ApiConfig.buildUri(root, queryParams);
 }
 
 Future<void> viewFile(String fileName) async {
@@ -52,12 +53,13 @@ Future<void> viewFile(String fileName) async {
   //    build a redirector URL that will exchange the token for cookies and then
   //    navigate the browser to the private file.
   if (token != null && token.isNotEmpty && fileName.startsWith('/')) {
-    final Uri uri = Uri.https(
-      'portal.lsc-sa.net',
-      '/api/method/lsc_api.lsc_api.plain_browser.token_to_cookies_redirector',
+    // Use the backend domain (not portal) for token_to_cookies_redirector
+    final Uri uri = ApiConfig.buildUri(
+      ApiConfig.tokenToCookiesRedirectorPath,
       {
         'token': token,
         'target_url': fileName,
+        'is_mobile': '1', // Indicate this is from mobile/app
       },
     );
 

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:lsc/Helper/api_helper.dart';
@@ -19,7 +20,30 @@ class ServicesApis {
       "/lsc_api.lsc_api.get_transactions.get_transactions",
       body: searchKeys ?? {},
     );
-    if (responseMessage["success"] == true) {
+    
+    developer.log(
+      '=============== GET TRANSACTIONS RESPONSE ===============',
+      name: 'SERVICES_API',
+    );
+    developer.log(
+      'Response Keys: ${responseMessage.keys.toList()}',
+      name: 'SERVICES_API',
+    );
+    developer.log(
+      'Status: ${responseMessage["status"]}',
+      name: 'SERVICES_API',
+    );
+    developer.log(
+      'Has requests: ${responseMessage.containsKey("requests")}',
+      name: 'SERVICES_API',
+    );
+    developer.log(
+      '========================================================',
+      name: 'SERVICES_API',
+    );
+    
+    // Check status field instead of success
+    if (responseMessage["status"] == "success") {
       print('responseMessage["requests"] ${responseMessage["requests"]}');
       return (responseMessage["requests"] as List)
           .map((item) => Requests.fromJson(item))
@@ -34,10 +58,11 @@ class ServicesApis {
       {PlatformFile? file}) async {
     var files = <http.MultipartFile>[];
     if (file != null) {
+      // Use fromBytes for web compatibility (works on all platforms)
       files.add(
-        await http.MultipartFile.fromPath(
+        http.MultipartFile.fromBytes(
           'files', // Assuming the API expects the file under the key 'files'
-          file.path!,
+          file.bytes!,
           filename: file.name,
           contentType: getContentType(file.extension!),
         ),
@@ -109,10 +134,11 @@ class ServicesApis {
     List<http.MultipartFile> files = [];
     for (var fileData in filesData) {
       if (fileData.file != null) {
+        // Use fromBytes for web compatibility
         files.add(
-          await http.MultipartFile.fromPath(
+          http.MultipartFile.fromBytes(
             fileData.fileName,
-            fileData.file!.path!,
+            fileData.file!.bytes!,
             filename: fileData.file!.name,
             contentType: getContentType(fileData.file!.extension!),
           ),
@@ -166,13 +192,42 @@ class ServicesApis {
         body: {'transaction_name': transactionName},
       );
 
-      if (response['success'] == true && response['comments'] != null) {
+      developer.log(
+        '=============== GET COMMENTS RESPONSE ===============',
+        name: 'SERVICES_API',
+      );
+      developer.log(
+        'Response Keys: ${response.keys.toList()}',
+        name: 'SERVICES_API',
+      );
+      developer.log(
+        'Status: ${response["status"]}',
+        name: 'SERVICES_API',
+      );
+      developer.log(
+        'Success: ${response["success"]}',
+        name: 'SERVICES_API',
+      );
+      developer.log(
+        'Has comments: ${response.containsKey("comments")}',
+        name: 'SERVICES_API',
+      );
+      developer.log(
+        '====================================================',
+        name: 'SERVICES_API',
+      );
+
+      // Check for success - support both status field and success boolean
+      // Some endpoints return status: "success", others return success: true
+      bool isSuccessful = (response["status"] == "success") || (response["success"] == true);
+      
+      if (isSuccessful && response['comments'] != null) {
         final List<dynamic> commentsJson = response['comments'];
         return commentsJson
             .map((json) => RequestComment.fromJson(json))
             .toList();
       } else {
-        throw Exception('Failed to load comments');
+        throw Exception('Failed to load comments: status=${response["status"]}, success=${response["success"]}, has_comments=${response.containsKey("comments")}');
       }
     } catch (e) {
       print("Error fetching transaction comments: $e");
@@ -195,10 +250,13 @@ class ServicesApis {
         files: [], // No files for now
       );
 
-      if (response['success'] == true && response['comment'] != null) {
+      // Check for success - support both status field and success boolean
+      bool isSuccessful = (response["status"] == "success") || (response["success"] == true);
+      
+      if (isSuccessful && response['comment'] != null) {
         return RequestComment.fromJson(response['comment']);
       } else {
-        throw Exception('Failed to post comment');
+        throw Exception('Failed to post comment: status=${response["status"]}, success=${response["success"]}');
       }
     } catch (e) {
       print("Error posting comment: $e");

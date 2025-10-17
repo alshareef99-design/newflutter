@@ -1,0 +1,177 @@
+import 'dart:async';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:lsc/Models/request_comment.dart';
+import 'package:lsc/Tunnels/services_apis.dart';
+import 'dart:developer' as developer;
+
+/// Firebase Comments Service
+/// 
+/// Provides real-time comment updates using Firebase Realtime Database.
+/// Works alongside existing API calls - the API creates/fetches comments,
+/// and Firebase provides real-time synchronization.
+class FirebaseCommentsService {
+  static final FirebaseCommentsService _instance = FirebaseCommentsService._internal();
+  factory FirebaseCommentsService() => _instance;
+  FirebaseCommentsService._internal();
+
+  final DatabaseReference _database = FirebaseDatabase.instance.ref();
+  final Map<String, StreamSubscription> _subscriptions = {};
+
+  /// Listen to real-time comment updates for a specific transaction
+  /// 
+  /// [transactionId] - The transaction/request ID to listen to
+  /// [onCommentsUpdated] - Callback when comments are updated
+  /// 
+  /// Returns a stream of comment lists that updates in real-time
+  Stream<List<RequestComment>> listenToComments(String transactionId) {
+    final commentsRef = _database.child('comments').child(transactionId);
+    
+    return commentsRef.onValue.asyncMap((event) async {
+      try {
+        // First, try to get comments from Firebase
+        final snapshot = event.snapshot;
+        
+        if (snapshot.exists && snapshot.value != null) {
+          developer.log('Firebase: Comments found for $transactionId', name: 'FirebaseComments');
+          
+          final data = snapshot.value;
+          List<RequestComment> comments = [];
+          
+          if (data is Map) {
+            // Convert Firebase data to RequestComment objects
+            data.forEach((key, value) {
+              if (value is Map) {
+                try {
+                  final comment = RequestComment.fromJson(Map<String, dynamic>.from(value));
+                  comments.add(comment);
+                } catch (e) {
+                  developer.log('Error parsing comment: $e', name: 'FirebaseComments');
+                }
+              }
+            });
+          }
+          
+          // Sort by creation date (newest first)
+          comments.sort((a, b) => b.creation.compareTo(a.creation));
+          return comments;
+        } else {
+          // No comments in Firebase yet, fetch from API and sync to Firebase
+          developer.log('Firebase: No comments found, fetching from API', name: 'FirebaseComments');
+          final apiComments = await ServicesApis.getTransactionComments(transactionId);
+          
+          // Sync API comments to Firebase
+          await syncCommentsToFirebase(transactionId, apiComments);
+          
+          return apiComments;
+        }
+      } catch (e) {
+        developer.log('Error in listenToComments: $e', name: 'FirebaseComments');
+        
+        // Fallback to API if Firebase fails
+        try {
+          return await ServicesApis.getTransactionComments(transactionId);
+        } catch (apiError) {
+          developer.log('API fallback also failed: $apiError', name: 'FirebaseComments');
+          return [];
+        }
+      }
+    });
+  }
+
+  /// Sync comments from API to Firebase
+  /// 
+  /// This is called after posting a new comment or when Firebase doesn't have data
+  Future<void> syncCommentsToFirebase(String transactionId, List<RequestComment> comments) async {
+    try {
+      final commentsRef = _database.child('comments').child(transactionId);
+      
+      // Convert comments to a map for Firebase
+      final commentsMap = <String, dynamic>{};
+      for (var i = 0; i < comments.length; i++) {
+        final comment = comments[i];
+        commentsMap['comment_$i'] = {
+          'id': comment.id,
+          'creation': comment.creation,
+          'comment_type': comment.commentType,
+          'content': comment.content,
+          'owner': comment.owner,
+        };
+      }
+      
+      await commentsRef.set(commentsMap);
+      developer.log('Successfully synced ${comments.length} comments to Firebase', name: 'FirebaseComments');
+    } catch (e) {
+      developer.log('Error syncing comments to Firebase: $e', name: 'FirebaseComments');
+      // Don't throw - syncing is optional, main functionality still works via API
+    }
+  }
+
+  /// Add a single comment to Firebase (called after API post succeeds)
+  Future<void> addCommentToFirebase(String transactionId, RequestComment comment) async {
+    try {
+      final commentsRef = _database.child('comments').child(transactionId);
+      
+      // Get current comments count to generate a unique key
+      final snapshot = await commentsRef.get();
+      int commentCount = 0;
+      
+      if (snapshot.exists && snapshot.value is Map) {
+        commentCount = (snapshot.value as Map).length;
+      }
+      
+      // Add the new comment
+      await commentsRef.child('comment_$commentCount').set({
+        'id': comment.id,
+        'creation': comment.creation,
+        'comment_type': comment.commentType,
+        'content': comment.content,
+        'owner': comment.owner,
+      });
+      
+      developer.log('Added new comment to Firebase', name: 'FirebaseComments');
+    } catch (e) {
+      developer.log('Error adding comment to Firebase: $e', name: 'FirebaseComments');
+      // Don't throw - adding to Firebase is optional
+    }
+  }
+
+  /// Trigger a refresh by updating a timestamp in Firebase
+  /// This can be called after a comment is posted via API
+  Future<void> triggerCommentsRefresh(String transactionId) async {
+    try {
+      final refreshRef = _database.child('comments_refresh').child(transactionId);
+      await refreshRef.set({
+        'timestamp': DateTime.now().toIso8601String(),
+      });
+      developer.log('Triggered comments refresh', name: 'FirebaseComments');
+    } catch (e) {
+      developer.log('Error triggering refresh: $e', name: 'FirebaseComments');
+    }
+  }
+
+  /// Stop listening to a specific transaction's comments
+  void stopListening(String transactionId) {
+    _subscriptions[transactionId]?.cancel();
+    _subscriptions.remove(transactionId);
+  }
+
+  /// Stop all active listeners
+  void stopAllListeners() {
+    for (var subscription in _subscriptions.values) {
+      subscription.cancel();
+    }
+    _subscriptions.clear();
+  }
+
+  /// Manually fetch comments from API and sync to Firebase
+  Future<List<RequestComment>> fetchAndSyncComments(String transactionId) async {
+    try {
+      final comments = await ServicesApis.getTransactionComments(transactionId);
+      await syncCommentsToFirebase(transactionId, comments);
+      return comments;
+    } catch (e) {
+      developer.log('Error in fetchAndSyncComments: $e', name: 'FirebaseComments');
+      rethrow;
+    }
+  }
+}

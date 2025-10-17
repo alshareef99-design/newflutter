@@ -71,9 +71,17 @@ void main() async {
   }
 
   prefs = await SharedPreferences.getInstance();
-  final databaseHelper = DatabaseHelper.instance;
-  await databaseHelper.database;
-  final notiRepository = NotiRepository(databaseHelper: databaseHelper);
+  
+  // Initialize database only on non-web platforms
+  DatabaseHelper? databaseHelper;
+  NotiRepository? notiRepository;
+  
+  if (!kIsWeb) {
+    databaseHelper = DatabaseHelper.instance;
+    await databaseHelper.database;
+    notiRepository = NotiRepository(databaseHelper: databaseHelper);
+  }
+  
   final notificationService = NotificationService(
     notiRepository: notiRepository,
   );

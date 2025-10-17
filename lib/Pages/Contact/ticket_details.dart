@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lsc/Constants/api_config.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/ticket.dart';
 import 'package:lsc/Models/app_colors.dart';
@@ -93,8 +94,7 @@ class TicketDetailsPage extends StatelessWidget {
 
   Widget _buildCommentCard(
       TicketComment comment, AppColors colors, BuildContext context) {
-    final isSystemComment =
-        comment.by.contains('@lsc-sa.net') || comment.by.contains('system');
+    final isSystemComment = ApiConfig.isSupportDomain(comment.by);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),

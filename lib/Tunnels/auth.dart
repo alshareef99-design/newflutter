@@ -23,10 +23,44 @@ class Authorization {
       withAuth: false, // Login doesn't require a token
     );
 
+    developer.log(
+      '=============== LOGIN RESPONSE ===============',
+      name: 'AUTH',
+    );
+    developer.log(
+      'Response Type: ${responseMessage.runtimeType}',
+      name: 'AUTH',
+    );
+    developer.log(
+      'Response Keys: ${responseMessage.keys.toList()}',
+      name: 'AUTH',
+    );
+    developer.log(
+      'Status: ${responseMessage["status"]}',
+      name: 'AUTH',
+    );
+    developer.log(
+      'Has token: ${responseMessage.containsKey("token")}',
+      name: 'AUTH',
+    );
+    developer.log(
+      'Token value: ${responseMessage["token"]}',
+      name: 'AUTH',
+    );
+    developer.log(
+      '==============================================',
+      name: 'AUTH',
+    );
+
     if (responseMessage["status"] == "success") {
       await prefs.setString("token", responseMessage["token"]);
       await prefs.setString("api_secret", responseMessage["api_secret"]);
       var token = responseMessage["token"];
+
+      developer.log(
+        'Token saved to SharedPreferences: $token',
+        name: 'AUTH',
+      );
 
       // We can parallelize these calls
       final userFuture = getLoggedUserData(token);
@@ -54,6 +88,32 @@ class Authorization {
       "/lsc_api.lsc_api.get_user_data.get_user_data",
       withAuth: true, // This now correctly uses the token via ApiHelper
     );
+    
+    developer.log(
+      '=============== GET USER DATA RESPONSE ===============',
+      name: 'AUTH',
+    );
+    developer.log(
+      'Response Type: ${responseMessage.runtimeType}',
+      name: 'AUTH',
+    );
+    developer.log(
+      'Response Keys: ${responseMessage.keys.toList()}',
+      name: 'AUTH',
+    );
+    developer.log(
+      'Has user_data: ${responseMessage.containsKey("user_data")}',
+      name: 'AUTH',
+    );
+    developer.log(
+      'user_data type: ${responseMessage["user_data"]?.runtimeType}',
+      name: 'AUTH',
+    );
+    developer.log(
+      '======================================================',
+      name: 'AUTH',
+    );
+    
     return Users.fromJson(responseMessage["user_data"]);
   }
 
@@ -164,90 +224,96 @@ class Authorization {
   }
 
   static Future<String> upsertSubscription(Map<dynamic, dynamic> fields) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = prefs.getString("token")!;
-    var url = urlHttpProvider(
-        "/lsc_api.lsc_api.subscription_plan.create_subscription");
+    const String endpoint = "/lsc_api.lsc_api.subscription_plan.create_subscription";
+    
+    developer.log("=== CREATE_SUBSCRIPTION REQUEST ===", name: 'AUTH');
+    developer.log("Endpoint: $endpoint", name: 'AUTH');
+    developer.log("Request Body: ${jsonEncode({"data": fields})}", name: 'AUTH');
+    developer.log("=====================================", name: 'AUTH');
 
-    // Log request data
-    developer.log("=== CREATE_SUBSCRIPTION REQUEST ===");
-    developer.log("URL: $url");
-    developer.log(
-        "Token: ${token.substring(0, 10)}..."); // Log first 10 chars for security
-    developer.log("Request Body: ${jsonEncode({"data": fields})}");
-    developer.log("=====================================");
+    try {
+      // Use unified ApiHelper - it handles auth automatically
+      final data = await ApiHelper.post(
+        endpoint,
+        body: {"data": fields},
+        withAuth: true,
+      );
 
-    var request = await http.post(
-      url,
-      headers: {
-        "Content-Type": "application/json",
-        "authorization": "Bearer $token",
-      },
-      body: jsonEncode({"data": fields}),
-    );
+      developer.log("=== CREATE_SUBSCRIPTION SUCCESS ===", name: 'AUTH');
+      developer.log("Response data: $data", name: 'AUTH');
+      developer.log("=====================================", name: 'AUTH');
 
-    // Log response data
-    developer.log("=== CREATE_SUBSCRIPTION RESPONSE ===");
-    developer.log("Status Code: ${request.statusCode}");
-    developer.log("Response Body: ${request.body}");
-    developer.log("=====================================");
-
-    Map<dynamic, dynamic> response = jsonDecode(request.body);
-    Map<String, dynamic> responseMessage =
-        Map<String, dynamic>.from(response["message"] ?? {});
-
-    // Success criteria – some endpoints return `{ status:"success", ... }`,
-    // others only return `{ success:true, ... }`. Accept either variant.
-    final bool apiIndicatesSuccess = (responseMessage["status"] != null &&
-            responseMessage["status"].toString().toLowerCase() == "success") ||
-        (responseMessage["success"] == true);
-
-    if (apiIndicatesSuccess) {
-      final Map<String, dynamic>? data = responseMessage["data"];
-      if (data != null && data.containsKey("sales_invoice")) {
+      // With new unified format, data should contain sales_invoice
+      if (data != null && data["sales_invoice"] != null) {
         return data["sales_invoice"];
       }
-      // If API says success but data missing, treat as error
-      throw "Unexpected response structure while creating subscription.";
-    }
 
-    // If already subscribed handle explicitly for better UX
-    if (responseMessage["already_subscribed"] == true) {
-      throw responseMessage["message"] ??
-          "You already have an active or pending subscription.";
-    }
+      // Fallback - check if it's wrapped in data field
+      if (data != null && data["data"] != null && data["data"]["sales_invoice"] != null) {
+        return data["data"]["sales_invoice"];
+      }
 
-    // Generic fallback
-    throw responseMessage["message"] ?? "Failed to create subscription";
+      // If data structure is unexpected
+      throw ApiException("Unexpected response structure while creating subscription.");
+      
+    } catch (e) {
+      developer.log("=== CREATE_SUBSCRIPTION ERROR ===", name: 'AUTH', error: e);
+      
+      if (e is ApiException) {
+        // Handle specific error cases
+        if (e.message.contains("already")) {
+          throw ApiException(
+            e.message,
+            errorCode: 'ALREADY_SUBSCRIBED',
+          );
+        }
+        rethrow;
+      }
+      
+      throw ApiException("Failed to create subscription: $e");
+    }
   }
 
   static Future<String> upsertSubscriptionPayment(
       String salesInvoiceName) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String token = prefs.getString("token")!;
-    var url =
-        urlHttpProvider("/lsc_api.lsc_api.subscription_plan.pay_subscription");
-    var request = await http.post(
-      url,
-      headers: {
-        "Content-Type": "application/json",
-        "authorization": "Bearer $token",
-      },
-      body: jsonEncode({
-        "data": {"sales_invoice": salesInvoiceName}
-      }),
-    );
-    Map<dynamic, dynamic> response = jsonDecode(request.body);
-    print("response");
-    print(response);
-    Map<dynamic, dynamic> responseMessage = response["message"];
-    print("responseMessage");
-    print(responseMessage);
-    if (responseMessage["status"] == "success") {
-      Map<dynamic, dynamic> responseMessageData = responseMessage["data"];
-      return responseMessageData["transaction"];
-    } else {
-      throw responseMessage["message"];
+    const String endpoint = "/lsc_api.lsc_api.subscription_plan.pay_subscription";
+    
+    developer.log("=== PAY_SUBSCRIPTION REQUEST ===", name: 'AUTH');
+    developer.log("Sales Invoice: $salesInvoiceName", name: 'AUTH');
+
+    try {
+      // Use unified ApiHelper
+      final data = await ApiHelper.post(
+        endpoint,
+        body: {
+          "data": {"sales_invoice": salesInvoiceName}
+        },
+        withAuth: true,
+      );
+
+      developer.log("=== PAY_SUBSCRIPTION SUCCESS ===", name: 'AUTH');
+      developer.log("Response data: $data", name: 'AUTH');
+
+      // With new unified format, transaction should be in data
+      if (data != null && data["transaction"] != null) {
+        return data["transaction"];
+      }
+
+      // Fallback - check if it's wrapped in data field
+      if (data != null && data["data"] != null && data["data"]["transaction"] != null) {
+        return data["data"]["transaction"];
+      }
+
+      throw ApiException("Transaction ID not found in response");
+      
+    } catch (e) {
+      developer.log("=== PAY_SUBSCRIPTION ERROR ===", name: 'AUTH', error: e);
+      
+      if (e is ApiException) {
+        rethrow;
+      }
+      
+      throw ApiException("Failed to process subscription payment: $e");
     }
   }
 

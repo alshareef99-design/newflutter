@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/cupertino.dart';
 import 'package:lsc/Models/subsription.dart';
 import 'package:lsc/Helper/database_helper.dart';
@@ -87,10 +88,12 @@ class PermissionsProvider extends ChangeNotifier {
   void logout() async {
     _currentUser = null;
 
-    // Clear notifications when logging out
-    final databaseHelper = DatabaseHelper.instance;
-    final notiRepository = NotiRepository(databaseHelper: databaseHelper);
-    await notiRepository.clearAllNotis();
+    // Clear notifications when logging out (skip on web)
+    if (!kIsWeb) {
+      final databaseHelper = DatabaseHelper.instance;
+      final notiRepository = NotiRepository(databaseHelper: databaseHelper);
+      await notiRepository.clearAllNotis();
+    }
 
     // Reset notification provider state if available in context
     BuildContext? context =

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
 import 'package:intl/intl.dart' as intl;
+import 'package:lsc/Constants/api_config.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Models/meeting.dart';
@@ -90,8 +91,7 @@ class _MeetingsPageState extends State<MeetingsPage> {
                     intl.DateFormat('h:mm a').format(startTime);
 
                 // API may not return an explicit join_url; fall back to dashboard route
-                final String fallbackUrl =
-                    'https://portal.lsc-sa.net/dashboard/rooms/${meeting.name}';
+                final String fallbackUrl = ApiConfig.portalRoomUrl(meeting.name);
                 final String joinUrl = (meeting.joinUrl == null ||
                         meeting.joinUrl!.isEmpty)
                     ? fallbackUrl

@@ -4,6 +4,7 @@ import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
 import 'package:lsc/Authentication/LostPassword/lost_password_step_one.dart';
 import 'package:lsc/Authentication/signUp/signup_step_one.dart';
 import 'package:lsc/Authentication/signUp/signup_step_two.dart';
+import 'package:lsc/Constants/api_config.dart';
 import 'package:lsc/Constants/colors_schema.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Tunnels/auth.dart';
@@ -171,8 +172,7 @@ class _LoginFormState extends State<LoginForm> {
     "englishFirstName": "OMAR",
     "iqamaVersionNumber": "7",
     "iqamaIssuePlaceCode": "4031",
-    "aud":
-        "https://takamol.lsc-sa.net/api/method/lsc_api.lsc_api.nafath_callback.receive_callback",
+    "aud": ApiConfig.nafathCallbackUrl,
     "firstName": "عمر",
     "nbf": "1748331886",
     "PersonId": "2179073586",
@@ -456,7 +456,7 @@ class _LoginFormState extends State<LoginForm> {
         ),
         TextFieldWithoutIcon(
           hint: localizations.translate('idNumber'),
-          controller: _usernameTextController/*..text = '2179073586'*/,
+          controller: _usernameTextController..text = '2179073586',
           onTextChange: (value) {},
         ),
         const SizedBox(height: 30),
@@ -476,7 +476,7 @@ class _LoginFormState extends State<LoginForm> {
         ),
         PasswordTextField(
           hint: localizations.translate('password'),
-          controller: _passwordTextController/*..text = 'Shareef1@'*/,
+          controller: _passwordTextController..text = 'Shareef1@',
           onTextChange: (value) {},
         ),
         SizedBox(

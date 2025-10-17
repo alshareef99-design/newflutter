@@ -93,10 +93,6 @@ class _ShoriehBotPageState extends State<ShoriehBotPage> {
 
   Future<Map<String, dynamic>?> _chatWithShorieh(
       String message, String? shoriehId) async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('token');
-    final url = Uri.parse(
-        'https://takamol.lsc-sa.net/api/method/lsc_api.lsc_api.shorieh_bot.shorieh_bot');
     final response = await ApiHelper.post(
       '/lsc_api.lsc_api.shorieh_bot.shorieh_bot',
       body: {'query': message, 'shorieh_id': shoriehId},

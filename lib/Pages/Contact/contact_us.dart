@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
+import 'package:lsc/Constants/api_config.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Models/drop_down_item.dart';
@@ -90,7 +91,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
   void _launchEmail() async {
     final Uri emailUri = Uri(
       scheme: 'mailto',
-      path: 'support@lsc-sa.net',
+      path: ApiConfig.supportEmail,
     );
     if (await canLaunchUrl(emailUri)) {
       await launchUrl(emailUri);
@@ -236,8 +237,8 @@ class _ContactUsPageState extends State<ContactUsPage> {
                     SizedBox(width: 8),
                     InkWell(
                       onTap: _launchEmail,
-                      child: const Text(
-                        'support@lsc-sa.net',
+                      child: Text(
+                        ApiConfig.supportEmail,
                         style: TextStyle(fontSize: 16),
                         overflow: TextOverflow.clip,
                       ),

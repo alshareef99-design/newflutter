@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lsc/Constants/api_config.dart';
 import 'package:lsc/Models/app_colors.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -23,9 +24,8 @@ class _PaymentWebViewPageState extends State<PaymentWebViewPage> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (request) {
-            // Detect return URL domain
-            final host = Uri.parse(request.url).host;
-            if (host.contains('portal.lsc-sa.net')) {
+            // Detect return URL domain using centralized config
+            if (ApiConfig.isPortalUrl(request.url)) {
               // Show toast and close WebView
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
@@ -11,6 +12,22 @@ class DatabaseHelper {
 
   Future<Database> get database async {
     if (_database != null) return _database!;
+    
+    // For web platform, use in-memory database
+    if (kIsWeb) {
+      try {
+        _database = await openDatabase(
+          inMemoryDatabasePath,
+          version: 1,
+          onCreate: _createDB,
+        );
+        return _database!;
+      } catch (e) {
+        // If even in-memory fails on web, create a mock database
+        throw UnsupportedError('Database operations not supported on web platform');
+      }
+    }
+    
     try {
       _database = await _initDB('notifications.db');
       return _database!;

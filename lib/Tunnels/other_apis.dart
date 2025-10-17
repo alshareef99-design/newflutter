@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
+import 'package:lsc/Constants/api_config.dart';
 import 'package:lsc/Helper/api_helper.dart';
 import 'package:lsc/Models/noti.dart';
 import 'package:lsc/Models/paid_invoices.dart';
@@ -105,9 +106,10 @@ class OtherApis {
 
     // The first argument is the *field name* for the file in the multipart
     // form. Many back-ends simply expect this to be "file".
-    final multipartFile = await http.MultipartFile.fromPath(
+    // Use fromBytes for web compatibility
+    final multipartFile = http.MultipartFile.fromBytes(
       file.name,
-      file.path!,
+      file.bytes!,
       filename: fileName,
       contentType: ServicesApis.getContentType(file.extension!),
     );
@@ -420,58 +422,58 @@ class OtherApis {
   static Future<List<Ticket>> getTickets(
       {int limit = 20, int offset = 0}) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final headers = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'accept-language': prefs.getString('language') ?? 'en',
-        'Authorization': 'Bearer ${prefs.getString('token') ?? ''}',
-      };
+      final uri = ApiConfig.buildFrappeResourceUri(
+        ApiConfig.frappeIssuePath,
+        {
+          "fields":
+              '["name","subject","status","priority","description","_comments","custom_inquiry_type"]',
+          "limit_page_length": limit.toString(),
+          "limit_start": offset.toString(),
+          "order_by": "creation desc",
+        },
+      );
 
-      final uri = Uri.https("takamol.lsc-sa.net", "/api/resource/Issue", {
-        "fields":
-            '["name","subject","status","priority","description","_comments","custom_inquiry_type"]',
-        "limit_page_length": limit.toString(),
-        "limit_start": offset.toString(),
-        "order_by": "creation desc",
-      });
+      developer.log("Getting tickets from: $uri", name: 'OTHER_APIS');
 
-      developer.log("Getting tickets with URI: $uri");
-      developer.log("Headers: $headers");
+      // Use unified ApiHelper for external API calls
+      final decoded = await ApiHelper.getExternal(uri, withAuth: true);
 
-      final response = await http.get(uri, headers: headers);
-      developer.log("Response status code: ${response.statusCode}");
-      developer.log("Response body: ${response.body}");
-
-      final decoded = jsonDecode(response.body);
-      if (response.statusCode == 200 && decoded['data'] != null) {
+      if (decoded['data'] != null) {
         final List<dynamic> list = decoded['data'];
-        developer.log("Found ${list.length} tickets");
+        developer.log("Found ${list.length} tickets", name: 'OTHER_APIS');
         return list.map((e) => Ticket.fromJson(e)).toList();
       }
-      developer.log("No tickets found or invalid response");
+      
+      developer.log("No tickets found or invalid response", name: 'OTHER_APIS');
       return [];
     } catch (e) {
-      developer.log("Error getting tickets: $e");
+      developer.log("Error getting tickets: $e", name: 'OTHER_APIS', error: e);
+      if (e is ApiException) {
+        // Re-throw ApiException for proper error handling
+        rethrow;
+      }
       return [];
     }
   }
 
   static Future<bool> createTicket(Map<String, dynamic> data) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final headers = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'accept-language': prefs.getString('language') ?? 'en',
-        'Authorization': 'Bearer ${prefs.getString('token') ?? ''}',
-      };
-
-      final uri = Uri.https("takamol.lsc-sa.net", "/api/resource/Issue");
-      final response =
-          await http.post(uri, headers: headers, body: jsonEncode(data));
-      return response.statusCode == 200 || response.statusCode == 201;
+      final uri = ApiConfig.buildFrappeResourceUri(ApiConfig.frappeIssuePath);
+      
+      developer.log("Creating ticket at: $uri", name: 'OTHER_APIS');
+      
+      // Use unified ApiHelper for external API calls
+      await ApiHelper.postExternal(uri, body: data, withAuth: true);
+      
+      developer.log("Ticket created successfully", name: 'OTHER_APIS');
+      return true;
     } catch (e) {
+      developer.log("Error creating ticket: $e", name: 'OTHER_APIS', error: e);
+      if (e is ApiException) {
+        // Log the error details for debugging
+        developer.log("Error code: ${e.errorCode}", name: 'OTHER_APIS');
+        developer.log("Status code: ${e.statusCode}", name: 'OTHER_APIS');
+      }
       return false;
     }
   }
@@ -498,7 +500,11 @@ class OtherApis {
         "/lsc_api.lsc_api.update_user_data.upsert_family_data";
     try {
       final response = await ApiHelper.post(endpoint, body: data);
-      // On success API usually returns { success: true, ... }
+      // Check status field (consistent with other endpoints after API migration)
+      if (response is Map && response.containsKey('status')) {
+        return response['status'] == 'success';
+      }
+      // Fallback for backward compatibility
       if (response is Map && response.containsKey('success')) {
         return response['success'] == true;
       }

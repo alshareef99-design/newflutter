@@ -43,24 +43,20 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
   void initState() {
     super.initState();
     _currentRequest = widget.request;
-    _commentsFuture =
-        ServicesApis.getTransactionComments(_currentRequest.name!);
-    _fetchComments();
+    _loadComments();
     _checkPaymentStatus();
+  }
+
+  void _loadComments() {
+    setState(() {
+      _commentsFuture = ServicesApis.getTransactionComments(_currentRequest.name!);
+    });
   }
 
   @override
   void dispose() {
     _commentController.dispose();
     super.dispose();
-  }
-
-  Future<void> _fetchComments() async {
-    try {
-      await _commentsFuture;
-    } catch (e) {
-      print("Failed to fetch comments: $e");
-    }
   }
 
   Future<void> _checkPaymentStatus() async {
@@ -231,6 +227,16 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
               child: FutureBuilder<List<RequestComment>>(
                 future: _commentsFuture,
                 builder: (context, snapshot) {
+                  print('FutureBuilder state: ${snapshot.connectionState}');
+                  print('Has error: ${snapshot.hasError}');
+                  print('Has data: ${snapshot.hasData}');
+                  if (snapshot.hasData) {
+                    print('Data length: ${snapshot.data!.length}');
+                  }
+                  if (snapshot.hasError) {
+                    print('Error: ${snapshot.error}');
+                  }
+                  
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
                   }
