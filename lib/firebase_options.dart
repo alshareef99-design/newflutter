@@ -4,31 +4,23 @@ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
+
+
+
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
-    if (kIsWeb) {
-      return web;
-    }
+    if (kIsWeb) return web;
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for linux - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return linux;
       default:
         throw UnsupportedError(
           'DefaultFirebaseOptions are not supported for this platform.',
@@ -36,32 +28,34 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions android = FirebaseOptions(
-      apiKey: 'AIzaSyCe6ztYXu6Xe5istUD46U9JjOT4GojYNH4',
-      appId: '1:524003725039:android:91526bfef971112887951a',
-      messagingSenderId: '524003725039',
-      projectId: 'lsc-app-925ac',
-      storageBucket: 'lsc-app-925ac.firebasestorage.app',
-      databaseURL: 'https://lsc-app-925ac-default-rtdb.firebaseio.com',
-      );
+  static const FirebaseOptions shared = FirebaseOptions(
+    apiKey: 'AIzaSyAFzV5CAZFruILCzWsRwTY8DV7AyAQmd0Y', 
+    authDomain: 'lsc-flutter.firebaseapp.com', 
+    databaseURL: 'https://lsc-flutter-default-rtdb.firebaseio.com', 
+    projectId: 'lsc-flutter', 
+    storageBucket: 'lsc-flutter.firebasestorage.app', 
+    messagingSenderId: '317481845633', 
+    appId: '1:317481845633:web:b7a352c4d4626abf625e80', 
+    measurementId: 'G-J0GB8CG92M'  
+    );
 
-  static const FirebaseOptions ios = FirebaseOptions(
-      apiKey: 'AIzaSyA1aAdIgunaS8oy7mAeX_HfOy_MzI9ZMiY',
-      appId: '1:524003725039:ios:f1de6ec7f7473ee587951a',
-      messagingSenderId: '524003725039',
-      projectId: 'lsc-app-925ac',
-      storageBucket: 'lsc-app-925ac.firebasestorage.app',
-      databaseURL: 'https://lsc-app-925ac-default-rtdb.firebaseio.com',
-      iosBundleId: 'com.naif.lsc',
-      );
+  static FirebaseOptions get web => shared;
 
-  static const FirebaseOptions web = FirebaseOptions(
-      apiKey: 'AIzaSyCe6ztYXu6Xe5istUD46U9JjOT4GojYNH4',
-      appId: '1:524003725039:web:91526bfef971112887951a',
-      messagingSenderId: '524003725039',
-      projectId: 'lsc-app-925ac',
-      authDomain: 'lsc-app-925ac.firebaseapp.com',
-      storageBucket: 'lsc-app-925ac.firebasestorage.app',
-      databaseURL: 'https://lsc-app-925ac-default-rtdb.firebaseio.com',
-      );
+  static FirebaseOptions get android => shared.copyWith(
+    androidClientId: '317481845633-androidClientId.apps.googleusercontent.com',
+  );
+
+  static FirebaseOptions get ios => shared.copyWith(
+    iosBundleId: 'com.naif.lsc',
+    iosClientId: '317481845633-iosClientId.apps.googleusercontent.com',
+  );
+
+  static FirebaseOptions get macos => shared.copyWith(
+    iosBundleId: 'com.naif.lsc',
+    iosClientId: '317481845633-macosClientId.apps.googleusercontent.com',
+  );
+
+  static FirebaseOptions get windows => shared;
+
+  static FirebaseOptions get linux => shared;
 }

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Pages/Services/logout_dialog.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Widgets/MyContainer.dart';
 import 'package:lsc/main.dart';
-import 'package:lsc/on_boarding/on_boarding_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -70,8 +70,12 @@ class _LanguageScreenState extends State<LanguageScreen> {
               GestureDetector(
                 onTap: () async {
                   bool? done = await _showLanguageBottomSheet(context);
-                  if (done != null) {
-                    To(OnBoardingScreen());
+                  if (done == true) {
+                    // Update the display
+                    setState(() {
+                      selectedLang = prefs.getString('language') ?? 'en';
+                    });
+                    context.go('/onboarding');
                   }
                 },
                 child: Container(
@@ -170,17 +174,8 @@ class _LanguageScreenState extends State<LanguageScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             ListTile(
-                              onTap: () async {
+                              onTap: () {
                                 setState(() => selectedLang = 'ar');
-
-                                if (selectedLang != null) {
-                                  await prefs.setString(
-                                      'language', selectedLang);
-                                  uiProvider
-                                      .changeLanguage(Locale(selectedLang));
-                                }
-
-                                // Navigator.pop(context);
                               },
                               tileColor: selectedLang == 'ar'
                                   ? customColors.secondary.withOpacity(0.2)
@@ -226,15 +221,8 @@ class _LanguageScreenState extends State<LanguageScreen> {
                               height: 15,
                             ),
                             ListTile(
-                              onTap: () async {
+                              onTap: () {
                                 setState(() => selectedLang = 'en');
-                                if (selectedLang != null) {
-                                  await prefs.setString(
-                                      'language', selectedLang);
-                                  uiProvider
-                                      .changeLanguage(Locale(selectedLang));
-                                }
-                                //  Navigator.pop(context);
                               },
                               tileColor: selectedLang == 'en'
                                   ? customColors.secondary.withOpacity(0.2)
@@ -273,7 +261,10 @@ class _LanguageScreenState extends State<LanguageScreen> {
                             SizedBox(
                               width: double.infinity,
                               child: FilledButton(
-                                onPressed: () {
+                                onPressed: () async {
+                                  // Save the selected language when Apply is clicked
+                                  await prefs.setString('language', selectedLang);
+                                  provider.changeLanguage(Locale(selectedLang));
                                   Navigator.pop(context, true);
                                 },
                                 style: FilledButton.styleFrom(
@@ -286,7 +277,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                                   textStyle: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w800,
-                                    fontFamily: uiProvider.fontFamily,
+                                    fontFamily: provider.fontFamily,
                                   ),
                                 ),
                                 child: Text('apply'.tr),

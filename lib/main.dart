@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:lsc/Helper/NavigationService.dart';
 import 'package:lsc/Helper/database_helper.dart';
 import 'package:lsc/Helper/noti_repository.dart';
+import 'package:lsc/Helper/app_router.dart';
 import 'package:lsc/Providers/meeting_provider.dart';
 import 'package:lsc/Providers/noti_provider.dart';
 import 'package:lsc/Providers/notification_service.dart';
@@ -16,18 +17,54 @@ import 'package:lsc/on_boarding/splash_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:go_router/go_router.dart';
 
 import 'Constants/colors_schema.dart';
 import 'Providers/app_localizations.dart';
 import 'firebase_options.dart';
+import 'Services/fcm_comment_socket_service.dart';
+
+// Background message handler - must be a top-level function
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // Initialize Firebase if not already initialized
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  
+  print('📨 Background message received!');
+  print('Message ID: ${message.messageId}');
+  print('Notification: ${message.notification?.title}');
+  print('Data: ${message.data}');
+  
+  // Handle FCM socket messages (comment updates)
+  // Note: Can't update UI from background handler, but message is queued
+  // and will be processed when app opens
+  
+  if (!kIsWeb) {
+    try {
+      final databaseHelper = DatabaseHelper.instance;
+      final notiRepository = NotiRepository(databaseHelper: databaseHelper);
+      // You can save notification to local database here if needed
+    } catch (e) {
+      print('Error handling background message: $e');
+    }
+  }
+}
 
 late SharedPreferences prefs;
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Configure URL strategy for web (removes # from URLs)
+  // GoRouter automatically uses path URL strategy on web
+  // No additional configuration needed with go_router
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  
+  // ✅ Register background message handler for notifications when app is closed
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  
   // Configure Firebase Messaging and request permissions
   FirebaseMessaging messaging = FirebaseMessaging.instance;
 
@@ -139,6 +176,74 @@ class _MyAppState extends State<MyApp> {
     super.initState();
     // initFire();
     _initializeNotifications();
+    _setupFirebaseMessagingListeners();
+  }
+
+  /// Setup Firebase Messaging listeners for foreground and background
+  void _setupFirebaseMessagingListeners() {
+    // Note: Comment updates are now handled via Firebase Realtime Database socket
+    // in FCMCommentSocketService, not through FCM messages.
+    // These listeners are for general app notifications only.
+    
+    // ✅ Handle messages when app is in FOREGROUND
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      print('📨 Foreground message received!');
+      print('Message data: ${message.data}');
+      
+      // Note: Comment updates now come via Firebase Realtime Database socket,
+      // not FCM. This handler is for general app notifications only.
+      
+      if (message.notification != null) {
+        print('Message also contained a notification: ${message.notification}');
+        print('Title: ${message.notification!.title}');
+        print('Body: ${message.notification!.body}');
+        
+        // Refresh notifications
+        if (mounted) {
+          final notiProvider = Provider.of<NotificationProvider>(context, listen: false);
+          notiProvider.loadNotifications();
+        }
+      }
+    });
+
+    // ✅ Handle when user taps notification (app in background)
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      print('📨 Notification clicked! App opened from background');
+      print('Message data: ${message.data}');
+      
+      // Note: Comment updates now come via Firebase Realtime Database socket.
+      // This handler is for general app notifications only.
+      
+      // Navigate to appropriate screen based on notification data
+      if (message.data.containsKey('route')) {
+        final route = message.data['route'];
+        print('Navigating to: $route');
+        // You can navigate to specific screens here
+      }
+      
+      // Refresh notifications
+      if (mounted) {
+        final notiProvider = Provider.of<NotificationProvider>(context, listen: false);
+        notiProvider.loadNotifications();
+      }
+    });
+
+    // ✅ Check if app was opened from a terminated state via notification
+    FirebaseMessaging.instance.getInitialMessage().then((RemoteMessage? message) {
+      if (message != null) {
+        print('📨 App opened from terminated state via notification');
+        print('Message data: ${message.data}');
+        
+        // Note: Comment updates now come via Firebase Realtime Database socket.
+        // This handler is for general app notifications only.
+        
+        // Handle navigation based on the notification
+        if (message.data.containsKey('route')) {
+          final route = message.data['route'];
+          print('Should navigate to: $route');
+        }
+      }
+    });
   }
 
   @override
@@ -150,11 +255,15 @@ class _MyAppState extends State<MyApp> {
       statusBarIconBrightness: Brightness.light,
     ));
     String appFontFamily = uiProvider.fontFamily;
+    
     return Consumer<UiProvider>(
       builder: (context, controller, child) {
-        return MaterialApp(
+        // Create the router inside the builder to have access to context
+        final router = AppRouter.createRouter(context);
+        
+        return MaterialApp.router(
           title: 'LSC',
-          navigatorKey: NavigationService.navigatorKey,
+          routerConfig: router,
           debugShowCheckedModeBanner: false,
           locale: controller.locale,
           theme: ThemeData(
@@ -199,7 +308,6 @@ class _MyAppState extends State<MyApp> {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: const SplashScreen(),
         );
       },
     );

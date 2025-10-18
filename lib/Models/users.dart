@@ -24,6 +24,9 @@ class Users {
   final String? iqamaImage;
   final String? customBranch;
   final bool? activeSubscription;
+  final String? firebaseToken;
+  final String? socketUrl;
+  final String? socketToken;
 
   Users({
     this.id,
@@ -51,6 +54,9 @@ class Users {
     this.iqamaImage,
     this.customBranch,
     this.activeSubscription,
+    this.firebaseToken,
+    this.socketUrl,
+    this.socketToken,
   });
 
   factory Users.fromJson(Map<String, dynamic>? json) {
@@ -85,6 +91,9 @@ class Users {
       iqamaImage: json['custom_iqama_image'] as String?,
       customBranch: json['custom_branch'] as String?,
       activeSubscription: json['ActiveSubscription'] as bool?,
+      firebaseToken: json['firebase_token'] as String?,
+      socketUrl: json['socket_url'] as String?,
+      socketToken: json['socket_token'] as String?,
     );
   }
   Map<String, dynamic> toJson() {
@@ -114,6 +123,9 @@ class Users {
       'custom_iqama_image': iqamaImage,
       'custom_branch': customBranch,
       'ActiveSubscription': activeSubscription,
+      'firebase_token': firebaseToken,
+      'socket_url': socketUrl,
+      'socket_token': socketToken,
     };
   }
 }

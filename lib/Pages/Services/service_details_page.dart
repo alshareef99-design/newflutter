@@ -18,6 +18,7 @@ import 'package:lsc/Widgets/global_container.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 import 'package:lsc/Providers/ui_provider.dart';
+import 'package:lsc/Services/fcm_comment_socket_service.dart';
 
 class ServiceDetailsPage extends StatefulWidget {
   final Requests request;
@@ -29,7 +30,8 @@ class ServiceDetailsPage extends StatefulWidget {
 }
 
 class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
-  late Future<List<RequestComment>> _commentsFuture;
+  // Stream for real-time comment updates via FCM
+  late Stream<List<RequestComment>> _commentsStream;
   final _commentController = TextEditingController();
   bool _isPostingComment = false;
   bool _isReopening = false;
@@ -38,6 +40,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
   String? _paymentStatus;
   PlatformFile? _attachedFile;
   final ImagePicker _imagePicker = ImagePicker();
+  final FCMCommentSocketService _fcmSocket = FCMCommentSocketService();
 
   @override
   void initState() {
@@ -48,14 +51,22 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
   }
 
   void _loadComments() {
+    // Subscribe to FCM topic for this transaction
+    // This will:
+    // 1. Fetch initial comments from API
+    // 2. Subscribe to FCM topic: "transaction_{id}"
+    // 3. Listen for FCM data messages about new comments
+    // 4. Auto-fetch updated comments when notified
     setState(() {
-      _commentsFuture = ServicesApis.getTransactionComments(_currentRequest.name!);
+      _commentsStream = _fcmSocket.subscribeToTransaction(_currentRequest.name!);
     });
   }
 
   @override
   void dispose() {
     _commentController.dispose();
+    // Unsubscribe from FCM topic when leaving the page
+    _fcmSocket.unsubscribeFromTransaction(_currentRequest.name!);
     super.dispose();
   }
 
@@ -83,6 +94,8 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
     });
 
     try {
+      // Post comment via API ONLY
+      // Backend will validate and push to Firebase
       await ServicesApis.createComment(
         _currentRequest.name!,
         _commentController.text,
@@ -90,11 +103,12 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
       );
       _commentController.clear();
       _attachedFile = null;
-      // Refresh the comments list
-      setState(() {
-        _commentsFuture =
-            ServicesApis.getTransactionComments(_currentRequest.name!);
-      });
+      
+      // ✅ DO NOT sync to Firebase here!
+      // The backend will push to Firebase after validation
+      // The stream will automatically receive the update via socket
+      // This ensures proper validation flow: API → Backend → Firebase → All Clients
+      
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to post comment: $e')),
@@ -224,10 +238,10 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
           children: [
             _buildDetailsHeader(localizations, customColors),
             Expanded(
-              child: FutureBuilder<List<RequestComment>>(
-                future: _commentsFuture,
+              child: StreamBuilder<List<RequestComment>>(
+                stream: _commentsStream,
                 builder: (context, snapshot) {
-                  print('FutureBuilder state: ${snapshot.connectionState}');
+                  print('StreamBuilder state: ${snapshot.connectionState}');
                   print('Has error: ${snapshot.hasError}');
                   print('Has data: ${snapshot.hasData}');
                   if (snapshot.hasData) {
@@ -461,8 +475,8 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
                   color: customColors.primary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: FutureBuilder<List<RequestComment>>(
-                  future: _commentsFuture,
+                child: StreamBuilder<List<RequestComment>>(
+                  stream: _commentsStream,
                   builder: (context, snapshot) {
                     final count = snapshot.hasData ? snapshot.data!.length : 0;
                     return Text(

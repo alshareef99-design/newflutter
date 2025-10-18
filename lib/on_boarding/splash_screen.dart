@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:lsc/Authentication/login_form.dart';
-import 'package:lsc/Fragments/main_fragment.dart';
 import 'package:lsc/Providers/app_localizations.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Providers/user_provider.dart';
-import 'package:lsc/Services/shorebird_update_service.dart';
-import 'package:lsc/on_boarding/language_selection_screen.dart';
 import 'package:provider/provider.dart';
-import 'package:shorebird_code_push/shorebird_code_push.dart';
+import 'package:go_router/go_router.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -22,7 +18,6 @@ class _SplashScreenState extends State<SplashScreen>
   late Animation<double> _fadeAnimation;
 
   bool _isInitialized = false;
-  bool _isUpdateChecked = false;
 
   @override
   void initState() {
@@ -58,13 +53,10 @@ class _SplashScreenState extends State<SplashScreen>
   Future<void> _initializeApp() async {
     try {
       // Simulate some initialization time
-      await Future.delayed(const Duration(milliseconds: 1500));
+      await Future.delayed(const Duration(milliseconds: 2000));
 
       // Start fade animation
       _fadeAnimationController.forward();
-
-      // Check for updates
-      await _checkForUpdates();
 
       if (mounted) {
         setState(() {
@@ -86,112 +78,6 @@ class _SplashScreenState extends State<SplashScreen>
     }
   }
 
-  Future<void> _checkForUpdates() async {
-    if (_isUpdateChecked) return;
-
-    final updateService = ShorebirdUpdateService();
-    updateService.initialize();
-
-    // Check if Shorebird is available
-    if (!updateService.isUpdaterAvailable) {
-      debugPrint(
-          'Shorebird is not available. Please make sure the app was generated via `shorebird release` and that it is running in release mode.');
-      return;
-    }
-
-    try {
-      final status = await updateService.checkForUpdate();
-      debugPrint('Update status: $status');
-
-      if (!mounted) return;
-
-      switch (status) {
-        case UpdateStatus.upToDate:
-          debugPrint('No update available');
-          break;
-        case UpdateStatus.outdated:
-          debugPrint('Update available, showing dialog');
-          await _showUpdateAvailableDialog(updateService);
-          break;
-        case UpdateStatus.restartRequired:
-          debugPrint('Update downloaded, showing restart dialog');
-          await _showRestartRequiredDialog(updateService);
-          break;
-        case UpdateStatus.unavailable:
-          debugPrint('Update unavailable');
-          break;
-      }
-
-      _isUpdateChecked = true;
-    } catch (e) {
-      debugPrint('Error checking for updates: $e');
-      _isUpdateChecked = true;
-    }
-  }
-
-  Future<void> _showUpdateAvailableDialog(
-      ShorebirdUpdateService updateService) async {
-    return showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => UpdateDialog(
-        onUpdatePressed: () async {
-          Navigator.of(context).pop(); // Close update dialog
-
-          // Show updating dialog
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (context) => const UpdatingDialog(),
-          );
-
-          try {
-            await updateService.downloadUpdate();
-
-            // Close updating dialog
-            Navigator.of(context).pop();
-
-            // Show restart dialog
-            showDialog(
-              context: context,
-              barrierDismissible: false,
-              builder: (context) => RestartDialog(
-                onRestartPressed: () async {
-                  await updateService.restartApp();
-                },
-              ),
-            );
-          } catch (e) {
-            // Close updating dialog
-            Navigator.of(context).pop();
-
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Failed to download update. Please try again.'),
-              ),
-            );
-          }
-        },
-        onLaterPressed: () {
-          Navigator.of(context).pop();
-        },
-      ),
-    );
-  }
-
-  Future<void> _showRestartRequiredDialog(
-      ShorebirdUpdateService updateService) async {
-    return showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => RestartDialog(
-        onRestartPressed: () async {
-          await updateService.restartApp();
-        },
-      ),
-    );
-  }
-
   Future<void> _navigateToNextScreen() async {
     if (!mounted) return;
 
@@ -202,25 +88,13 @@ class _SplashScreenState extends State<SplashScreen>
     bool isLoggedIn = userProvider.currentUser != null;
 
     if (!uiProvider.isLangSet) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => const LanguageScreen(),
-        ),
-      );
+      context.go('/language');
+    } else if (!uiProvider.hasSeenOnboarding) {
+      context.go('/onboarding');
     } else if (isLoggedIn) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => MainFragment(
-            indexToStart: userProvider.isSubscribed ? 0 : 0,
-          ),
-        ),
-      );
+      context.go('/home');
     } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => const LoginForm(),
-        ),
-      );
+      context.go('/login');
     }
   }
 

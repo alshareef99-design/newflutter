@@ -55,6 +55,18 @@ class Authorization {
     if (responseMessage["status"] == "success") {
       await prefs.setString("token", responseMessage["token"]);
       await prefs.setString("api_secret", responseMessage["api_secret"]);
+      
+      // Store Firebase-related tokens
+      if (responseMessage.containsKey("firebase_token")) {
+        await prefs.setString("firebase_token", responseMessage["firebase_token"]);
+      }
+      if (responseMessage.containsKey("socket_url")) {
+        await prefs.setString("socket_url", responseMessage["socket_url"]);
+      }
+      if (responseMessage.containsKey("socket_token")) {
+        await prefs.setString("socket_token", responseMessage["socket_token"]);
+      }
+      
       var token = responseMessage["token"];
 
       developer.log(
@@ -63,7 +75,7 @@ class Authorization {
       );
 
       // We can parallelize these calls
-      final userFuture = getLoggedUserData(token);
+      final userFuture = getLoggedUserData(token, responseMessage);
       final subscriptionFuture = getLoggedUserSubscription(token);
 
       final user = await userFuture;
@@ -81,7 +93,7 @@ class Authorization {
     }
   }
 
-  static Future<Users> getLoggedUserData(String token) async {
+  static Future<Users> getLoggedUserData(String token, Map<String, dynamic> loginResponse) async {
     // This method is now only called internally by login, with a token.
     // For external use, we'd make a new method that gets the token itself.
     final responseMessage = await ApiHelper.get(
@@ -114,7 +126,15 @@ class Authorization {
       name: 'AUTH',
     );
     
-    return Users.fromJson(responseMessage["user_data"]);
+    // Merge user data with Firebase tokens from login response
+    final userData = Users.fromJson({
+      ...responseMessage["user_data"],
+      'firebase_token': loginResponse['firebase_token'],
+      'socket_url': loginResponse['socket_url'],
+      'socket_token': loginResponse['socket_token'],
+    });
+    
+    return userData;
   }
 
   static Future<SubscriptionPlan?> getLoggedUserSubscription(

@@ -1,6 +1,7 @@
 import 'package:country_icons/country_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_phosphor_icons/flutter_phosphor_icons.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lsc/Authentication/LostPassword/lost_password_step_one.dart';
 import 'package:lsc/Authentication/signUp/signup_step_one.dart';
 import 'package:lsc/Authentication/signUp/signup_step_two.dart';
@@ -24,6 +25,7 @@ import '../Providers/app_localizations.dart';
 import '../Providers/noti_provider.dart';
 import '../Providers/ui_provider.dart';
 import '../Providers/user_provider.dart';
+import '../Services/fcm_comment_socket_service.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -570,6 +572,14 @@ class _LoginFormState extends State<LoginForm> {
                     final SharedPreferences prefs =
                         await SharedPreferences.getInstance();
                     await prefs.setString('server_url', res['server_url']);
+                    
+                    // Get Firebase token from login response
+                    final firebaseToken = res['responseMessage']?['firebase_token'];
+                    
+                    // Initialize FCM with backend's Firebase token for authentication
+                    final fcmCommentService = FCMCommentSocketService();
+                    await fcmCommentService.initializeWithToken(firebaseToken);
+                    
                     final notificationService =
                         Provider.of<NotificationProvider>(context,
                                 listen: false)
@@ -578,17 +588,20 @@ class _LoginFormState extends State<LoginForm> {
                     setState(() {
                       isLoading = false;
                     });
+                    
+                    // Save user data to SharedPreferences FIRST
                     user.loginUser(res["user"], res["subscription"],
                         res["token"], res["responseMessage"], isRememberMe);
+                    
+                    print('✅ User data saved to SharedPreferences');
+                    
+                    // Register FCM device token with backend AFTER user data is saved
+                    await fcmCommentService.registerDeviceTokenWithBackend();
 
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (_) => MainFragment(
-                          indexToStart: user.isSubscribed ? 0 : 0,
-                        ),
-                      ),
-                      (route) => false,
-                    );
+                    // Use GoRouter instead of Navigator.pushAndRemoveUntil
+                    if (mounted) {
+                      context.go('/home');
+                    }
                   } catch (ex) {
                     setState(
                       () {

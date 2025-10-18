@@ -7,8 +7,15 @@ import 'dart:developer' as developer;
 /// Firebase Comments Service
 /// 
 /// Provides real-time comment updates using Firebase Realtime Database.
-/// Works alongside existing API calls - the API creates/fetches comments,
-/// and Firebase provides real-time synchronization.
+/// 
+/// Architecture Flow:
+/// 1. Client posts comment → API (backend validates)
+/// 2. Backend saves comment → Backend pushes to Firebase
+/// 3. Firebase updates → All clients receive via socket
+/// 
+/// Important: Clients should NEVER push comments to Firebase directly!
+/// Only read from Firebase for real-time updates.
+/// The backend is responsible for writing to Firebase after validation.
 class FirebaseCommentsService {
   static final FirebaseCommentsService _instance = FirebaseCommentsService._internal();
   factory FirebaseCommentsService() => _instance;
@@ -19,10 +26,107 @@ class FirebaseCommentsService {
 
   /// Listen to real-time comment updates for a specific transaction
   /// 
-  /// [transactionId] - The transaction/request ID to listen to
-  /// [onCommentsUpdated] - Callback when comments are updated
+  /// This uses a hybrid approach:
+  /// 1. Initial data is fetched from API
+  /// 2. Firebase Realtime Database provides real-time updates for new comments
   /// 
-  /// Returns a stream of comment lists that updates in real-time
+  /// [transactionId] - The transaction/request ID to listen to
+  /// 
+  /// Returns a stream that:
+  /// - First emits data from API call
+  /// - Then listens to Firebase for real-time updates (if permissions allow)
+  Stream<List<RequestComment>> listenToCommentsWithAPI(String transactionId) async* {
+    // Step 1: Fetch initial data from API
+    developer.log('Step 1: Fetching initial comments from API for $transactionId', name: 'FirebaseComments');
+    
+    List<RequestComment> lastKnownComments = [];
+    
+    try {
+      final apiComments = await ServicesApis.getTransactionComments(transactionId);
+      developer.log('API returned ${apiComments.length} comments', name: 'FirebaseComments');
+      
+      lastKnownComments = apiComments;
+      
+      // Emit initial API data
+      yield apiComments;
+      
+      // Try to sync to Firebase for future real-time updates (may fail due to permissions)
+      try {
+        await syncCommentsToFirebase(transactionId, apiComments);
+        developer.log('✅ Synced API comments to Firebase', name: 'FirebaseComments');
+      } catch (syncError) {
+        developer.log('⚠️ Could not sync to Firebase (permissions): $syncError', name: 'FirebaseComments');
+        // Continue without Firebase sync - API-only mode
+      }
+    } catch (e) {
+      developer.log('❌ Error fetching from API: $e', name: 'FirebaseComments');
+      yield []; // Emit empty list on error
+      return; // Stop here if API fails
+    }
+    
+    // Step 2: Try to listen to Firebase for real-time updates
+    developer.log('Step 2: Attempting to listen to Firebase for real-time updates', name: 'FirebaseComments');
+    
+    final commentsRef = _database.child('comments').child(transactionId);
+    
+    try {
+      await for (final event in commentsRef.onValue) {
+        try {
+          final snapshot = event.snapshot;
+          
+          if (snapshot.exists && snapshot.value != null) {
+            developer.log('📡 Firebase: Real-time update received for $transactionId', name: 'FirebaseComments');
+            
+            final data = snapshot.value;
+            List<RequestComment> comments = [];
+            
+            if (data is Map) {
+              // Convert Firebase data to RequestComment objects
+              data.forEach((key, value) {
+                if (value is Map) {
+                  try {
+                    final comment = RequestComment.fromJson(Map<String, dynamic>.from(value));
+                    comments.add(comment);
+                  } catch (e) {
+                    developer.log('Error parsing comment: $e', name: 'FirebaseComments');
+                  }
+                }
+              });
+            }
+            
+            // Sort by creation date (newest first)
+            comments.sort((a, b) => b.creation.compareTo(a.creation));
+            
+            developer.log('✅ Emitting ${comments.length} comments from Firebase', name: 'FirebaseComments');
+            lastKnownComments = comments;
+            yield comments;
+          } else {
+            // No data in Firebase, keep emitting last known state
+            developer.log('ℹ️ Firebase has no data, using last known comments', name: 'FirebaseComments');
+          }
+        } catch (e) {
+          developer.log('⚠️ Error processing Firebase update: $e', name: 'FirebaseComments');
+          // Continue listening despite error
+        }
+      }
+    } catch (firebaseError) {
+      // Firebase permissions error or connection error
+      if (firebaseError.toString().contains('permission-denied') || 
+          firebaseError.toString().contains('permission_denied')) {
+        developer.log('⚠️ Firebase permissions denied. Running in API-only mode.', name: 'FirebaseComments');
+        developer.log('ℹ️ To enable real-time updates, configure Firebase Realtime Database rules.', name: 'FirebaseComments');
+      } else {
+        developer.log('⚠️ Firebase connection error: $firebaseError', name: 'FirebaseComments');
+      }
+      
+      // Keep the stream alive but only emit when we have new data from API
+      // The app will continue to work in API-only mode
+      // Don't re-throw - gracefully degrade to API-only mode
+    }
+  }
+
+  /// Legacy method - Listen only to Firebase (no API call)
+  /// Use listenToCommentsWithAPI for the hybrid approach
   Stream<List<RequestComment>> listenToComments(String transactionId) {
     final commentsRef = _database.child('comments').child(transactionId);
     
@@ -90,11 +194,13 @@ class FirebaseCommentsService {
       for (var i = 0; i < comments.length; i++) {
         final comment = comments[i];
         commentsMap['comment_$i'] = {
-          'id': comment.id,
+          'name': comment.name,
           'creation': comment.creation,
           'comment_type': comment.commentType,
           'content': comment.content,
           'owner': comment.owner,
+          'comment_by': comment.commentBy,
+          'parent_id': comment.parentId,
         };
       }
       
@@ -121,11 +227,13 @@ class FirebaseCommentsService {
       
       // Add the new comment
       await commentsRef.child('comment_$commentCount').set({
-        'id': comment.id,
+        'name': comment.name,
         'creation': comment.creation,
         'comment_type': comment.commentType,
         'content': comment.content,
         'owner': comment.owner,
+        'comment_by': comment.commentBy,
+        'parent_id': comment.parentId,
       });
       
       developer.log('Added new comment to Firebase', name: 'FirebaseComments');

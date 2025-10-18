@@ -169,12 +169,16 @@ Future toRemoveAll( Widget widget) async {
   //return await Navigator.of(context).push(MaterialPageRoute(builder: (BuildContext context) => widget));
 }
 AppColors get customColors => Theme.of(kContext).extension<AppColors>()!;
-UiProvider get uiProvider => Provider.of<UiProvider>(kContext,listen: false) ;
-UiProvider get uiProviderL => Provider.of<UiProvider>(kContext,) ;
+UiProvider get uiProvider => Provider.of<UiProvider>(kContext,listen: false);
+UiProvider get uiProviderL => Provider.of<UiProvider>(kContext,);
 PermissionsProvider get user => Provider.of<PermissionsProvider>(kContext, listen: false);
 PermissionsProvider get userL => Provider.of<PermissionsProvider>(kContext,);
 
 
 extension Trans on String?{
-  String get tr =>  AppLocalizations.of(kContext)?.translate(this??'')??'' ;
+  String get tr {
+    final ctx = kContextSafe;
+    if (ctx == null) return this ?? '';
+    return AppLocalizations.of(ctx)?.translate(this??'') ?? this ?? '';
+  }
 }

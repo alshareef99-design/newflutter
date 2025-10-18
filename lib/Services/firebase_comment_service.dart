@@ -34,8 +34,10 @@ class FirebaseCommentService {
 
       return snapshot.docs.map((doc) {
         final data = doc.data();
-        // Add the document ID to the data for reference
-        data['id'] = doc.id;
+        // Add the document ID to the data for reference (use 'name' instead of 'id')
+        if (!data.containsKey('name') || data['name'] == null || data['name'] == '') {
+          data['name'] = doc.id;
+        }
         return RequestComment.fromFirestore(data);
       }).toList();
     });

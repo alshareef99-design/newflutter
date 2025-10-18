@@ -11,12 +11,13 @@ class ShorebirdUpdateService {
   ShorebirdUpdateService._internal();
 
   final ShorebirdUpdater _updater = ShorebirdUpdater();
-  late final bool _isUpdaterAvailable;
+  // Nullable so we can safely attempt initialization multiple times
+  bool? _isUpdaterAvailable;
   var _currentTrack = UpdateTrack.stable;
   var _isCheckingForUpdates = false;
   Patch? _currentPatch;
 
-  bool get isUpdaterAvailable => _isUpdaterAvailable;
+  bool get isUpdaterAvailable => _isUpdaterAvailable ?? false;
   bool get isCheckingForUpdates => _isCheckingForUpdates;
   Patch? get currentPatch => _currentPatch;
   UpdateTrack get currentTrack => _currentTrack;
@@ -24,8 +25,17 @@ class ShorebirdUpdateService {
   set currentTrack(UpdateTrack track) => _currentTrack = track;
 
   Future<void> initialize() async {
-    // Check whether Shorebird is available.
-    _isUpdaterAvailable = _updater.isAvailable;
+    // Check whether Shorebird is available. This may throw on unsupported
+    // platforms (e.g. web), so guard it and avoid reassigning the flag if
+    // initialize() is called multiple times.
+    try {
+      _isUpdaterAvailable ??= _updater.isAvailable;
+    } catch (error) {
+      // If an error occurs, treat Shorebird as unavailable and log the error.
+      _isUpdaterAvailable ??= false;
+      debugPrint('Shorebird availability check failed: $error');
+      return;
+    }
 
     // Read the current patch (if there is one.)
     // `currentPatch` will be `null` if no patch is installed.

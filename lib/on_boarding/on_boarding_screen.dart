@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lsc/Authentication/login_form.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lsc/Helper/utilities.dart';
 import 'package:lsc/Providers/ui_provider.dart';
 import 'package:lsc/Widgets/MyContainer.dart';
@@ -108,9 +108,13 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    onPressed: () {
+                    onPressed: () async {
                       if (_currentPage == pages.length - 1) {
-                        toRemoveAll( LoginForm());
+                        // Mark onboarding as complete
+                        await uiProvider.completeOnboarding();
+                        if (mounted) {
+                          context.go('/login');
+                        }
                       } else {
                         _controller.nextPage(
                           duration: const Duration(milliseconds: 300),

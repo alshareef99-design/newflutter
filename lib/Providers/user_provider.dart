@@ -72,14 +72,20 @@ class PermissionsProvider extends ChangeNotifier {
     } else {
       _isSubscribed = false;
     }
+    
+    // Always save token and user data for current session (needed for FCM registration)
+    await prefs.setString('token', token);
+    await prefs.setString('user', jsonEncode(user.toJson()));
+    if(plan != null){
+      await prefs.setString('plan', jsonEncode(plan.toJson()));
+    }
+    
+    // Only set isRemember flag if user wants to stay logged in
     if (isRemember) {
-      await prefs.setString('token', token);
-      await prefs.setString('user', jsonEncode(user.toJson()));
-      if(plan != null){
-        await prefs.setString('plan', jsonEncode(plan.toJson()));
-      }
-
       await prefs.setString('isRemember', isRemember.toString());
+    } else {
+      // Clear the remember flag if user doesn't want to be remembered
+      await prefs.remove('isRemember');
     }
 
     notifyListeners();

@@ -59,7 +59,12 @@ class _CommentItemState extends State<CommentItem> {
           CircleAvatar(
             backgroundColor: Color(0xffF6D393),
             radius: 25,
-            child: Text( widget.comment.owner![0],style: TextStyle(fontSize: 30),),
+            child: Text(
+              (widget.comment.commentBy?.isNotEmpty == true 
+                ? widget.comment.commentBy![0] 
+                : (widget.comment.owner?.isNotEmpty == true ? widget.comment.owner![0] : '?')),
+              style: TextStyle(fontSize: 30),
+            ),
           ),
           Expanded(
             child: Column(
@@ -75,7 +80,7 @@ class _CommentItemState extends State<CommentItem> {
                           SizedBox(width: 5,),
                           Flexible(
                             child: Text(
-                              widget.comment.owner ?? "",
+                              widget.comment.commentBy ?? widget.comment.owner ?? "",
                               style: TextStyle(
                                 fontFamily: uiProvider.fontFamily,
                                 fontSize: 18,

@@ -7,6 +7,7 @@ class UiProvider extends ChangeNotifier {
 
   Locale? get locale => _locale;
   bool get isLangSet => prefs.containsKey('language');
+  bool get hasSeenOnboarding => prefs.getBool('hasSeenOnboarding') ?? false;
 
 
   UiProvider(){
@@ -37,5 +38,10 @@ class UiProvider extends ChangeNotifier {
     Future.delayed(const Duration(milliseconds: 150),() {
       notifyListeners();
     },);
+  }
+
+  Future<void> completeOnboarding() async {
+    await prefs.setBool('hasSeenOnboarding', true);
+    notifyListeners();
   }
 }

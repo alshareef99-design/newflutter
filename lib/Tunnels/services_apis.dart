@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:developer' as developer;
 
 import 'package:file_picker/file_picker.dart';
@@ -10,7 +9,6 @@ import 'package:lsc/Models/request_comment.dart';
 import 'package:http_parser/http_parser.dart';
 
 import 'package:http/http.dart' as http;
-import '../Helper/utilities.dart';
 import '../Models/service_category_files.dart';
 
 class ServicesApis {
@@ -293,6 +291,39 @@ class ServicesApis {
       );
     } catch (e) {
       print("Error rating transaction: $e");
+      rethrow;
+    }
+  }
+
+  /// Create FCM token for push notifications
+  /// 
+  /// Backend endpoint: POST /api/method/lsc_api.lsc_api.notification_token.create_notification_token
+  /// Required params: token, user, device_type
+  static Future<Map<String, dynamic>> createFCMToken({
+    required String token,
+    required String user,
+    required String deviceType,
+  }) async {
+    developer.log('📤 Creating FCM token', name: 'ServicesApis');
+    developer.log('   User: $user, Device: $deviceType', name: 'ServicesApis');
+    
+    try {
+      final response = await ApiHelper.post(
+        '/lsc_api.lsc_api.notification_token.create_notification_token',
+        {
+          'token': token,
+          'user': user,
+          'device_type': deviceType,
+        },
+      );
+      
+      developer.log('✅ FCM token created successfully', name: 'ServicesApis');
+      return response;
+    } catch (e) {
+      developer.log('❌ Failed to create FCM token: $e', 
+        name: 'ServicesApis', 
+        error: e
+      );
       rethrow;
     }
   }
